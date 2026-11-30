@@ -406,6 +406,9 @@ body.emergency .panel.locked::after{content:"운용자가 전체를 비공개로
 .gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:calc(16px / var(--z,1));background:var(--bg)}
 .gate[hidden]{display:none}
 body.gated{overflow:hidden}
+/* while the gate stands, the page behind it is out of sight: the gate covers it, and nothing of it is to be read or
+   reached before the code is given */
+body.gated>:not(.gate){visibility:hidden}
 .gate-box{zoom:calc(1 / var(--z,1));width:min(420px,100%);padding:var(--s-32);border:1px solid var(--line2);border-radius:var(--r-2);background:var(--panel);color:var(--amber)}
 .gate-box h2{margin-top:var(--s-16);color:var(--ink);font-size:var(--fs-25);font-weight:600;letter-spacing:-.01em}
 .gate-box p{margin-top:var(--s-8);color:var(--muted);font-size:var(--fs-14);line-height:1.6}
