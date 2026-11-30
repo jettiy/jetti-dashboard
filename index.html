@@ -1471,8 +1471,8 @@ async function start(){
   if(SITE){ try{ published=await SITE.open(); }catch(e){ published=null; } }
   pickLinked(); state.view=build('live'); renderAll(); renderSync(); applyLinked(); spy();
 }
-// the hosted page's part calls this when it has opened a newer published record
-window.JETTI_SET_PUBLISHED=rec=>{ published=rec; reload(); };
+// the hosted page's part calls this when it has opened a newer published record: the record shown is picked again
+window.JETTI_SET_PUBLISHED=rec=>{ published=rec; pickLinked(); reload(); };
 renderPick(); renderTiles();
 start();
 $('#mktPick').addEventListener('click',e=>{
