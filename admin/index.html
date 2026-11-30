@@ -1304,8 +1304,11 @@ $('#memoReset').addEventListener('click',()=>{ fillMemo(); $('#memoMsg').textCon
 /* AI draft: a draft reaches this panel from a file beside this page (position-dashboard-memo-draft-v3.js), which ZCode
    writes when the operator asks for one; it may also come through this browser's storage or the page's #draft= link.
    The newest of them shows. Nothing here reaches members: a draft becomes the memo only when the admin puts it in the
-   form and saves. */
-const DRAFT_KEY='jetti-strategy-draft', DRAFT_FILE='position-dashboard-memo-draft-v3.js';
+   form and saves. The draft file sits beside the local page. On the site nothing of the kind may sit beside the page —
+   the memo's words are not published — so there a draft comes through the address (#draft=…) or the browser's storage;
+   opened as the file in the site folder, the page reads the one beside the archive page, two folders up. */
+const DRAFT_KEY='jetti-strategy-draft', DRAFT_FILE=HOSTED?'../../proposals/position-dashboard-memo-draft-v3.js':'position-dashboard-memo-draft-v3.js';
+const DRAFT_FILE_READABLE=!HOSTED||location.protocol==='file:';
 const newest=(a,b)=>!a?b:!b?a:+(b.at||0)>+(a.at||0)?b:a;
 function readDraft(){
   const m=location.hash.match(/[#&]draft=([^&]+)/);
@@ -1320,6 +1323,7 @@ function readDraft(){
 let DRAFT=readDraft();
 // the file may hold a newer draft than when the page opened: read it again when the operator comes back to the page
 function loadDraftFile(){
+  if(!DRAFT_FILE_READABLE) return;
   const sc=document.createElement('script'); sc.src=DRAFT_FILE+'?t='+Date.now();
   sc.onload=()=>{ const next=readDraft(); if(next!==DRAFT){ DRAFT=next; renderDraft(); } };
   document.head.appendChild(sc);
@@ -1380,7 +1384,7 @@ function start(s){
   $$('#nav [data-scene]').forEach(b=>{ if(b.dataset.scene===st.scene) b.setAttribute('aria-current','page'); });
   renderBar(); renderApi(); renderPos(); renderTrades(); renderMemo(); renderEmg(); renderLogs(); renderHist(); renderDraft(); refreshLink(snapshot());
   // the folder remembered from last time is asked for on its own: until then the page is read-only and the panel says so
-  if(HOSTED) recallFolder().then(()=>renderApi());
+  if(HOSTED){ recallFolder().then(()=>renderApi()); loadDraftFile(); }
 }
 if(HOSTED) openHosted().then(start).catch(e=>{ const err=$('#gateErr'); if(err) err.textContent='기록을 열지 못했습니다. '+(e&&e.message?e.message:''); });
 else{ let s=null; try{ s=JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){} start(s); }
