@@ -108,6 +108,7 @@ body[data-mode="krw"] .pct-only{display:none!important}
 .badge{display:inline-flex;align-items:center;min-height:24px;padding:0 var(--s-10);border:1px solid var(--line2);border-radius:var(--r-pill);font-size:var(--fs-12);font-weight:600;letter-spacing:.02em;color:var(--ink2);white-space:nowrap}
 .badge.build{border-color:rgba(245,165,36,.4);background:rgba(245,165,36,.14);color:var(--amber)}
 .badge.trim{border-color:rgba(74,158,255,.4);background:rgba(74,158,255,.12);color:var(--down)}
+.badge.closed{border-color:var(--ink2);color:var(--ink)}
 
 /* frame: icon rail and work area */
 .app{position:relative;z-index:1;display:grid;grid-template-columns:56px minmax(0,1fr)}
@@ -152,6 +153,8 @@ body[data-mode="krw"] .pct-only{display:none!important}
 .stats dd{margin-top:var(--s-4)}
 .stats .v{display:block;font-size:var(--fs-20);font-weight:600;color:var(--ink);white-space:nowrap}
 .stats .sub{display:block;font-size:var(--fs-12);color:var(--muted);white-space:nowrap}
+.stats .sub b{font-weight:600;color:var(--ink)}
+.stats .sub b.up{color:var(--up)} .stats .sub b.down{color:var(--down)}
 
 /* fill timeline: one dot per day with a fill */
 .tl-wrap{min-width:0;overflow-x:auto;padding:var(--s-14) var(--s-24) 0}
@@ -213,6 +216,10 @@ body[data-mode="krw"] .pct-only{display:none!important}
 tr[data-status="build"] .track i.on{background:var(--amber)}
 .cnt{color:var(--muted)}
 .fills{display:block;margin-top:var(--s-4);font-size:var(--fs-12);color:var(--muted);white-space:nowrap}
+/* under a profit or loss: what it comes to for the account */
+.pos-tbl .cellsub{display:block;font-size:var(--fs-12);font-weight:400;color:var(--muted)}
+tr.closed .nm .name{color:var(--ink2)}
+tr.closed .wt .v,tr.closed .avg .v,tr.closed .pl .v,tr.closed .amt .v{color:var(--slate)}
 .pos-tbl tfoot th,.pos-tbl tfoot td{padding-block:var(--s-10);font-weight:600;color:var(--ink);border-top:1px solid var(--line2);background:var(--panel2)}
 .st-lg{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:var(--s-8) var(--s-16);padding:var(--s-12) var(--s-20) var(--s-16)}
 .st-lg .k{padding-top:var(--s-2);font-size:var(--fs-12);font-weight:600;letter-spacing:.02em;color:var(--ink2)}
@@ -262,22 +269,26 @@ tr[data-status="build"] .track i.on{background:var(--amber)}
 .memo .memo-empty::before{content:none}
 .note{margin:0 var(--s-20) var(--s-16);font-size:var(--fs-12);letter-spacing:.01em;color:var(--muted)}
 
-/* fills by day: the busiest day spans the row with its fills in columns, the rest follow as cards */
-.fl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-12);align-items:start;padding:var(--s-16) var(--s-20)}
-.fl-g{min-width:0;padding:var(--s-12) var(--s-14);border:1px solid var(--line);border-radius:var(--r-2);background:var(--panel2);transition:border-color var(--dur) var(--ease)}
-.fl-g.hl{border-color:var(--ink)}
-.fl-g.wide{grid-column:1/-1}
-.fl-g.wide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--s-16)}
-.fl-g h3{font-size:var(--fs-12);font-weight:600;letter-spacing:.02em;color:var(--muted)}
+/* fills by day, in one column: the newest day first, each day under its own heading and each fill in a row of its own */
+.fl-list{padding:var(--s-8) var(--s-20) var(--s-16)}
+.fl-g{padding:var(--s-8) var(--s-12);margin:0 calc(-1 * var(--s-12));border-top:1px solid var(--line);transition:background var(--dur) var(--ease)}
+.fl-g:first-child{border-top:0}
+/* a timeline dot marks its day for a moment: a bar at the left and a raised ground */
+.fl-g.hl{background:var(--panel2);box-shadow:inset 2px 0 0 var(--ink)}
+.fl-g h3{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-12);padding:var(--s-6) 0;font-size:var(--fs-12);font-weight:600;letter-spacing:.02em;color:var(--muted)}
+.fl-g h3 .n{font-weight:500}
 .fl-g ol{margin-top:var(--s-8)}
-.fl-g li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:baseline;gap:var(--s-8);padding:var(--s-6) 0;border-top:1px solid var(--line)}
+.fl-g li{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(72px,auto) minmax(112px,auto);align-items:baseline;gap:var(--s-8) var(--s-16);padding:var(--s-8) 0;border-top:1px solid var(--line)}
 .fl-g li:first-child{border-top:0}
 .act{font-size:var(--fs-12);font-weight:600;letter-spacing:.02em}
 .act.buy{color:var(--up)} .act.sell{color:var(--down)}
 .fl-g .t{min-width:0;overflow-wrap:anywhere;color:var(--ink)}
 /* the step number stays whole when a long name wraps: "1차", not "1" at one line's end */
-.fl-g .t .st{font-weight:inherit;white-space:nowrap}
+.fl-g .t .st{display:inline;font-weight:inherit;white-space:nowrap}
 .fl-g .t span{display:block;font-size:var(--fs-12);color:var(--muted)}
+.fl-g .px{color:var(--ink);text-align:right}
+.fl-g .pl{text-align:right}
+.fl-g .pl:empty{display:none}
 
 /* return curve and monthly table */
 .grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--s-16);align-items:stretch}
@@ -375,6 +386,8 @@ body.emergency .panel.locked::after{content:"운용자가 전체를 비공개로
   :root:not(.desk) .pos-tbl td.wt::before{grid-column:1;grid-row:1}
   :root:not(.desk) .pos-tbl td.wt .v{grid-column:2;grid-row:1}
   :root:not(.desk) .pos-tbl td.wt .bar{grid-column:1/-1;grid-row:2;margin-top:var(--s-6)}
+  :root:not(.desk) /* the account figure under a profit or loss stays under the figure, :root:not(.desk) on the right */
+  .pos-tbl td .cellsub{grid-column:2}
   :root:not(.desk) .pos-tbl td.st{display:block}
   :root:not(.desk) .pos-tbl tfoot .hint{white-space:nowrap}
   :root:not(.desk) .pos-tbl tfoot tr{display:flex;align-items:center;justify-content:space-between;gap:var(--s-10);padding:var(--s-10) var(--s-16)}
@@ -388,13 +401,14 @@ body.emergency .panel.locked::after{content:"운용자가 전체를 비공개로
   :root:not(.desk) .rail{padding:var(--s-8) var(--s-12)}
   :root:not(.desk) .work{padding:0 var(--s-16) var(--s-24)}
   :root:not(.desk) .tl-wrap{padding-left:var(--s-16);padding-right:var(--s-16)}
-  :root:not(.desk) .fl-g.wide ol{grid-template-columns:minmax(0,1fr)}
   :root:not(.desk) .brand span{display:block;margin-left:0}
   :root:not(.desk) .acct{grid-template-columns:minmax(0,1fr)}
   :root:not(.desk) .mkt-body{grid-template-columns:minmax(0,1fr)}
   :root:not(.desk) .st-lg{grid-template-columns:minmax(0,1fr)}
   :root:not(.desk) .disc dl{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) .fl-grid{grid-template-columns:minmax(0,1fr)}
+  :root:not(.desk) /* a fill row lets its profit and loss drop under the name rather than squeeze it */
+  .fl-g li{grid-template-columns:40px minmax(0,1fr) auto}
+  :root:not(.desk) .fl-g .pl{grid-column:2/4}
   :root:not(.desk) .canvas{height:220px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -488,7 +502,7 @@ body.gated>:not(.gate){visibility:hidden}
         </div>
         <dl class="stats">
           <div><dt>현금 비중</dt><dd><span class="v" id="cashPct"></span><span class="sub krw v" id="cashAmt"></span></dd></div>
-          <div><dt>누적 수익률</dt><dd><span class="v" id="retPct"></span><span class="sub" id="retSub"></span></dd></div>
+          <div><dt>누적 수익률</dt><dd><span class="v" id="retPct"></span><span class="sub" id="retSub"></span><span class="sub split" id="retSplit"></span></dd></div>
           <div><dt>최대 낙폭 (MDD)</dt><dd><span class="v" id="mddPct"></span><span class="sub" id="mddSub"></span></dd></div>
         </dl>
       </section>
@@ -514,7 +528,7 @@ body.gated>:not(.gate){visibility:hidden}
       <div class="grid">
         <section class="panel pos locked" id="pos" aria-labelledby="posH">
           <div class="panel-h">
-            <h2 id="posH">보유 포지션</h2><span class="hint">비중은 계좌 전체 기준 · 미국 종목의 현재가는 현지 종가</span>
+            <h2 id="posH">보유 포지션</h2><span class="hint">비중은 계좌 전체 기준 · 미국 종목의 현재가는 현지 종가 · 손익의 작은 글은 계좌 기준</span>
             <div class="chips" id="chips" role="group" aria-label="상태별 보기" style="margin-left:auto"></div>
           </div>
           <div class="tbl-wrap" id="tblWrap"><table class="pos-tbl" id="posTbl"></table></div>
@@ -526,6 +540,7 @@ body.gated>:not(.gate){visibility:hidden}
               <li><span class="badge build">구축 중</span><span>분할 매수 진행 중 · 채운 칸이 체결한 차수</span></li>
               <li><span class="badge trim">감량 중</span><span>리스크 규칙에 따라 비중을 줄이는 중</span></li>
               <li><span class="badge">관찰</span><span>다음 차수를 보류하고 지켜보는 중</span></li>
+              <li><span class="badge closed">청산</span><span>전량 매도로 정리한 종목 · 매도로 확정한 손익은 계좌에 그대로 남습니다</span></li>
             </ul>
           </div>
           <div class="empty" id="posEmpty" hidden>
@@ -563,8 +578,8 @@ body.gated>:not(.gate){visibility:hidden}
 
         <section class="panel locked" id="fills" aria-labelledby="fillsH">
           <div class="panel-h"><h2 id="fillsH">체결 기록</h2><span class="hint" id="fillsHint">체결 후 공개</span></div>
-          <div class="fl-grid" id="flGrid"></div>
-          <p class="note">미체결 주문과 예정 가격은 표시하지 않습니다. 체결된 매매만 기록으로 공개됩니다.</p>
+          <div class="fl-list" id="flGrid"></div>
+          <p class="note">미체결 주문과 예정 가격은 표시하지 않습니다. 체결된 매매만 기록으로 공개하며, 매도의 확정손익은 첫 날 투자금 대비 계좌 기준입니다.</p>
         </section>
       </div>
 
@@ -736,7 +751,7 @@ const kstParts=ts=>{const d=new Date(ts*1000),f=o=>new Intl.DateTimeFormat('en-U
 const iso=t=>`${t.y}-${pad2(t.m)}-${pad2(t.d)}`, dot=t=>`${pad2(t.m)}.${pad2(t.d)}`;
 
 const GROUPS=[['kr','국내주식'],['ov','해외주식'],['etf','ETF'],['fut','선물'],['cash','현금']];
-const STATUS={build:['구축 중','매수'],trim:['감량 중','매도'],watch:['관찰','매수'],hold:['유지','매수']};
+const STATUS={build:['구축 중','매수'],trim:['감량 중','매도'],watch:['관찰','매수'],hold:['유지','매수'],closed:['청산','매도']};
 const SW={kr:'c1',ov:'c2',etf:'c3',fut:'c4',cash:'c5'};
 
 // The snapshot moment: when the embedded market data was fetched.
@@ -761,7 +776,11 @@ const PRESETS={
     positions:[
       {name:'글로벌그린에너지인프라투자회사제1호기업인수목적',code:'441200',sector:null,g:'kr',w:0.3,cur:1135000,prev:1120000,st:'build',steps:4,fills:[1130000]},
       {name:'에코프로비엠',code:'247540',sector:'배터리',g:'kr',w:38.4,cur:1875000,prev:1800000,st:'hold',fills:[920000,860000,790000,710000]},
-      {name:'NVIDIA',code:'NVDA',sector:'AI 반도체',g:'ov',mkt:'미국',w:46.0,ccy:'USD',rate:1430,cur:987.65,prev:1010.2,st:'trim',steps:2,sells:[987.65],fills:[1234.56]}
+      {name:'NVIDIA',code:'NVDA',sector:'AI 반도체',g:'ov',mkt:'미국',w:46.0,ccy:'USD',rate:1430,cur:987.65,prev:1010.2,st:'trim',steps:2,fills:[1234.56],sells:[{px:987.65,w:15,share:0.25}]}
+    ],
+    // one sold in full: out of the table's groups, and in the cleared list, the curve and the profit and loss
+    closed:[
+      {name:'테슬라',code:'TSLA',sector:'전기차',g:'ov',mkt:'미국',w:0,ccy:'USD',rate:1430,cur:388.12,prev:400.5,steps:1,fills:[420.5],sells:[{px:388.12,w:8,share:1}]}
     ],
     // a long sample history, so the curve and the monthly table can be checked with many points
     pf:[1.5,-2.6,-3.7,4.8,4.3,2.1,-2.7,5.3,3.0,2.5,3.1,1.4, 0.9,-1.8,-0.9,2.4,1.1,-2.2,0.8,-1.4,1.9,-2.6,0.6],
@@ -769,6 +788,9 @@ const PRESETS={
     trades:[
       ['11.20','buy','글로벌그린에너지인프라투자회사제1호기업인수목적','1차','1,130,000'],
       ['11.19','sell','NVIDIA','1차','$987.65','−15% 규칙 도달'],
+      ['11.18','sell','테슬라','1차','$388.12'],
+      ['10.28','buy','테슬라','1차','$420.50'],
+      ['10.27','buy','NVIDIA','1차','$1,234.56'],
       ['11.18','buy','에코프로비엠','4차','710,000','구축 완료']
     ]
   }
@@ -790,11 +812,17 @@ function readHandoff(){
   try{ const s=parseStore(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); if(s) try{ localStorage.setItem(STORE_KEY,JSON.stringify(s)); }catch(e){} return s; }catch(e){ return null; }
 }
 
-/* return curve */
-// The record carries each fill's price and, in the fill log, its date. Together with today's weights and daily closes that
-// fixes the daily value of the account, as an index: quantity follows from today's weight and price; before a tranche is
-// filled its money counts as cash, at the fill price; on its fill date it is worth the fill price. The first day is 100.
-// It is a reconstruction, not a valuation, and is replaced day by day by the amounts the admin records (`history.actual`).
+/* return curve, and profit and loss */
+// The record carries each fill's price and, in the fill log, its date; a sell carries the price, the weight it let go of
+// and — in the log — its date. Together with today's weights and daily closes that fixes the daily value of the account,
+// as an index: quantity follows from today's weight and price; before a tranche is filled its money counts as cash, at
+// the fill price; on its fill date it is worth the fill price. What a sell let go of is stock until its date; the money it
+// brought in is part of today's cash and today's weights, so it comes off the days before its date and not back on after
+// it. A profit taken stays in the account's value that way, and a loss taken stays in it too. A position sold in full
+// leaves the table for the cleared list (`closed`) and stays in the curve. The first day is 100. It is a reconstruction,
+// not a valuation, and is replaced day by day by the amounts the admin records (`history.actual`).
+// Profit and loss is read off the same quantities: what is still held (평가손익) and what the sells have fixed
+// (확정손익), in percent of the account's value on the curve's first day, so that the two add up to the curve's return.
 const UNDATED_DAY='2026-11-19'; // Anthropic's first fill has no date on record: read as its first quoted day
 // A position's prices are looked up by its code, under whichever form the data file carries: a ticker as it is, or with
 // the exchange's suffix — Korea .KS / .KQ, Hong Kong .HK, Tokyo .T, Shenzhen .SZ, Shanghai .SH. The page holds no list
@@ -802,39 +830,87 @@ const UNDATED_DAY='2026-11-19'; // Anthropic's first fill has no date on record:
 function quoteKey(code){
   if(!code) return null;
   const c=String(code).trim().toUpperCase(), four=c.padStart(4,'0');
-  for(const k of [c,c+'.KS',c+'.KQ',four+'.HK',four+'.T',c+'.SZ',c+'.SH']) if(FMP.quote[k]) return k;
+  for(const k of [c,c+'.KS',c+'.KQ',four+'.HK',four+'.T',four+'.SZ',four+'.SH']) if(FMP.quote[k]) return k;
   return null;
 }
-function fillDays(p,trades){
-  const days={};
-  // only buys date a tranche: a sell of the same name and step number is not when the position was bought
-  trades.forEach(t=>{ const r=Array.isArray(t)?{d:t[0],name:t[2],step:t[3]}:t; if(r.name===p.name&&r.side!=='sell'&&/^\d{2}\.\d{2}$/.test(r.d||'')) days[r.step]='2026-'+r.d.replace('.','-'); });
-  return p.fills.map((f,i)=>days[(i+1)+'차']||UNDATED_DAY);
+// A sell as the record keeps it: a price alone in older records, or with the weight it let go of — `w`, in percent of the
+// whole account — the share of the position it took, and the step number it was entered as. A price alone moves nothing:
+// what it let go of is not on record
+const sellOf=s=>typeof s==='object'&&s?{px:+s.px||0,w:+s.w||0,share:s.share==null?null:+s.share,step:s.step==null?null:+s.step||null}:{px:+s||0,w:0,share:null,step:null};
+// The money each tranche was bought for, as a weight (`mw`), where the record has it: a tranche's quantity is its money
+// over its price. Without it the tranches are of equal quantity
+const moneyOf=p=>Array.isArray(p.mw)&&p.mw.length===p.fills.length&&p.mw.every(x=>+x>0)?p.mw.map(Number):null;
+// a position's average price: what was paid over what was bought
+function avgOf(p){
+  const m=moneyOf(p);
+  return m?m.reduce((a,b)=>a+b,0)/m.reduce((a,x,k)=>a+x/p.fills[k],0):p.fills.reduce((a,b)=>a+b,0)/p.fills.length;
 }
+// the dates of a position's fills and of its sells, read off the log's rows of that name: a row's step number dates the
+// fill or the sell of that step. A fill without a date is its first quoted day, a sell without one is today
+function logDays(p,trades,sell){
+  const days={};
+  // only buys date a fill: a sell of the same name and step number is not when the position was bought
+  trades.forEach(t=>{ const r=Array.isArray(t)?{d:t[0],side:t[1],name:t[2],step:t[3]}:t; if(r.name===p.name&&(sell?r.side==='sell':r.side!=='sell')&&/^\d{2}\.\d{2}$/.test(r.d||'')) days[r.step]='2026-'+r.d.replace('.','-'); });
+  return days;
+}
+const fillDays=(p,trades)=>{ const days=logDays(p,trades,false); return p.fills.map((f,i)=>days[(i+1)+'차']||UNDATED_DAY); };
 // the latest close strictly before a day, or the latest on or before it
 function closeAt(series,d,before){
   let best=null; for(const k in series){ if(before?k<d:k<=d){ if(!best||k>best) best=k; } }
   return best?series[best]:null;
 }
-function reconstruct(positions,trades,history){
-  if(!positions.length) return [];
+// A position as quantities, in units of today's account percent per share. What is held today follows from its weight and
+// its price; what its sells let go of, from the weight each released and its price. Each sell takes its share of what was
+// on hand on its date and is booked at the average price of that: what it fixed is what it brought in over that cost.
+// `sells` holds the sells that moved a weight, each with its date, in order of date
+function flowsOf(p,trades){
+  // each sell under its step number — the one it was entered as, where the record has it, else its place — and so its date
+  const dates=logDays(p,trades,true);
+  const sells=(Array.isArray(p.sells)?p.sells:[]).map(sellOf).map((s,i)=>{ const no=s.step||i+1; return {...s,step:no+'차',sd:dates[no+'차']||TODAY}; }).filter(s=>s.px>0&&s.w>0).sort((a,b)=>(a.sd<b.sd?-1:a.sd>b.sd?1:0));
+  const held=+p.w>0&&+p.cur>0?+p.w/+p.cur:0, whole=held+sells.reduce((a,s)=>a+s.w/s.px,0);
+  const m=moneyOf(p), part=m?m.map((x,k)=>x/p.fills[k]):p.fills.map(()=>1), sum=part.reduce((a,b)=>a+b,0)||1, days=fillDays(p,trades);
+  // a fill without a date on record may lie anywhere before today, so a sell never comes before it
+  const tranches=p.fills.map((f,k)=>({f:+f,fd:days[k],dated:logDays(p,trades,false)[(k+1)+'차']===days[k],q:whole*part[k]/sum,cut:[]}));
+  const there=(t,s)=>t.dated?t.fd<=s.sd:true;
+  const left=tranches.map(()=>1);
+  sells.forEach(s=>{
+    const want=s.w/s.px, on=tranches.reduce((a,t,k)=>a+(there(t,s)?t.q*left[k]:0),0), has=on>0;
+    const take=has?Math.min(1,want/on):0, avg=has?tranches.reduce((a,t,k)=>a+(there(t,s)?t.q*left[k]*t.f:0),0)/on:0, got=has?Math.min(want,on):0;
+    tranches.forEach((t,k)=>{ if(there(t,s)&&take>0){ t.cut.push({d:s.sd,take}); left[k]*=1-take; } });
+    // what the sell fixed, in those units, and as a return on what it sold; nothing was on hand, nothing was sold
+    s.pl=has?s.w-got*avg:0; s.ret=got>0&&avg>0?(s.px/avg-1)*100:null;
+  });
+  return {tranches,sells,held,cost:tranches.reduce((a,t,k)=>a+t.q*left[k]*t.f,0)};
+}
+// what remains of a tranche on a day, after the sells up to it
+const leftAt=(t,d)=>t.cut.reduce((a,c)=>a*(c.d<=d?1-c.take:1),1);
+// the value of one position on a day, in those units. Its stock stands at that day's price, and today at the price its
+// weight is stated at; a tranche not bought yet is its money, as cash; a sell's money, which today's cash holds, is not
+// there before the sell's date
+function legValue(l,d){
+  let v=-l.sells.reduce((a,s)=>a+(s.sd>d?s.w:0),0);
+  l.tranches.forEach(t=>{
+    if(t.fd>d){ v+=t.q*t.f; return; }
+    let px=t.f;
+    // a position added after the snapshot has no price history: it stays at its fill price
+    if(d===TODAY&&+l.p.cur>0) px=+l.p.cur;
+    else if(t.fd<d) px=(l.live&&d===l.live.d)?l.live.p:(l.us?closeAt(l.series,d,true):closeAt(l.series,d));
+    v+=t.q*leftAt(t,d)*(px??t.f);
+  });
+  return v;
+}
+// The curve from the positions' quantities — those held and those cleared — and today's cash. Settles with its points
+// and the value of the account on the curve's first day, in the units above, which profit and loss is a percent of
+function curve(legs,cashW,history){
+  if(!legs.length) return {pts:[],open:0};
   // the days are Korea's trading days, read off 코스피's closes and its running day
   const liveDay=(FMP.live.KOSPI||{}).d||TODAY;
   const days=[...new Set(Object.keys(FMP.closes.KOSPI||{}).concat(liveDay))].filter(d=>d<=TODAY).sort();
-  // one leg per tranche: equal quantity each, so a tranche holds its position's weight divided by the number of tranches
-  const legs=positions.map(p=>({p,us:!!p.ccy,series:FMP.closes[p.key]||{},live:FMP.live[p.key],n:p.fills.length,days:fillDays(p,trades)}));
-  const start=legs.reduce((a,l)=>l.days.reduce((x,day)=>day<x?day:x,a),TODAY);
-  const cashW=100-positions.reduce((a,p)=>a+(+p.w||0),0);
+  const start=legs.reduce((a,l)=>l.tranches.reduce((x,t)=>t.fd<x?t.fd:x,a),TODAY);
   const kospi=d=>(d===liveDay?(FMP.live.KOSPI||{}).p:closeAt(FMP.closes.KOSPI||{},d))||closeAt(FMP.closes.KOSPI||{},d,true);
-  const value=d=>cashW+legs.reduce((a,l)=>a+l.p.fills.reduce((b,f,k)=>{
-    const fd=l.days[k]; if(fd>d) return b+(+l.p.w)/l.n*(f/l.p.cur);
-    let px=f;
-    // a position added after the snapshot has no price history: it stays at its fill price
-    if(fd<d) px=(l.live&&d===l.live.d)?l.live.p:(l.us?closeAt(l.series,d,true):closeAt(l.series,d));
-    return b+(+l.p.w)/l.n*((px??f)/l.p.cur);
-  },0),0);
+  const value=d=>cashW+legs.reduce((a,l)=>a+legValue(l,d),0);
   const rows=days.filter(d=>d>=start).map(d=>({d,l:dot({m:+d.slice(5,7),d:+d.slice(8,10)}),pf:value(d),bm:kospi(d),src:'calc'}));
-  if(!rows.length) return rows;
+  if(!rows.length) return {pts:[],open:0};
   const base=rows[0].pf, baseBm=rows[0].bm||1;
   const pts=rows.map(r=>({...r,pf:r.pf/base*100,bm:r.bm/baseBm*100}));
   // recorded amounts: the first one fixes how much one index point is worth, later ones replace or extend the reconstructed days
@@ -847,7 +923,7 @@ function reconstruct(positions,trades,history){
     const pt={d,l:dot({m:+d.slice(5,7),d:+d.slice(8,10)}),pf:+(a.total||0)/scale,bm,src:'actual'};
     const i=pts.findIndex(p=>p.d===d); if(i>=0) pts[i]=pt; else pts.push(pt);
   });
-  return pts;
+  return {pts,open:base};
 }
 function sampleHistory(p){
   let v=100,b=100; const pts=[{d:p.start,l:'시작',pf:100,bm:100,src:'sample'}];
@@ -863,30 +939,44 @@ function monthly(pts){
   }
   return out;
 }
+// A position for the page. `acct` is its 평가손익 for the account — its weight over the cost of what it holds, in the
+// units flows are in; `real` and `realRet` what its sells have fixed, for the account and as a return on what they sold
+function positionOf(x,trades,known,total){
+  const avg=avgOf(x);
+  // the price shown is the latest quote on file; the record's own price stands in only when there is none
+  const qt=FMP.quote[x.key];
+  const cur=qt&&qt.p>0?qt.p:(+x.cur>0?+x.cur:null), prev=qt&&qt.prev>0?qt.prev:(+x.prev>0?+x.prev:null);
+  const flows=flowsOf({...x,cur},trades), live=+x.w>0;
+  const real=flows.sells.reduce((a,s)=>a+s.pl,0), paid=flows.sells.reduce((a,s)=>a+(s.w-s.pl),0);
+  return {...x,cur,prev,steps:x.steps||x.fills.length,avg,w:+x.w,amt:known&&live?+x.w/100*total:null,pl:live&&cur!=null?(cur/avg-1)*100:null,
+    acct:live&&cur!=null?+x.w-flows.cost:0,real,realRet:paid>0?real/paid*100:null,flows};
+}
 function build(name){
-  const p=PRESETS[name], live=name==='live'&&linked, src=live?linked.positions.map(x=>({...x,g:x.cls||x.g,key:x.key||quoteKey(x.code)})):p.positions, total=live?+(linked.total||0)/1e4:p.total;
+  const p=PRESETS[name], live=name==='live'&&linked, map=x=>({...x,g:x.cls||x.g,key:x.key||quoteKey(x.code)}), total=live?+(linked.total||0)/1e4:p.total;
   const known=total>0, trades=live?linked.trades:p.trades;
-  const positions=src.map(x=>{
-    const avg=x.fills.reduce((a,b)=>a+b,0)/x.fills.length;
-    // the price shown is the latest quote on file; the record's own price stands in only when there is none
-    const qt=FMP.quote[x.key];
-    const cur=qt&&qt.p>0?qt.p:(+x.cur>0?+x.cur:null), prev=qt&&qt.prev>0?qt.prev:(+x.prev>0?+x.prev:null);
-    return {...x,cur,prev,steps:x.steps||x.fills.length,avg,w:+x.w,amt:known?+x.w/100*total:null,pl:cur!=null?(cur/avg-1)*100:null};
-  });
+  // what is held, and what has been sold in full: the latter left the table but stays in the curve and the profit and loss.
+  // A record from before there were any has no list of them
+  const positions=(live?linked.positions:p.positions).map(x=>positionOf(map(x),trades,known,total));
+  const closed=((live?linked.closed:p.closed)||[]).map(x=>positionOf(map({...x,w:0,st:'closed'}),trades,false,0));
   const cashW=100-positions.reduce((a,x)=>a+x.w,0), dayPct=positions.reduce((a,x)=>a+x.w*(x.prev!=null&&x.cur!=null?x.cur/x.prev-1:0),0);
   const groups=GROUPS.map(([key,label])=>{
     const list=positions.filter(x=>x.g===key), w=key==='cash'?cashW:list.reduce((a,x)=>a+x.w,0);
     return {key,label,list,w,amt:known?w/100*total:null};
   });
-  const pts=p.pf?sampleHistory(p):reconstruct(positions,trades,live&&linked.history);
-  // drawdown: the deepest fall from an earlier peak, and where it happened
+  const legs=[...positions,...closed].map(x=>({p:x,us:!!x.ccy,series:FMP.closes[x.key]||{},live:FMP.live[x.key],tranches:x.flows.tranches,sells:x.flows.sells}));
+  const c=p.pf?{pts:sampleHistory(p),open:100}:curve(legs,cashW,live&&linked.history);
+  // one unit of the flows is this much of the account's value on the curve's first day
+  const scale=c.open>0?100/c.open:0, evalv=positions.reduce((a,x)=>a+x.acct,0), real=[...positions,...closed].reduce((a,x)=>a+x.real,0);
+  const pts=c.pts;  // drawdown: the deepest fall from an earlier peak, and where it happened
   let peak=-Infinity,pkI=0, mdd={v:0,from:0,to:0};
   pts.forEach((x,i)=>{ if(x.pf>peak){peak=x.pf;pkI=i;} const d=x.pf/peak-1; if(d<mdd.v-1e-9) mdd={v:d,from:pkI,to:i}; });
   // the snapshot time is the market data's: prices come from the data file, not from the record
-  return {...p,total,asOf:ASOF,positions,cashW,dayPct,groups,pts,mdd,months:monthly(pts),trades};
+  // the two parts of the return go with a curve made from the record; a sample history has none to split
+  return {...p,total,asOf:ASOF,positions,closed,cashW,dayPct,groups,pts,mdd,months:monthly(pts),trades,scale,evalPct:p.pf?null:evalv*scale,realPct:p.pf?null:real*scale};
 }
 
 /* account header */
+const sign=n=>n>0?'up':n<0?'down':'';
 function renderLead(){
   const v=state.view,has=v.pts.length>1,known=v.total>0,put=(id,t,c)=>{const n=$('#'+id);n.textContent=t;n.className='v'+(c?' '+c:'');};
   const last=has?v.pts[v.pts.length-1].pf:100, actual=v.pts.some(p=>p.src==='actual');
@@ -899,10 +989,12 @@ function renderLead(){
   if(has){
     put('retPct',pct(last-100,2),last>=100?'up':'down');
     $('#retSub').textContent=`${v.pts[0].l}부터 · ${actual?'실제 기록 포함':'체결 기록 역산'}`;
+    // the return in two: what is still held and what the sells have fixed, both on the first day's value
+    $('#retSplit').innerHTML=v.evalPct==null?'':`평가 <b class="${sign(v.evalPct)}">${pct(v.evalPct,2)}</b> · 확정 <b class="${sign(v.realPct)}">${pct(v.realPct,2)}</b>`;
     put('mddPct',v.mdd.v<-0.0005?pct(v.mdd.v*100,2):'0.00%','down');
     $('#mddSub').textContent=v.mdd.v<-0.0005?`${v.pts[v.mdd.from].l} 고점 → ${v.pts[v.mdd.to].l} 저점`:'고점 대비 하락 구간 없음';
   }else{
-    put('retPct','—'); $('#retSub').textContent='기록이 쌓이면 표시됩니다';
+    put('retPct','—'); $('#retSub').textContent='기록이 쌓이면 표시됩니다'; $('#retSplit').textContent='';
     put('mddPct','—'); $('#mddSub').textContent='기록 전';
   }
   $('#holdN').textContent=v.positions.length;
@@ -917,40 +1009,77 @@ function statusHTML(p){
     let tr=''; for(let i=0;i<p.steps;i++) tr+=`<i${i<done?' class="on"':''}></i>`;
     s+=`<span class="track" aria-hidden="true">${tr}</span><span class="v cnt" aria-hidden="true">${done}/${p.steps}</span><span class="sr-only">총 ${p.steps}차 ${STATUS[p.st][1]} 중 ${done}차 체결</span>`;
   }
-  const list=p.st==='trim'?p.sells.map((x,i)=>`${i+1}차 ${fx(x,p.ccy)}`):p.fills.length<(p.steps||p.fills.length)?p.fills.map((x,i)=>`${i+1}차 ${fx(x,p.ccy)}`):[];
+  // under the badge: the buys still to come, and every sell that moved a weight
+  const buys=p.st==='trim'?p.sells.map((x,i)=>`${i+1}차 ${fx(sellOf(x).px,p.ccy)}`):p.fills.length<(p.steps||p.fills.length)?p.fills.map((x,i)=>`${i+1}차 ${fx(x,p.ccy)}`):[];
+  const sold=p.st==='trim'?[]:p.flows.sells.map(x=>`매도 ${x.step} ${fx(x.px,p.ccy)}${x.share!=null?` (${Math.round(x.share*100)}%)`:''}`);
+  const list=[...buys,...sold];
   if(list.length) s+=`<span class="fills">${list.join(' · ')}</span>`;
   return s+'</td>';
 }
-function rowHTML(p){
+// profit and loss as a cell shows it: the return on the position — on what is held, or on what a sell sold — and under
+// it what that comes to for the account, in percent of the first day's value. Nothing to show is a dash
+function plHTML(ret,acct){
+  if(ret==null) return dash;
+  return `<span class="v ${sign(ret)}">${pct(ret)}</span><span class="cellsub">계좌 ${pct(acct)}</span>`;
+}
+const dash='<span class="v">—</span>';
+function realCell(p,v){
+  return `<td class="r real" data-l="확정손익">${p.flows.sells.length?plHTML(p.realRet,p.real*v.scale):dash}</td>`;
+}
+function rowHTML(p,v){
   const cls=p.pl>0?'up':p.pl<0?'down':'',bar=Math.min(100,p.w/20*100).toFixed(1);
   return `<tr class="p" data-status="${p.st}">
 <td class="nm"><span class="name">${esc(p.name)}</span><span class="meta"><span class="v">${p.code}</span>${(p.g==='ov'||p.g==='fut')&&p.mkt?' · '+esc(p.mkt):''} · ${p.sector?esc(p.sector):'—'}</span></td>
 <td class="wt" data-l="보유 비중"><span class="bar" aria-hidden="true"><i style="width:${bar}%"></i></span><span class="v">${p.w.toFixed(1)}%</span></td>
 <td class="r avg" data-l="평균 단가"><span class="v">${fx(p.avg,p.ccy)}</span></td>
 <td class="r cur" data-l="현재가"><span class="v">${p.cur!=null?fx(p.cur,p.ccy):'—'}</span></td>
-<td class="r pl" data-l="평가손익"><span class="v ${cls}">${p.pl!=null?pct(p.pl):'—'}</span></td>
+<td class="r pl" data-l="평가손익">${plHTML(p.pl,p.acct*v.scale)}</td>
+${realCell(p,v)}
 ${statusHTML(p)}
 <td class="r amt krw" data-l="평가금액"><span class="v">${amtText(p.amt)}</span></td></tr>`;
 }
+// a position sold in full: what it was bought at, what it went for, and what that fixed
+function rowClosedHTML(p,v){
+  const last=p.flows.sells[p.flows.sells.length-1], day=dot({m:+last.sd.slice(5,7),d:+last.sd.slice(8,10)});
+  const sells=p.flows.sells.map((s,i)=>`${dot({m:+s.sd.slice(5,7),d:+s.sd.slice(8,10)})} 매도 ${s.step} ${fx(s.px,p.ccy)}${s.share!=null&&s.share<1?` (${Math.round(s.share*100)}%)`:''}`).join(' · ');
+  return `<tr class="p closed" data-status="closed">
+<td class="nm"><span class="name">${esc(p.name)}</span><span class="meta"><span class="v">${p.code}</span>${(p.g==='ov'||p.g==='fut')&&p.mkt?' · '+esc(p.mkt):''} · ${p.sector?esc(p.sector):'—'} · ${day} 청산</span></td>
+<td class="wt" data-l="보유 비중">${dash}</td>
+<td class="r avg" data-l="평균 단가"><span class="v">${fx(p.avg,p.ccy)}</span></td>
+<td class="r cur" data-l="매도가"><span class="v">${fx(last.px,p.ccy)}</span></td>
+<td class="r pl" data-l="평가손익">${dash}</td>
+${realCell(p,v)}
+<td class="st"><span class="badge closed">${STATUS.closed[0]}</span><span class="fills">${sells}</span></td>
+<td class="r amt krw" data-l="평가금액">${dash}</td></tr>`;
+}
 function renderTable(){
-  const v=state.view,tbl=$('#posTbl'),has=v.positions.length>0;
-  $('#tblWrap').hidden=!has; $('#posEmpty').hidden=has; $('#stLegend').hidden=!has;
+  const v=state.view,tbl=$('#posTbl'),has=v.positions.length>0||v.closed.length>0;
+  $('#tblWrap').hidden=!has; $('#posEmpty').hidden=has; $('#stLegend').hidden=!v.positions.length;
   if(!has){tbl.innerHTML='';return;}
-  const head=`<caption class="sr-only">종목별 보유 비중, 평균 단가, 현재가, 평가손익, 상태와 분할 매수 단계</caption><thead><tr><th scope="col">종목</th><th scope="col">보유 비중</th><th scope="col" class="r">평균 단가</th><th scope="col" class="r">현재가</th><th scope="col" class="r">평가손익</th><th scope="col">상태 · 매수 단계</th><th scope="col" class="r krw">평가금액</th></tr></thead>`;
+  const head=`<caption class="sr-only">종목별 보유 비중, 평균 단가, 현재가, 평가손익, 확정손익, 상태와 분할 매수 단계, 그리고 매도로 정리한 종목</caption><thead><tr><th scope="col">종목</th><th scope="col">보유 비중</th><th scope="col" class="r">평균 단가</th><th scope="col" class="r">현재가</th><th scope="col" class="r">평가손익</th><th scope="col" class="r">확정손익</th><th scope="col">상태 · 매수 단계</th><th scope="col" class="r krw">평가금액</th></tr></thead>`;
   let body='';
   v.groups.forEach(g=>{
     if(!g.list.length&&g.key!=='cash') return;
     if(g.key==='cash'&&g.w<=0) return;
-    body+=`<tbody><tr class="grp"><th scope="rowgroup" colspan="7"><span class="grp-in"><span>${g.label}</span>${g.key==='cash'?'':`<span class="hint">${g.list.length}종목</span>`}<span class="v w">${g.w.toFixed(1)}%</span></span></th></tr>`;
+    body+=`<tbody><tr class="grp"><th scope="rowgroup" colspan="8"><span class="grp-in"><span>${g.label}</span>${g.key==='cash'?'':`<span class="hint">${g.list.length}종목</span>`}<span class="v w">${g.w.toFixed(1)}%</span></span></th></tr>`;
     if(g.key==='cash') body+=`<tr class="p" data-status="cash"><td class="nm"><span class="name">원화 현금</span><span class="meta">매수 대기 자금</span></td>
 <td class="wt" data-l="보유 비중"><span class="v" style="width:auto">${g.w.toFixed(1)}%</span></td>
-<td class="r avg" data-l="평균 단가"><span class="v">—</span></td><td class="r cur" data-l="현재가"><span class="v">—</span></td><td class="r pl" data-l="평가손익"><span class="v">—</span></td>
+<td class="r avg" data-l="평균 단가">${dash}</td><td class="r cur" data-l="현재가">${dash}</td><td class="r pl" data-l="평가손익">${dash}</td><td class="r real" data-l="확정손익">${dash}</td>
 <td class="st"><span class="badge">대기</span></td>
 <td class="r amt krw" data-l="평가금액"><span class="v">${amtText(g.amt)}</span></td></tr>`;
-    g.list.forEach(p=>{body+=rowHTML(p);});
+    g.list.forEach(p=>{body+=rowHTML(p,v);});
     body+='</tbody>';
   });
-  const foot=`<tfoot><tr><th scope="row">합계<span class="hint" style="margin-left:var(--s-8)">종목 ${v.positions.length} · 현금</span></th><td class="wt"><span class="v" style="width:auto">100.0%</span></td><td></td><td></td><td></td><td></td><td></td><td class="r krw v">${v.total>0?won(v.total*1e4):'미입력'}</td></tr></tfoot>`;
+  // sold in full, at the end: each with what it fixed, and the group with the sum of it
+  if(v.closed.length){
+    const sum=v.closed.reduce((a,x)=>a+x.real,0);
+    body+=`<tbody><tr class="grp"><th scope="rowgroup" colspan="8"><span class="grp-in"><span>청산 종목</span><span class="hint">${v.closed.length}종목 · 매도로 정리</span><span class="v w ${sign(sum)}">${pct(sum*v.scale)}</span></span></th></tr>`;
+    v.closed.forEach(p=>{body+=rowClosedHTML(p,v);});
+    body+='</tbody>';
+  }
+  // the footer carries both sides of the return for the whole account, as the header splits it
+  const real=[...v.positions,...v.closed].reduce((a,x)=>a+x.real,0)*v.scale, evalv=v.positions.reduce((a,x)=>a+x.acct,0)*v.scale;
+  const foot=`<tfoot><tr><th scope="row">합계<span class="hint" style="margin-left:var(--s-8)">종목 ${v.positions.length}${v.closed.length?` · 청산 ${v.closed.length}`:''} · 현금</span></th><td class="wt"><span class="v" style="width:auto">100.0%</span></td><td></td><td></td><td class="r v ${sign(evalv)}">${pct(evalv)}</td><td class="r v ${sign(real)}">${pct(real)}</td><td></td><td class="r krw v">${v.total>0?won(v.total*1e4):'미입력'}</td></tr></tfoot>`;
   tbl.innerHTML=head+body+foot;
 }
 function renderChips(){
@@ -1033,12 +1162,20 @@ function renderTimeline(groups){
     return `<li${g.key?'':' class="undated"'}><button type="button" class="tl-dot" data-g="${g.key}" aria-label="${lab} 체결 ${n}건 보기"${i===chrono.length-1?' aria-current="true"':''}><i aria-hidden="true"></i></button><span class="tl-date v">${g.key||'미입력'}</span><span class="tl-n">${n}건</span></li>`; }).join('')
     :'<li class="tl-none hint">첫 체결이 공개되면 날짜별로 표시됩니다</li>';
 }
+// a log row's sell, where it moved a weight: the sell of that name and step among the positions held and cleared. It
+// says what share of the position went, and what that fixed for the account
+function soldOf(r){
+  const p=[...state.view.positions,...state.view.closed].find(x=>x.name===r.name);
+  return p?p.flows.sells.find(s=>s.step===r.step)||null:null;
+}
 function renderFills(groups){
-  const n=groups.reduce((a,g)=>a+g.list.length,0);
+  const n=groups.reduce((a,g)=>a+g.list.length,0), v=state.view;
   $('#fillsHint').textContent=n?`체결 후 공개 · ${n}건`:'체결 후 공개';
-  // the latest day with several fills takes the full row; the others follow as cards
-  $('#flGrid').innerHTML=n?groups.map((g,i)=>{ const id='fl-'+(g.key||'na'), day=g.key?`${g.key} ${WEEK[new Date(2026,+g.key.slice(0,2)-1,+g.key.slice(3)).getDay()]}`:'날짜 미입력', wide=i===0&&g.list.length>=4;
-    return `<section class="fl-g${wide?' wide':''}" id="${id}" aria-labelledby="${id}-h"><h3 id="${id}-h"><span class="v">${day}</span> · ${g.list.length}건</h3><ol>${g.list.map(t=>`<li><span class="act ${t.side}">${t.side==='buy'?'매수':'매도'}</span><span class="t">${esc(t.name)} <b class="st">${esc(t.step)}</b>${t.note?`<span>${esc(t.note)}</span>`:''}</span><span class="v">${t.px}</span></li>`).join('')}</ol></section>`; }).join('')
+  // one column, the newest day first: each day under its own heading, its fills in a row each
+  $('#flGrid').innerHTML=n?groups.map(g=>{ const id='fl-'+(g.key||'na'), day=g.key?`${g.key} ${WEEK[new Date(2026,+g.key.slice(0,2)-1,+g.key.slice(3)).getDay()]}`:'날짜 미입력';
+    return `<section class="fl-g${g.key?'':' undated'}" id="${id}" aria-labelledby="${id}-h"><h3 id="${id}-h"><span class="v">${day}</span><span class="n">${g.list.length}건</span></h3><ol>${g.list.map(t=>{ const r=Array.isArray(t)?{d:t[0],side:t[1],name:t[2],step:t[3],px:t[4],note:t[5]}:t;
+      const s=r.side==='sell'?soldOf(r):null, how=s&&s.share!=null?(s.share>=1?'전량':Math.round(s.share*100)+'%'):'';
+      return `<li class="${r.side}"><span class="act ${r.side}">${r.side==='buy'?'매수':'매도'}</span><span class="t"><b>${esc(r.name)}</b> <b class="st">${esc(r.step)}</b>${how?`<span>${how} 매도</span>`:''}${r.note?`<span>${esc(r.note)}</span>`:''}</span><span class="v px">${r.px}</span><span class="v pl ${s?sign(s.pl):''}">${s?`확정 ${pct(s.pl*v.scale)}`:''}</span></li>`; }).join('')}</ol></section>`; }).join('')
     :'<p class="note">아직 공개된 체결 기록이 없습니다. 첫 체결 후 이곳에 쌓입니다.</p>';
 }
 // a timeline dot leads to its day in the list below and marks it for a moment
