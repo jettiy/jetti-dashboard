@@ -1,4 +1,1 @@
-// No administrator's record yet. The hosted admin page (admin/) writes this file, sealed with the administrator's
-// password, the first time the operator saves with the site folder connected; until then it says so, and the page
-// asks for a password to set.
-window.JETTI_ADMIN=null;
+window.JETTI_ADMIN={"v":1,"n":210000,"salt":"P5tV8Yw50NXQb_i8n4EtxA","ts":1796016015954,"iv":"HKRO70PhSOdt9eUw","ct":"9DZGuwMx-yAN09xsTcoysabaSmdUgOiP0mrVH13EAEZvSPWlan8wn3Eaw4Z_Vq4P4LQNC8uE-6jm2J6zluYiEvVWNip_C9xf4GcHMlsbVTctlhGGunycsf2okJKjKSIi1UdlVkJ6lwJ-2XNS_pJYA4RQISv2rU1w6q8gXsT5kXj_jBM4NHxoEUV0wqBaqT3FRf30fq96nPrOjA4Bw6cUYBLn7_GLDNUTiUd0YGTcFInW83y9XdmuBRElGQn-c2nC7kVDraEy5CSBZDjRCOzvJEpNEEApNf-9kF6Z-O4eBG9yxRord1SsaaWZzIEIN2ckCWTORpZaj4_KFLxTT_sYMZjcAqzW4gBV6JlcSwxWAU8lQXzTzogl6BiPiS9dwNLb8LPkcBMdpOFmXN-rzKYS9cq8Kj5THKIZgHVmPuki7WfD18lmbr8r0McG9xwVv-84NrT6S0jCADZz-j84Ylj3lKfHyxeH3ZaZn3YZqcO5HjeUtOVy094GbyBFiH8fcycw-20Q012g8ljEJCdBHcySDob6xpp6TuIkLRblTowtht_DrL9-gVy8HOdRzhY"};
