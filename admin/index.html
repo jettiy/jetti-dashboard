@@ -464,7 +464,7 @@ body.gated{overflow:hidden}
             <div class="tbl-wrap"><table class="tbl" id="posTbl"></table></div>
           </div>
           <div class="panel mt" id="closedPanel" hidden>
-            <div class="panel-h"><h2 id="closedH">청산 종목</h2><span class="hint">전량 매도로 정리한 종목 · 멤버 화면의 청산 종목 행과 확정손익에 그대로 나갑니다</span></div>
+            <div class="panel-h"><h2 id="closedH">청산 종목</h2><span class="hint">전량 매도로 정리한 종목 · 멤버 화면의 청산 종목 행과 매도손익에 그대로 나갑니다</span></div>
             <div class="tbl-wrap"><table class="tbl" id="closedTbl"></table></div>
           </div>
           <p class="msg" id="posDone" role="status"></p>
@@ -621,6 +621,93 @@ body.gated{overflow:hidden}
 <script>
 (() => {
 'use strict';
+
+const UNDATED_DAY='2026-11-19'; // Anthropic's first fill has no date on record: read as its first quoted day
+
+
+// the dates of a position's fills and of its sells, read off the log's rows of that name: a row's step number dates the
+// fill or the sell of that step. A fill without a date is its first quoted day, a sell without one is today
+function logDays(p,trades,sell){
+  const days={};
+  // only buys date a fill: a sell of the same name and step number is not when the position was bought
+  trades.forEach(t=>{ const r=Array.isArray(t)?{d:t[0],side:t[1],name:t[2],step:t[3]}:t; if(r.name===p.name&&(sell?r.side==='sell':r.side!=='sell')&&/^\d{2}\.\d{2}$/.test(r.d||'')) days[r.step]='2026-'+r.d.replace('.','-'); });
+  return days;
+}
+const fillDays=(p,trades)=>{ const days=logDays(p,trades,false); return p.fills.map((f,i)=>days[(i+1)+'차']||UNDATED_DAY); };
+// the latest close strictly before a day, or the latest on or before it
+function closeAt(series,d,before){
+  let best=null; for(const k in series){ if(before?k<d:k<=d){ if(!best||k>best) best=k; } }
+  return best?series[best]:null;
+}
+// A position as quantities, in units of today's account percent per share. What is held today follows from its weight and
+// its price; what its sells let go of, from the weight each released and its price. Each sell takes its share of what was
+// on hand on its date and is booked at the average price of that: what it fixed is what it brought in over that cost.
+// `sells` holds the sells that moved a weight, each with its date, in order of date
+function flowsOf(p,trades){
+  // each sell under its step number — the one it was entered as, where the record has it, else its place — and so its date
+  const dates=logDays(p,trades,true);
+  const sells=(Array.isArray(p.sells)?p.sells:[]).map(sellOf).map((s,i)=>{ const no=s.step||i+1; return {...s,step:no+'차',sd:dates[no+'차']||TODAY}; }).filter(s=>s.px>0&&s.w>0).sort((a,b)=>(a.sd<b.sd?-1:a.sd>b.sd?1:0));
+  const held=+p.w>0&&+p.cur>0?+p.w/+p.cur:0, whole=held+sells.reduce((a,s)=>a+s.w/s.px,0);
+  const m=moneyOf(p), part=m?m.map((x,k)=>x/p.fills[k]):p.fills.map(()=>1), sum=part.reduce((a,b)=>a+b,0)||1, days=fillDays(p,trades);
+  // a fill without a date on record may lie anywhere before today, so a sell never comes before it
+  const tranches=p.fills.map((f,k)=>({f:+f,fd:days[k],dated:logDays(p,trades,false)[(k+1)+'차']===days[k],q:whole*part[k]/sum,cut:[]}));
+  const there=(t,s)=>t.dated?t.fd<=s.sd:true;
+  const left=tranches.map(()=>1);
+  sells.forEach(s=>{
+    const want=s.w/s.px, on=tranches.reduce((a,t,k)=>a+(there(t,s)?t.q*left[k]:0),0), has=on>0;
+    const take=has?Math.min(1,want/on):0, avg=has?tranches.reduce((a,t,k)=>a+(there(t,s)?t.q*left[k]*t.f:0),0)/on:0, got=has?Math.min(want,on):0;
+    tranches.forEach((t,k)=>{ if(there(t,s)&&take>0){ t.cut.push({d:s.sd,take}); left[k]*=1-take; } });
+    // what the sell fixed, in those units, and as a return on what it sold; nothing was on hand, nothing was sold
+    s.pl=has?s.w-got*avg:0; s.ret=got>0&&avg>0?(s.px/avg-1)*100:null;
+  });
+  return {tranches,sells,held,cost:tranches.reduce((a,t,k)=>a+t.q*left[k]*t.f,0)};
+}
+// what remains of a tranche on a day, after the sells up to it
+const leftAt=(t,d)=>t.cut.reduce((a,c)=>a*(c.d<=d?1-c.take:1),1);
+// the value of one position on a day, in those units. Its stock stands at that day's price, and today at the price its
+// weight is stated at; a tranche not bought yet is its money, as cash; a sell's money, which today's cash holds, is not
+// there before the sell's date
+function legValue(l,d){
+  let v=-l.sells.reduce((a,s)=>a+(s.sd>d?s.w:0),0);
+  l.tranches.forEach(t=>{
+    if(t.fd>d){ v+=t.q*t.f; return; }
+    let px=t.f;
+    // a position added after the snapshot has no price history: it stays at its fill price
+    if(d===TODAY&&+l.p.cur>0) px=+l.p.cur;
+    else if(t.fd<d) px=(l.live&&d===l.live.d)?l.live.p:(l.us?closeAt(l.series,d,true):closeAt(l.series,d));
+    v+=t.q*leftAt(t,d)*(px??t.f);
+  });
+  return v;
+}
+// The curve from the positions' quantities — those held and those cleared — and today's cash. Settles with its points
+// and the value of the account on the curve's first day, in the units above, which profit and loss is a percent of
+function curve(legs,cashW,history){
+  if(!legs.length) return {pts:[],open:0};
+  // the days are Korea's trading days, read off 코스피's closes and its running day — and today, always, so that the
+  // curve ends where the page's figures stand: at the latest prices, whatever has closed
+  const liveDay=(FMP.live.KOSPI||{}).d||TODAY;
+  const days=[...new Set(Object.keys(FMP.closes.KOSPI||{}).concat(liveDay,TODAY))].filter(d=>d<=TODAY).sort();
+  const start=legs.reduce((a,l)=>l.tranches.reduce((x,t)=>t.fd<x?t.fd:x,a),TODAY);
+  const kospi=d=>(d===liveDay?(FMP.live.KOSPI||{}).p:closeAt(FMP.closes.KOSPI||{},d))||closeAt(FMP.closes.KOSPI||{},d,true);
+  const value=d=>cashW+legs.reduce((a,l)=>a+legValue(l,d),0);
+  const rows=days.filter(d=>d>=start).map(d=>({d,l:dot({m:+d.slice(5,7),d:+d.slice(8,10)}),pf:value(d),bm:kospi(d),src:'calc'}));
+  if(!rows.length) return {pts:[],open:0};
+  const base=rows[0].pf, baseBm=rows[0].bm||1;
+  const pts=rows.map(r=>({...r,pf:r.pf/base*100,bm:r.bm/baseBm*100}));
+  // recorded amounts: the first one fixes how much one index point is worth, later ones replace or extend the reconstructed days
+  let scale=0;
+  ((history&&history.actual)||[]).filter(a=>a&&a.d&&+(a.total||0)>0).sort((a,b)=>(a.d<b.d?-1:1)).forEach(a=>{
+    const d=a.d.replace(/\./g,'-');
+    if(!scale){ if(d>pts[pts.length-1].d) return; const m=pts.find(p=>p.d===d)||pts[pts.length-1]; scale=+(a.total||0)/m.pf; }
+    // the index level of a recorded day is its amount over the value of one point; KOSPI is rebased the same way
+    const raw=closeAt(FMP.closes.KOSPI,d), bm=raw!=null?raw/baseBm*100:pts[pts.length-1].bm;
+    const pt={d,l:dot({m:+d.slice(5,7),d:+d.slice(8,10)}),pf:+(a.total||0)/scale,bm,src:'actual'};
+    const i=pts.findIndex(p=>p.d===d); if(i>=0) pts[i]=pt; else pts.push(pt);
+  });
+  return {pts,open:base};
+}
+
+
 const MINUS='\u2212';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 // the two forms of the page (build-admin.js): the local archive, and the administrator's page on the site — told by
@@ -732,19 +819,30 @@ const rowDate=(name,side,step)=>{ const t=TRADES.find(x=>x.name===name&&x.side==
 // may have been corrected or deleted — and by its place otherwise, as older records have it
 const stepNo=s=>parseInt(s,10)||1;
 function sellIndex(p,step){ const n=stepNo(step), list=sellList(p), i=list.findIndex((x,k)=>x.step!=null?+x.step===n:k===n-1); return i<0&&n<=list.length?n-1:i; }
-// What a sell fixed: its price over the average price of the fills made by its date (a fill with no date counts as made),
-// as a return on what it sold. Null where nothing is on record to compute it from — a sell kept as a price alone
-function sellReturn(p,step){
-  const s=sellList(p)[sellIndex(p,step)]; if(!s||!(s.px>0)||!(s.w>0)) return null;
-  const sd=rowDate(p.name,'sell',step+'차')||kstNow().slice(0,10).replace(/\./g,'-'), m=moneyOf(p);
-  let q=0,cost=0;
-  p.fills.forEach((f,k)=>{ const fd=rowDate(p.name,'buy',(k+1)+'차'); if(!fd||fd<=sd){ const part=m?m[k]/f:1; q+=part; cost+=part*f; } });
-  return q>0?(s.px/(cost/q)-1)*100:null;
+// What a position's sells brought — reckoned the member page's own way, by its block inlined above (flowsOf), so that the
+// figures beside a sell are the same on both pages: each sell's return on what it sold (`ret`) and what it brought the
+// account (`pl`, in units of today's account percent); and for all of them together that as one return on all they sold.
+// Null where the position sold nothing that moved a weight
+function soldOf(p){
+  const sells=flowsOf({...p,cur:curOf(p)},TRADES).sells, real=sells.reduce((a,s)=>a+s.pl,0), paid=sells.reduce((a,s)=>a+(s.w-s.pl),0);
+  return sells.length?{ret:paid>0?real/paid*100:null,real,sells}:null;
 }
-// a position's sells that moved a weight: their return on what they sold, and the weight they let go of
-function realizedOf(p){
-  const list=sellList(p).map((s,k)=>({...s,ret:sellReturn(p,s.step!=null?s.step:k+1)})).filter(s=>s.w>0&&s.ret!=null);
-  return list.length?{ret:list.reduce((a,s)=>a+s.w-s.w/(1+s.ret/100),0)/list.reduce((a,s)=>a+s.w/(1+s.ret/100),0)*100,w:list.reduce((a,s)=>a+s.w,0),n:list.length}:null;
+// One unit of the flows is this much of the account's value on its return curve's first day — the member page's `scale` —
+// which is what makes a sell's share of the account a percent of that first day, as the member page shows it. 0 where
+// there is no market data to reckon the curve from, and then the account's share is left out
+function accountScale(){
+  const f=window.FMP; if(!f||!f.closes) return 0;
+  const legs=[...POS,...CLOSED].map(x=>{ const cur=curOf(x), key=x.key||quoteKey(x.code), flows=flowsOf({...x,cur},TRADES); return {p:{...x,cur},us:!!x.ccy,series:f.closes[key]||{},live:f.live[key],tranches:flows.tranches,sells:flows.sells}; });
+  const c=curve(legs,100-POS.reduce((a,p)=>a+(+p.w||0),0),null);
+  return c.open>0?100/c.open:0;
+}
+// What goes in a cell beside a sell, by the rule the member page keeps (its plHTML): the return (수익률) as the figure,
+// and under it, small, what it brought the account (계좌). The cell carries the return's colour — red for a profit, blue
+// for a loss (soldClass). A return that cannot be reckoned is a dash; so is the account's share without the market data
+const soldClass=sold=>sold&&sold.ret!=null?(sold.ret>0?'up':sold.ret<0?'down':''):'';
+function soldHTML(sold,scale){
+  if(!sold||sold.ret==null) return '—';
+  return `${pct(sold.ret)}${scale?`<span class="cellsub">계좌 ${pct(sold.real*scale)}</span>`:''}`;
 }
 // Weights are the record; cash is what is left of 100. Amounts exist only while the account total is known.
 const amtOf=p=>TOTAL>0?Math.round(p.w/100*TOTAL):null, amtText=a=>a!=null?won(a):'—';
@@ -774,18 +872,20 @@ function renderPos(){
   $('#cashAmt').classList.toggle('bad',cashW<0);
   $('#cashHint').textContent=cashW<0?'보유 종목 비중 합계가 100%를 넘습니다. 비중을 줄이세요.':TOTAL>0?'포지션의 비중을 바꾸면 현금 비중이 그만큼 바뀝니다.':'총 평가액을 입력하면 금액도 계산됩니다. 비워 두면 멤버 화면에 금액이 나오지 않습니다.';
   $('#posChips').innerHTML=chips.map(o=>`<button type="button" class="btn" data-pf="${o.k}" aria-pressed="${st.posFilter===o.k}">${o.n}<span class="n">${o.c}</span></button>`).join('');
-  const rows=list.map(p=>{ const cur=curOf(p), pl=(cur/avgOf(p)-1)*100, steps=p.steps||p.fills.length, done=p.st==='trim'?(p.sells||[]).length:p.fills.length, real=realizedOf(p);
-    return `<tr><td class="nm"><b>${esc(p.name)}</b><span class="v">${p.code}</span></td><td>${CLS[p.cls]} · ${esc(p.mkt)}</td><td class="r v">${(+p.w).toFixed(1)}%</td><td class="r v">${p.q>0?int(p.q):'—'}</td><td class="r v">${price(p.ccy,avgOf(p))}</td><td class="r v">${price(p.ccy,cur)}</td><td class="r v">${amtText(amtOf(p))}</td><td class="r v ${pl>0?'up':pl<0?'down':''}">${pct(pl)}</td>${real?`<td class="r v ${real.ret>0?'up':real.ret<0?'down':''}">${pct(real.ret)}<span class="cellsub">비중 ${real.w.toFixed(1)}% 매도</span></td>`:'<td class="r v">—</td>'}<td class="v">${done}/${steps}</td><td><span class="badge ${p.st}">${ST[p.st]}</span></td><td>${srcOf(p)==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td><td><div class="ops"><button type="button" class="btn sm" data-edit="${p.id}">수정</button><button type="button" class="btn sm" data-del="${p.id}">삭제</button></div></td></tr>`; }).join('');
-  $('#posTbl').innerHTML=`<caption class="sr-only">보유 포지션 목록</caption><thead><tr>${['종목','자산군 · 시장','비중','수량','평균 단가','현재가','평가금액','평가손익','확정손익','매수 단계','상태','등록 경로','작업'].map((h,i)=>`<th scope="col"${i>1&&i<9?' class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows||'<tr><td class="empty-td" colspan="13">해당하는 포지션이 없습니다.</td></tr>'}</tbody>`;
-  renderClosed();
+  // what each sell brought the account is a percent of the curve's first day, as the member page reckons it
+  const scale=accountScale();
+  const rows=list.map(p=>{ const cur=curOf(p), pl=(cur/avgOf(p)-1)*100, steps=p.steps||p.fills.length, done=p.st==='trim'?(p.sells||[]).length:p.fills.length, sold=soldOf(p);
+    return `<tr><td class="nm"><b>${esc(p.name)}</b><span class="v">${p.code}</span></td><td>${CLS[p.cls]} · ${esc(p.mkt)}</td><td class="r v">${(+p.w).toFixed(1)}%</td><td class="r v">${p.q>0?int(p.q):'—'}</td><td class="r v">${price(p.ccy,avgOf(p))}</td><td class="r v">${price(p.ccy,cur)}</td><td class="r v">${amtText(amtOf(p))}</td><td class="r v ${pl>0?'up':pl<0?'down':''}">${pct(pl)}</td><td class="r v ${soldClass(sold)}">${soldHTML(sold,scale)}</td><td class="v">${done}/${steps}</td><td><span class="badge ${p.st}">${ST[p.st]}</span></td><td>${srcOf(p)==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td><td><div class="ops"><button type="button" class="btn sm" data-edit="${p.id}">수정</button><button type="button" class="btn sm" data-del="${p.id}">삭제</button></div></td></tr>`; }).join('');
+  $('#posTbl').innerHTML=`<caption class="sr-only">보유 포지션 목록</caption><thead><tr>${['종목','자산군 · 시장','비중','수량','평균 단가','현재가','평가금액','평가손익','매도손익','매수 단계','상태','등록 경로','작업'].map((h,i)=>`<th scope="col"${i>1&&i<9?' class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows||'<tr><td class="empty-td" colspan="13">해당하는 포지션이 없습니다.</td></tr>'}</tbody>`;
+  renderClosed(scale);
 }
-// What was sold in full, with what each fixed, and the way back to the held list for one cleared by mistake: its last
+// What was sold in full, with what each brought, and the way back to the held list for one cleared by mistake: its last
 // sell is taken back, and the weight that sell let go of returns to it
 const tenths=n=>Math.round(n*10)/10;
-function renderClosed(){
+function renderClosed(scale){
   const t=$('#closedTbl'); $('#closedPanel').hidden=!CLOSED.length; if(!CLOSED.length) return;
-  t.innerHTML='<caption class="sr-only">매도로 정리한 종목</caption><thead><tr>'+['종목','마지막 매도','평균 단가','매도가','확정손익','작업'].map((h,i)=>`<th scope="col"${i>1&&i<5?' class="r"':''}>${h}</th>`).join('')+'</tr></thead><tbody>'+CLOSED.map(p=>{ const sells=sellList(p), last=sells[sells.length-1], real=realizedOf(p), d=rowDate(p.name,'sell',(last&&last.step!=null?last.step:sells.length)+'차');
-    return `<tr><td class="nm"><b>${esc(p.name)}</b><span class="v">${p.code}</span></td><td class="v">${d?d.slice(5).replace('-','.'):'미입력'}</td><td class="r v">${price(p.ccy,avgOf(p))}</td><td class="r v">${price(p.ccy,last?last.px:0)}</td><td class="r v ${real?(real.ret>0?'up':real.ret<0?'down':''):''}">${real?pct(real.ret):'—'}</td><td><div class="ops"><button type="button" class="btn sm" data-reopen="${p.id}">보유로 되돌리기</button></div></td></tr>`; }).join('')+'</tbody>';
+  t.innerHTML='<caption class="sr-only">매도로 정리한 종목</caption><thead><tr>'+['종목','마지막 매도','평균 단가','매도가','매도손익','작업'].map((h,i)=>`<th scope="col"${i>1&&i<5?' class="r"':''}>${h}</th>`).join('')+'</tr></thead><tbody>'+CLOSED.map(p=>{ const sells=sellList(p), last=sells[sells.length-1], sold=soldOf(p), d=rowDate(p.name,'sell',(last&&last.step!=null?last.step:sells.length)+'차');
+    return `<tr><td class="nm"><b>${esc(p.name)}</b><span class="v">${p.code}</span></td><td class="v">${d?d.slice(5).replace('-','.'):'미입력'}</td><td class="r v">${price(p.ccy,avgOf(p))}</td><td class="r v">${price(p.ccy,last?last.px:0)}</td><td class="r v ${soldClass(sold)}">${soldHTML(sold,scale)}</td><td><div class="ops"><button type="button" class="btn sm" data-reopen="${p.id}">보유로 되돌리기</button></div></td></tr>`; }).join('')+'</tbody>';
 }
 
 /* layers */
@@ -849,9 +949,10 @@ function savePos(){
 const rowPx=t=>parseFloat(String(t.px).replace(/[$,]/g,''));
 function renderTrades(){
   $('#tPos').innerHTML=POS.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.code})</option>`).join('');
-  const real=(t)=>{ const p=[...POS,...CLOSED].find(x=>x.name===t.name); if(!p||t.side!=='sell') return null; const ret=sellReturn(p,t.step); return ret==null?null:{ret,w:+t.w||0}; };
-  $('#trTbl').innerHTML='<caption class="sr-only">매매 로그</caption><thead><tr>'+['체결일','종목','구분','차수','체결가','수량','비중 · 비율','확정손익','등록 경로','작업'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+TRADES.map((t,i)=>{ const r=real(t);
-    return `<tr><td class="v">${t.d}</td><td class="nm"><b>${esc(t.name)}</b></td><td><span class="tag ${t.side==='buy'?'buy':'sell'}">${t.side==='buy'?'매수':'매도'}</span></td><td class="v">${t.step}</td><td class="r v">${t.px}</td><td class="r v">${t.q||''}</td><td class="r v">${t.side==='buy'?(t.w>0?t.w+'%':''):(t.share>0?t.share+'%':'')}</td><td class="r v ${r?(r.ret>0?'up':r.ret<0?'down':''):''}">${r?pct(r.ret)+(r.w?`<span class="cellsub">비중 ${r.w.toFixed(1)}%</span>`:''):'—'}</td><td>${t.src==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td><td><div class="ops"><button type="button" class="btn sm" data-tedit="${i}">수정</button><button type="button" class="btn sm" data-tdel="${i}">삭제</button></div></td></tr>`; }).join('')+'</tbody>';
+  // a log row's sell, where it moved a weight: that sell among its position's (the member page's soldOf), with its return on what it sold and what it brought the account
+  const scale=accountScale(), sold=(t)=>{ const p=[...POS,...CLOSED].find(x=>x.name===t.name); if(!p||t.side!=='sell') return null; const all=soldOf(p), s=all&&all.sells.find(x=>x.step===t.step); return s?{ret:s.ret,real:s.pl}:null; };
+  $('#trTbl').innerHTML='<caption class="sr-only">매매 로그</caption><thead><tr>'+['체결일','종목','구분','차수','체결가','수량','비중 · 비율','매도손익','등록 경로','작업'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+TRADES.map((t,i)=>{ const r=sold(t);
+    return `<tr><td class="v">${t.d}</td><td class="nm"><b>${esc(t.name)}</b></td><td><span class="tag ${t.side==='buy'?'buy':'sell'}">${t.side==='buy'?'매수':'매도'}</span></td><td class="v">${t.step}</td><td class="r v">${t.px}</td><td class="r v">${t.q||''}</td><td class="r v">${t.side==='buy'?(t.w>0?t.w+'%':''):(t.share>0?t.share+'%':'')}</td><td class="r v ${soldClass(r)}">${r?soldHTML(r,scale):'—'}</td><td>${t.src==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td><td><div class="ops"><button type="button" class="btn sm" data-tedit="${i}">수정</button><button type="button" class="btn sm" data-tdel="${i}">삭제</button></div></td></tr>`; }).join('')+'</tbody>';
 }
 // the log is the fills' record: a position's 매수 rows here decide its fill prices, so a correction made here moves the
 // 평균 단가 and the member page's return curve with it. 매도 rows and names outside the position list stay log-only,
@@ -929,7 +1030,7 @@ function syncTradeFields(){
   $('#tWLab').textContent=sell?'매도 비율 (%) · 선택':'매수 비중 (%) · 선택';
   $('#tW').placeholder=sell?'예: 30 · 100은 전량':'예: 18.9';
   $('#tWHint').textContent=!known?'보유 목록에 없는 종목이라 이 행은 로그만 남습니다. 비중은 포지션에 종목을 추가한 뒤 정하세요.'
-    :sell?'보유분의 몇 %를 팔았는지 (100은 전량). 넣으면 비중이 그만큼 줄고 현금이 늘며, 확정손익이 계산됩니다. 비워 두면 로그만 남습니다.'
+    :sell?'보유분의 몇 %를 팔았는지 (100은 전량). 넣으면 비중이 그만큼 줄고 현금이 늘며, 매도손익(수익률과 계좌)이 계산됩니다. 비워 두면 로그만 남습니다.'
     :'계좌의 몇 %를 샀는지. 넣으면 이 종목의 비중이 그만큼 늘고 현금이 줄어듭니다. 비워 두면 로그만 남습니다.';
 }
 function openTrade(i){
@@ -985,6 +1086,12 @@ function snapshot(){
     disclosure:{scope:checkedVals('input[name="scope"]')[0]||'pct',show:{mkt:show.includes('mkt'),memo:show.includes('memo'),trades:show.includes('trades'),eq:show.includes('eq')},emergency:st.emergency}};
 }
 const pad=n=>String(n).padStart(2,'0');
+// The day the market data was fetched, in Korean time, and a date's label — as the member page names them: the block of
+// its reckoning inlined at the top of this script (build-admin.js) looks for both, and draws its curve to the day the
+// prices stand at
+const kstDayOf=ms=>{ const p=new Date(ms+9*3600e3); return `${p.getUTCFullYear()}-${pad(p.getUTCMonth()+1)}-${pad(p.getUTCDate())}`; };
+const TODAY=kstDayOf(window.FMP&&window.FMP.fetchedAt?Date.parse(window.FMP.fetchedAt):Date.now());
+const dot=t=>`${pad(t.m)}.${pad(t.d)}`;
 function refreshLink(s){
   if(HOSTED) return;
   // the preview links carry the same record, for browsers that keep each file's storage apart

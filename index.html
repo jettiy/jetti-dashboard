@@ -287,7 +287,9 @@ tr.closed .wt .v,tr.closed .avg .v,tr.closed .pl .v,tr.closed .amt .v{color:var(
 .fl-g .t .st{display:inline;font-weight:inherit;white-space:nowrap}
 .fl-g .t span{display:block;font-size:var(--fs-12);color:var(--muted)}
 .fl-g .px{color:var(--ink);text-align:right}
-.fl-g .pl{text-align:right}
+/* a sell's result in its row: the return, coloured by plHTML's rule, and under it, small, what it brought the account */
+.fl-g .pl{text-align:right;white-space:nowrap}
+.fl-g .pl .cellsub{display:block;font-size:var(--fs-12);font-weight:400;color:var(--muted)}
 .fl-g .pl:empty{display:none}
 
 /* return curve and monthly table */
@@ -540,7 +542,7 @@ body.gated>:not(.gate){visibility:hidden}
               <li><span class="badge build">구축 중</span><span>분할 매수 진행 중 · 채운 칸이 체결한 차수</span></li>
               <li><span class="badge trim">감량 중</span><span>리스크 규칙에 따라 비중을 줄이는 중</span></li>
               <li><span class="badge">관찰</span><span>다음 차수를 보류하고 지켜보는 중</span></li>
-              <li><span class="badge closed">청산</span><span>전량 매도로 정리한 종목 · 매도로 확정한 손익은 계좌에 그대로 남습니다</span></li>
+              <li><span class="badge closed">청산</span><span>전량 매도로 정리한 종목 · 매도로 얻은 손익은 계좌에 그대로 남습니다</span></li>
             </ul>
           </div>
           <div class="empty" id="posEmpty" hidden>
@@ -579,7 +581,7 @@ body.gated>:not(.gate){visibility:hidden}
         <section class="panel locked" id="fills" aria-labelledby="fillsH">
           <div class="panel-h"><h2 id="fillsH">체결 기록</h2><span class="hint" id="fillsHint">체결 후 공개</span></div>
           <div class="fl-list" id="flGrid"></div>
-          <p class="note">미체결 주문과 예정 가격은 표시하지 않습니다. 체결된 매매만 기록으로 공개하며, 매도의 확정손익은 첫 날 투자금 대비 계좌 기준입니다.</p>
+          <p class="note">미체결 주문과 예정 가격은 표시하지 않습니다. 체결된 매매만 기록으로 공개합니다. 매도에는 두 수를 함께 적습니다. 수익률은 그 매도의 것(매도가 ÷ 매수 평단)으로 수익은 빨강, 손실은 파랑이고, 계좌는 그 손익이 첫 날 투자금 대비 계좌에 더해진 몫입니다.</p>
         </section>
       </div>
 
@@ -828,9 +830,15 @@ function readHandoff(){
 // it. A profit taken stays in the account's value that way, and a loss taken stays in it too. A position sold in full
 // leaves the table for the cleared list (`closed`) and stays in the curve. The first day is 100. It is a reconstruction,
 // not a valuation, and is replaced day by day by the amounts the admin records (`history.actual`).
-// Profit and loss is read off the same quantities: what is still held (평가손익) and what the sells have fixed
-// (확정손익), in percent of the account's value on the curve's first day, so that the two add up to the curve's return.
+// Profit and loss is read off the same quantities: what is still held (평가손익) and what the sells have brought
+// (매도손익), in percent of the account's value on the curve's first day, so that the two add up to the curve's return.
+// Between the FLOWS marks lies the reckoning itself — the days, the quantities, the sells and the account's first day.
+// It is the member page's own, and build-admin.js inlines it word for word into the administrator's page, so that what
+// a sell brought is the same figure on both: its return on what it sold (수익률) and its share of the account (계좌).
+// Nothing of this page outside the marks is used in here; the block looks for FMP, TODAY, dot, sellOf and moneyOf.
+
 const UNDATED_DAY='2026-11-19'; // Anthropic's first fill has no date on record: read as its first quoted day
+
 // A position's prices are looked up by its code, under whichever form the data file carries: a ticker as it is, or with
 // the exchange's suffix — Korea .KS / .KQ, Hong Kong .HK, Tokyo .T, Shenzhen .SZ, Shanghai .SH. The page holds no list
 // of instruments: which are held is the record's business, and what the data file carries follows the record.
@@ -852,6 +860,7 @@ function avgOf(p){
   const m=moneyOf(p);
   return m?m.reduce((a,b)=>a+b,0)/m.reduce((a,x,k)=>a+x/p.fills[k],0):p.fills.reduce((a,b)=>a+b,0)/p.fills.length;
 }
+
 // the dates of a position's fills and of its sells, read off the log's rows of that name: a row's step number dates the
 // fill or the sell of that step. A fill without a date is its first quoted day, a sell without one is today
 function logDays(p,trades,sell){
@@ -933,6 +942,7 @@ function curve(legs,cashW,history){
   });
   return {pts,open:base};
 }
+
 function sampleHistory(p){
   let v=100,b=100; const pts=[{d:p.start,l:'시작',pf:100,bm:100,src:'sample'}];
   p.pf.forEach((r,i)=>{ v*=1+r/100; b*=1+p.bm[i]/100; const y=2025+Math.floor(i/12),m=i%12+1; pts.push({d:`${y}.${pad2(m)}`,l:`${String(y).slice(2)}.${pad2(m)}`,pf:v,bm:b,src:'sample'}); });
@@ -997,8 +1007,8 @@ function renderLead(){
   if(has){
     put('retPct',pct(last-100,2),last>=100?'up':'down');
     $('#retSub').textContent=`${v.pts[0].l}부터 · ${actual?'실제 기록 포함':'체결 기록 역산'}`;
-    // the return in two: what is still held and what the sells have fixed, both on the first day's value
-    $('#retSplit').innerHTML=v.evalPct==null?'':`평가 <b class="${sign(v.evalPct)}">${pct(v.evalPct,2)}</b> · 확정 <b class="${sign(v.realPct)}">${pct(v.realPct,2)}</b>`;
+    // the return in two: what is still held (평가) and what the sells have brought (매도), both on the first day's value
+    $('#retSplit').innerHTML=v.evalPct==null?'':`평가 <b class="${sign(v.evalPct)}">${pct(v.evalPct,2)}</b> · 매도 <b class="${sign(v.realPct)}">${pct(v.realPct,2)}</b>`;
     put('mddPct',v.mdd.v<-0.0005?pct(v.mdd.v*100,2):'0.00%','down');
     $('#mddSub').textContent=v.mdd.v<-0.0005?`${v.pts[v.mdd.from].l} 고점 → ${v.pts[v.mdd.to].l} 저점`:'고점 대비 하락 구간 없음';
   }else{
@@ -1024,15 +1034,16 @@ function statusHTML(p){
   if(list.length) s+=`<span class="fills">${list.join(' · ')}</span>`;
   return s+'</td>';
 }
-// profit and loss as a cell shows it: the return on the position — on what is held, or on what a sell sold — and under
-// it what that comes to for the account, in percent of the first day's value. Nothing to show is a dash
+// Profit and loss as a cell shows it — the rule wherever a sell or a holding is read: the return (수익률) as the
+// figure, red for a profit and blue for a loss; and under it, small, what that comes to for the account (계좌), in percent
+// of the first day's value. Under a column's head the return needs no name of its own. Nothing to show is a dash
 function plHTML(ret,acct){
   if(ret==null) return dash;
   return `<span class="v ${sign(ret)}">${pct(ret)}</span><span class="cellsub">계좌 ${pct(acct)}</span>`;
 }
 const dash='<span class="v">—</span>';
 function realCell(p,v){
-  return `<td class="r real" data-l="확정손익">${p.flows.sells.length?plHTML(p.realRet,p.real*v.scale):dash}</td>`;
+  return `<td class="r real" data-l="매도손익">${p.flows.sells.length?plHTML(p.realRet,p.real*v.scale):dash}</td>`;
 }
 function rowHTML(p,v){
   const cls=p.pl>0?'up':p.pl<0?'down':'',bar=Math.min(100,p.w/20*100).toFixed(1);
@@ -1064,7 +1075,7 @@ function renderTable(){
   const v=state.view,tbl=$('#posTbl'),has=v.positions.length>0||v.closed.length>0;
   $('#tblWrap').hidden=!has; $('#posEmpty').hidden=has; $('#stLegend').hidden=!v.positions.length;
   if(!has){tbl.innerHTML='';return;}
-  const head=`<caption class="sr-only">종목별 보유 비중, 평균 단가, 현재가, 평가손익, 확정손익, 상태와 분할 매수 단계, 그리고 매도로 정리한 종목</caption><thead><tr><th scope="col">종목</th><th scope="col">보유 비중</th><th scope="col" class="r">평균 단가</th><th scope="col" class="r">현재가</th><th scope="col" class="r">평가손익</th><th scope="col" class="r">확정손익</th><th scope="col">상태 · 매수 단계</th><th scope="col" class="r krw">평가금액</th></tr></thead>`;
+  const head=`<caption class="sr-only">종목별 보유 비중, 평균 단가, 현재가, 평가손익, 매도손익, 상태와 분할 매수 단계, 그리고 매도로 정리한 종목</caption><thead><tr><th scope="col">종목</th><th scope="col">보유 비중</th><th scope="col" class="r">평균 단가</th><th scope="col" class="r">현재가</th><th scope="col" class="r">평가손익</th><th scope="col" class="r">매도손익</th><th scope="col">상태 · 매수 단계</th><th scope="col" class="r krw">평가금액</th></tr></thead>`;
   let body='';
   v.groups.forEach(g=>{
     if(!g.list.length&&g.key!=='cash') return;
@@ -1072,7 +1083,7 @@ function renderTable(){
     body+=`<tbody><tr class="grp"><th scope="rowgroup" colspan="8"><span class="grp-in"><span>${g.label}</span>${g.key==='cash'?'':`<span class="hint">${g.list.length}종목</span>`}<span class="v w">${g.w.toFixed(1)}%</span></span></th></tr>`;
     if(g.key==='cash') body+=`<tr class="p" data-status="cash"><td class="nm"><span class="name">원화 현금</span><span class="meta">매수 대기 자금</span></td>
 <td class="wt" data-l="보유 비중"><span class="v" style="width:auto">${g.w.toFixed(1)}%</span></td>
-<td class="r avg" data-l="평균 단가">${dash}</td><td class="r cur" data-l="현재가">${dash}</td><td class="r pl" data-l="평가손익">${dash}</td><td class="r real" data-l="확정손익">${dash}</td>
+<td class="r avg" data-l="평균 단가">${dash}</td><td class="r cur" data-l="현재가">${dash}</td><td class="r pl" data-l="평가손익">${dash}</td><td class="r real" data-l="매도손익">${dash}</td>
 <td class="st"><span class="badge">대기</span></td>
 <td class="r amt krw" data-l="평가금액"><span class="v">${amtText(g.amt)}</span></td></tr>`;
     g.list.forEach(p=>{body+=rowHTML(p,v);});
@@ -1171,10 +1182,17 @@ function renderTimeline(groups){
     :'<li class="tl-none hint">첫 체결이 공개되면 날짜별로 표시됩니다</li>';
 }
 // a log row's sell, where it moved a weight: the sell of that name and step among the positions held and cleared. It
-// says what share of the position went, and what that fixed for the account
+// says what share of the position went, what it returned on what it sold, and what it brought the account
 function soldOf(r){
   const p=[...state.view.positions,...state.view.closed].find(x=>x.name===r.name);
   return p?p.flows.sells.find(s=>s.step===r.step)||null:null;
+}
+// a sell's result as the fills list shows it — plHTML's rule, with the return named because a list has no column's head:
+// its return on what it sold (수익률), red for a profit and blue for a loss, and under it, small, what it brought the
+// account (계좌). A sell with nothing on hand to measure it against shows a dash
+function soldHTML(s,v){
+  if(s.ret==null) return dash;
+  return `<span class="v ${sign(s.ret)}">수익률 ${pct(s.ret)}</span><span class="cellsub">계좌 ${pct(s.pl*v.scale)}</span>`;
 }
 function renderFills(groups){
   const n=groups.reduce((a,g)=>a+g.list.length,0), v=state.view;
@@ -1183,7 +1201,7 @@ function renderFills(groups){
   $('#flGrid').innerHTML=n?groups.map(g=>{ const id='fl-'+(g.key||'na'), day=g.key?`${g.key} ${WEEK[new Date(2026,+g.key.slice(0,2)-1,+g.key.slice(3)).getDay()]}`:'날짜 미입력';
     return `<section class="fl-g${g.key?'':' undated'}" id="${id}" aria-labelledby="${id}-h"><h3 id="${id}-h"><span class="v">${day}</span><span class="n">${g.list.length}건</span></h3><ol>${g.list.map(t=>{ const r=Array.isArray(t)?{d:t[0],side:t[1],name:t[2],step:t[3],px:t[4],note:t[5]}:t;
       const s=r.side==='sell'?soldOf(r):null, how=s&&s.share!=null?(s.share>=1?'전량':Math.round(s.share*100)+'%'):'';
-      return `<li class="${r.side}"><span class="act ${r.side}">${r.side==='buy'?'매수':'매도'}</span><span class="t"><b>${esc(r.name)}</b> <b class="st">${esc(r.step)}</b>${how?`<span>${how} 매도</span>`:''}${r.note?`<span>${esc(r.note)}</span>`:''}</span><span class="v px">${r.px}</span><span class="v pl ${s?sign(s.pl):''}">${s?`확정 ${pct(s.pl*v.scale)}`:''}</span></li>`; }).join('')}</ol></section>`; }).join('')
+      return `<li class="${r.side}"><span class="act ${r.side}">${r.side==='buy'?'매수':'매도'}</span><span class="t"><b>${esc(r.name)}</b> <b class="st">${esc(r.step)}</b>${how?`<span>${how} 매도</span>`:''}${r.note?`<span>${esc(r.note)}</span>`:''}</span><span class="v px">${r.px}</span><span class="pl">${s?soldHTML(s,v):''}</span></li>`; }).join('')}</ol></section>`; }).join('')
     :'<p class="note">아직 공개된 체결 기록이 없습니다. 첫 체결 후 이곳에 쌓입니다.</p>';
 }
 // a timeline dot leads to its day in the list below and marks it for a moment
