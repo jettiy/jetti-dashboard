@@ -45,7 +45,8 @@ async function heldList() {
     let text = '';
     try { text = fs.readFileSync(RECORD_FILE, 'utf8'); } catch (e) { return null; }
     const record = await openWith(envelopeOf(text), keyIn(process.env.JETTI_MEMBER_KEY));
-    const items = (record.positions || []).map(({ code, cls, mkt }) => ({ code, cls, mkt }));
+    // what is held, and what was sold in full since: the latter stays followed, for the curve's days before it was sold
+    const items = [...(record.positions || []), ...(record.closed || [])].map(({ code, cls, mkt }) => ({ code, cls, mkt }));
     return items.length ? items : null;
   }
   try { const l = JSON.parse(fs.readFileSync(LIST, 'utf8')); return l && Array.isArray(l.items) && l.items.length ? l.items : null; } catch (e) { return null; }
