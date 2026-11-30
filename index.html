@@ -275,6 +275,8 @@ tr[data-status="build"] .track i.on{background:var(--amber)}
 .act{font-size:var(--fs-12);font-weight:600;letter-spacing:.02em}
 .act.buy{color:var(--up)} .act.sell{color:var(--down)}
 .fl-g .t{min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+/* the step number stays whole when a long name wraps: "1차", not "1" at one line's end */
+.fl-g .t .st{font-weight:inherit;white-space:nowrap}
 .fl-g .t span{display:block;font-size:var(--fs-12);color:var(--muted)}
 
 /* return curve and monthly table */
@@ -1033,7 +1035,7 @@ function renderFills(groups){
   $('#fillsHint').textContent=n?`체결 후 공개 · ${n}건`:'체결 후 공개';
   // the latest day with several fills takes the full row; the others follow as cards
   $('#flGrid').innerHTML=n?groups.map((g,i)=>{ const id='fl-'+(g.key||'na'), day=g.key?`${g.key} ${WEEK[new Date(2026,+g.key.slice(0,2)-1,+g.key.slice(3)).getDay()]}`:'날짜 미입력', wide=i===0&&g.list.length>=4;
-    return `<section class="fl-g${wide?' wide':''}" id="${id}" aria-labelledby="${id}-h"><h3 id="${id}-h"><span class="v">${day}</span> · ${g.list.length}건</h3><ol>${g.list.map(t=>`<li><span class="act ${t.side}">${t.side==='buy'?'매수':'매도'}</span><span class="t">${esc(t.name)} ${esc(t.step)}${t.note?`<span>${esc(t.note)}</span>`:''}</span><span class="v">${t.px}</span></li>`).join('')}</ol></section>`; }).join('')
+    return `<section class="fl-g${wide?' wide':''}" id="${id}" aria-labelledby="${id}-h"><h3 id="${id}-h"><span class="v">${day}</span> · ${g.list.length}건</h3><ol>${g.list.map(t=>`<li><span class="act ${t.side}">${t.side==='buy'?'매수':'매도'}</span><span class="t">${esc(t.name)} <b class="st">${esc(t.step)}</b>${t.note?`<span>${esc(t.note)}</span>`:''}</span><span class="v">${t.px}</span></li>`).join('')}</ol></section>`; }).join('')
     :'<p class="note">아직 공개된 체결 기록이 없습니다. 첫 체결 후 이곳에 쌓입니다.</p>';
 }
 // a timeline dot leads to its day in the list below and marks it for a moment
