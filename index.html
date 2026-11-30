@@ -615,7 +615,8 @@ body.gated>:not(.gate){visibility:hidden}
   </div>
 </div>
 
-<script src="position-dashboard-data-v3.js"></script>
+<script>document.write('<script src="position-dashboard-data-v3.js'+(location.protocol==='file:'?'':'?v='+Date.now())+'"><\/script>');
+</script>
 <script>
 // The hosted member page's own part. It runs before the page's script and does what the local mockup has no use for:
 // it asks for the member's code and opens the two sealed files with it — the operator's record, and the prices of the
@@ -625,7 +626,7 @@ body.gated>:not(.gate){visibility:hidden}
 (function(){
   'use strict';
   const DATA='position-dashboard-data-v3.js', HELD='position-dashboard-held-v3.js', RECORD='position-dashboard-record-v3.js';
-  const CODE='jetti-member-code', EVERY=5*60*1000;
+  const CODE='jetti-member-code', EVERY=5*60*1000, SOON=30*1000, TOLD='jetti-market';
   // what is on the page now: the moment the market data was fetched, and the envelopes last opened
   let fetched=null, record=null, held=null, lastCheck=0, keyFor=null;
 
@@ -706,9 +707,11 @@ body.gated>:not(.gate){visibility:hidden}
     }
   };
   // Every few minutes, while the page is in front: newer market data, prices or record reload the page, which opens
-  // again by itself with the code on the device — or asks again, should the operator have changed the code.
-  async function check(){
-    if(document.hidden||Date.now()-lastCheck<EVERY) return;
+  // again by itself with the code on the device — or asks again, should the operator have changed the code. Coming to
+  // the front, or told by the administrator's page that it refreshed the prices, the page looks at once — the former at
+  // most every half minute, so that switching between windows fetches little
+  async function check(soon){
+    if(document.hidden||Date.now()-lastCheck<(soon?SOON:EVERY)) return;
     lastCheck=Date.now();
     try{
       const now={data:fetchedAt(await text(DATA)),record:sealed(await text(RECORD),'JETTI_RECORD'),held:sealed(await text(HELD),'JETTI_HELD')};
@@ -717,8 +720,12 @@ body.gated>:not(.gate){visibility:hidden}
     }catch(e){}
   }
   setInterval(check,EVERY);
-  addEventListener('focus',check);
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(); });
+  addEventListener('focus',()=>check(true));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(true); });
+  // The administrator's page writes the key when its refresh has put newer prices on the site. A storage event reaches
+  // the other pages of the site, which is what this page is to that one. A page in the background is not reloaded now:
+  // it looks the moment it comes to the front
+  addEventListener('storage',e=>{ if(e.key!==TOLD) return; lastCheck=0; check(true); });
 })();
 </script>
 <script>
