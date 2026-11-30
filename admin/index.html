@@ -398,6 +398,7 @@ body.gated{overflow:hidden}
                     <div class="code-new" id="codeNew"><input id="pubCode" type="password" class="v" autocomplete="new-password" spellcheck="false" placeholder="영문·숫자 8자 이상" aria-labelledby="codeLab"><button type="button" class="btn" id="codeMake">자동 생성</button><button type="button" class="btn primary" id="codeSave">코드 저장</button><button type="button" class="btn" id="codeCancel" hidden>취소</button></div>
                     <p class="err">영문과 숫자를 섞어 8자 이상으로 정하세요</p>
                     <p class="hint wide" id="codeHint">멤버 방에 공지할 암호입니다. 포지션·체결·전략과 보유 종목의 시세는 이 코드로 암호화되어 올라갑니다.</p></div>
+                  <div class="actions" id="siteTakeRow"><button type="button" class="btn" id="siteTake" hidden>사이트의 기록 가져오기</button><span class="hint" id="siteTakeHint" hidden>이 화면에 포지션이 없습니다. 회원 대시보드에 올라간 내용을 그대로 가져옵니다.</span></div>
                   <div class="actions"><span class="msg" id="codeMsg" role="status"></span></div>
                   <div class="field mt"><label>발행 폴더</label>
                     <div class="actions"><button type="button" class="btn" id="pubFolder">폴더 연결</button><button type="button" class="btn" id="pubAllow" hidden>쓰기 허용</button><button type="button" class="btn" id="pubNow">지금 발행</button><span class="msg" id="pubMsg" role="status"></span></div>
@@ -930,6 +931,8 @@ function renderPublish(){
   $('#codeHint').textContent=codeEdit?'변경하면 사이트에 반영되는 즉시 현재 코드는 막히고, 회원은 누구나 새 코드를 다시 입력해야 합니다. 저장한 뒤 멤버 방에 새 코드를 공지하세요.'
     :(HOSTED&&!POS.length?'멤버 방에 공지한 회원 코드를 입력하세요. 사이트에 올라간 포지션·체결·전략이 그대로 이 화면으로 들어옵니다.':'멤버 방에 공지할 암호입니다. 포지션·체결·전략과 보유 종목의 시세는 이 코드로 암호화되어 올라갑니다.');
   $('#pubFolder').textContent=folder?'폴더 다시 연결':'폴더 연결';
+  // an empty page offers the site's record: that is where the dashboard's content is
+  $('#siteTake').hidden=!!POS.length; $('#siteTakeHint').hidden=!!POS.length;
   $('#pubNow').disabled=!folder;
   can.then(v=>{ $('#pubAllow').hidden=!(folder&&v!=='granted'); });
   if(HOSTED) renderAccess();
@@ -945,11 +948,21 @@ async function sealed(s){
 const writeInto=async(name,text)=>{ const w=await (await folder.getFileHandle(name,{create:true})).createWritable(); await w.write(text); await w.close(); };
 // the administrator's own copy of the record: what the hosted page opens on any device — with what members never see
 const bundleOf=()=>({ts:Date.now(),record:snapshot(),keep:{v:2,pos:POS.map(({id,q,memo})=>({id,q,memo}))},pub:{code:PUB.code,salt:PUB.salt}});
-// writes the files; says why it could not, and settles false, when it cannot
-async function publish(msg){
+// writes the files; says why it could not, and settles false, when it cannot. `emptyOK`: the page may be empty on purpose
+async function publish(msg,emptyOK=false){
   if(!PUB.code){ $('#pubMsg').textContent='회원 코드를 먼저 저장하세요.'; return false; }
   if(!folder){ $('#pubMsg').textContent='발행 폴더를 먼저 연결하세요.'; return false; }
   if(await leave()!=='granted'){ $('#pubMsg').textContent='쓰기 허용을 누른 뒤 다시 하세요.'; return false; }
+  // an empty page must not empty the site by accident (2026-11-30: a save from a page that had not taken the record in
+  // wiped the dashboard). With no position here while the site's record has some, emptying it is said out loud once;
+  // taking the site's record in is the way back
+  if(HOSTED&&!POS.length&&!emptyOK){
+    const site=await siteRecord();
+    if(site&&(site.record.positions||[]).length){
+      openConfirm('사이트의 기록을 비울까요?','이 화면에는 포지션이 없습니다. 계속하면 회원 대시보드에서도 포지션이 모두 사라집니다. 사이트에 올라진 기록을 이 화면으로 가져오려면 취소하세요.',()=>{ publish(msg,true).catch(()=>{}); });
+      return false;
+    }
+  }
   const files=await sealed(snapshot());
   await writeInto(RECORD_FILE,files.record); await writeInto(KEY_FILE,files.key);
   // the administrator's own copy, sealed with the administrator's password
@@ -1014,10 +1027,19 @@ const SITE_DIR=HOSTED?'../':'', ADMIN_FILE='position-dashboard-admin-v3.js', HEL
 const PASS_KEY='jetti-admin-key', BUNDLE_KEY='jetti-admin-bundle', TOKEN_KEY='jetti-admin-token';
 const WORKFLOW='https://api.github.com/repos/jettiy/jetti-dashboard/actions/workflows/refresh.yml/dispatches';
 let adminKey=null, adminSalt='', bundle=null;
-// one of the site's files as text, straight from the site and not from a cache; null when it is not there
-async function siteText(name){ try{ const r=await fetch(SITE_DIR+name+'?t='+Date.now(),{cache:'no-store'}); return r.ok?await r.text():null; }catch(e){ return null; } }
-// the envelope in a sealed file, or null when the file holds none
-function sealedIn(t,g){ const m=t&&t.match(new RegExp('window\\.'+g+'=([^\\n]*);\\s*$')); if(!m) return null; try{ const e=JSON.parse(m[1]); return e&&e.v===1&&e.ct?e:null; }catch(x){ return null; } }
+// One of the site's files, each of which is `window.<name>=…;`, read through a script element: that works from the site
+// and from a folder on a disk alike, where a page opened as a file cannot fetch its neighbours. Settles with what the
+// file set, or null when it is not there. Never from a cache: the address carries the moment
+function siteFile(name,global){
+  return new Promise(done=>{
+    const s=document.createElement('script'); let over=false;
+    const end=v=>{ if(over) return; over=true; s.remove(); done(v); };
+    s.src=SITE_DIR+name+'?t='+Date.now(); s.onload=()=>end(window[global]||null); s.onerror=()=>end(null);
+    document.head.appendChild(s);
+  });
+}
+// the envelope in a sealed file, or null when there is none
+const sealedIn=e=>e&&e.v===1&&e.ct?e:null;
 // the key a password and a salt amount to, slowly on purpose, so that guessing at the password costs
 async function keyFrom(pass,salt){
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
@@ -1067,23 +1089,33 @@ function readHandoff(){
 // members see and without the quantities and notes. Null when there is no record, no code, or the code is not the one
 // it is sealed with
 async function siteRecord(){
-  const member=sealedIn(await siteText(MEMBER_RECORD),'JETTI_RECORD');
+  const member=sealedIn(await siteFile(MEMBER_RECORD,'JETTI_RECORD'));
   if(!member||!PUB.code) return null;
   try{ const rec=await openWith(await keyFrom(PUB.code,member.salt),member); return {ts:rec.ts||0,record:rec,keep:null,pub:{code:PUB.code,salt:member.salt}}; }catch(e){ return null; }
+}
+// The record the local page kept in this browser before it became an archive — the two share a storage when both are
+// opened as files: with its quantities and notes, and the member code it published under. The newest of its kind counts,
+// so that edits saved there and never published are not lost
+function legacyRecord(){
+  let s=null, keep=null;
+  try{ s=JSON.parse(localStorage.getItem(STORE_KEY)||'null'); keep=JSON.parse(localStorage.getItem(ADMIN_KEY)||'null'); }catch(e){}
+  if(!s||s.v!==2||!Array.isArray(s.positions)||!s.positions.length) return null;
+  return {ts:s.ts||0,record:s,keep:keep&&Array.isArray(keep.pos)?keep:null,pub:{code:PUB.code,salt:PUB.salt}};
 }
 // the prices of the held instruments, sealed with the member key, go where the page looks for them. The places are made
 // first, always: where none open — none published, or still under another code — the page finds them empty, and shows
 // each position the price saved with it, instead of coming apart on a missing table
 async function placeHeld(){
   const f=window.FMP; if(f){ f.quote=f.quote||{}; f.closes=f.closes||{}; f.live=f.live||{}; }
-  const held=sealedIn(await siteText(HELD_SEALED),'JETTI_HELD');
+  const held=sealedIn(await siteFile(HELD_SEALED,'JETTI_HELD'));
   if(!held||!PUB.code) return;
   try{ const p=await openWith(await keyFrom(PUB.code,held.salt),held); if(f){ f.quote=Object.assign(f.quote,p.quote||{}); f.closes=Object.assign(f.closes,p.closes||{}); f.live=Object.assign(f.live,p.live||{}); } }catch(e){}
 }
-// the record members get, brought into a page that holds nothing newer: settles with how many positions came, or 0
-async function adoptSite(){
+// the record members get, brought into a page that holds nothing newer — or, `forced`, into any page: the way back for
+// one that was emptied. Settles with how many positions came, or 0
+async function adoptSite(forced){
   const site=await siteRecord();
-  if(!site||(bundle&&(bundle.ts||0)>=(site.ts||0))) return 0;
+  if(!site||(!forced&&bundle&&(bundle.ts||0)>=(site.ts||0))) return 0;
   bundle={ts:site.ts,record:site.record,keep:null,pub:site.pub};
   // the key stays the one the record is already under: same code, same salt
   PUB.salt=site.pub.salt; savePub();
@@ -1098,7 +1130,7 @@ async function adoptSite(){
 async function openHosted(){
   // the places the page looks prices up in exist from the first drawing on
   await placeHeld();
-  const file=sealedIn(await siteText(ADMIN_FILE),'JETTI_ADMIN');
+  const file=sealedIn(await siteFile(ADMIN_FILE,'JETTI_ADMIN'));
   let kept=null; try{ kept=JSON.parse(localStorage.getItem(PASS_KEY)||'null'); }catch(e){}
   let key=null, from=null;
   // a device that opened the record before opens by itself, as long as the file is under the key it kept
@@ -1126,12 +1158,12 @@ async function openHosted(){
   if(moved) history.replaceState(null,'',location.pathname+location.search);
   // the record members get counts too, opened with the member code this browser knows: a page that holds nothing of its
   // own — a new device, a browser that never saved here — starts from it, and never sits behind the site
-  const newest=[from,own,moved,await siteRecord()].filter(Boolean).sort((a,b)=>((b.ts||0)-(a.ts||0))||0)[0]||null;
+  const newest=[from,own,moved,legacyRecord(),await siteRecord()].filter(Boolean).sort((a,b)=>((b.ts||0)-(a.ts||0))||0)[0]||null;
   // it is this browser's copy from here on, so that a reload before anything is saved loses nothing
   if(newest){ bundle=newest; try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(newest)); if(newest.keep) localStorage.setItem(ADMIN_KEY,JSON.stringify(newest.keep)); }catch(e){}
     PUB={code:(newest.pub&&newest.pub.code)||PUB.code,salt:(newest.pub&&newest.pub.salt)||PUB.salt,last:0,since:0}; savePub(); }
   // the member key is made from the code and the salt of the record members get: the file's own, where there is one
-  const member=sealedIn(await siteText(MEMBER_RECORD),'JETTI_RECORD');
+  const member=sealedIn(await siteFile(MEMBER_RECORD,'JETTI_RECORD'));
   if(member&&PUB.code) PUB.salt=member.salt;
   // the prices of the held instruments, under that key
   await placeHeld();
@@ -1167,8 +1199,11 @@ async function refreshNow(){
   msg.textContent='갱신을 요청했습니다 · 1~3분 걸립니다. 끝나면 이 화면과 회원 대시보드가 저절로 새로 읽힙니다.';
   for(let i=0;i<90;i++){
     await new Promise(r=>setTimeout(r,10000));
-    const m=(await siteText('position-dashboard-data-v3.js')||'').match(/"fetchedAt":"([^"]+)"/);
-    if(m&&Date.parse(m[1])>was){ location.reload(); return; }
+    // the site's data, as it stands now; a script element replaces the page's copy of it, so the held prices go back in
+    await siteFile('position-dashboard-data-v3.js','FMP');
+    const stamp=window.FMP&&window.FMP.fetchedAt?Date.parse(window.FMP.fetchedAt):0;
+    if(stamp>was){ location.reload(); return; }
+    await placeHeld();
   }
   btn.disabled=false; msg.textContent='15분이 지나도록 시세가 바뀌지 않았습니다. GitHub의 갱신 작업을 확인하세요.';
 }
@@ -1178,6 +1213,11 @@ if(HOSTED){
   // a record handed over while the page is open arrives as a change of the address alone, which loads nothing: load
   addEventListener('hashchange',()=>{ if(/[#&]m=/.test(location.hash)) location.reload(); });
   renderToken();
+  // the site's record, taken into a page that was empty — it opens with the member code, as members' pages do
+  $('#siteTake').addEventListener('click',async()=>{
+    const came=await adoptSite(true);
+    $('#pubMsg').textContent=came?`사이트에 올라간 기록 ${came}건을 가져왔습니다.`:'가져오지 못했습니다. 사이트의 기록은 회원 코드로 암호되어 있으니, 먼저 회원 코드를 입력하세요.';
+  });
   $('#priceNow').addEventListener('click',refreshNow);
   $('#ghToken').addEventListener('input',()=>$('#ghToken').closest('.field').classList.remove('bad'));
   $('#tokenSave').addEventListener('click',()=>{
