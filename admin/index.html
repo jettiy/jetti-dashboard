@@ -927,7 +927,8 @@ function renderPublish(){
   $('#pubCode').placeholder=codeEdit?'새 코드 · 영문·숫자 8자 이상':'영문·숫자 8자 이상';
   $('#codeSave').textContent=codeEdit?'코드 변경':'코드 저장';
   $('#codeSave').classList.toggle('danger',codeEdit); $('#codeSave').classList.toggle('primary',!codeEdit);
-  $('#codeHint').textContent=codeEdit?'변경하면 사이트에 반영되는 즉시 현재 코드는 막히고, 회원은 누구나 새 코드를 다시 입력해야 합니다. 저장한 뒤 멤버 방에 새 코드를 공지하세요.':'멤버 방에 공지할 암호입니다. 포지션·체결·전략과 보유 종목의 시세는 이 코드로 암호화되어 올라갑니다.';
+  $('#codeHint').textContent=codeEdit?'변경하면 사이트에 반영되는 즉시 현재 코드는 막히고, 회원은 누구나 새 코드를 다시 입력해야 합니다. 저장한 뒤 멤버 방에 새 코드를 공지하세요.'
+    :(HOSTED&&!POS.length?'멤버 방에 공지한 회원 코드를 입력하세요. 사이트에 올라간 포지션·체결·전략이 그대로 이 화면으로 들어옵니다.':'멤버 방에 공지할 암호입니다. 포지션·체결·전략과 보유 종목의 시세는 이 코드로 암호화되어 올라갑니다.');
   $('#pubFolder').textContent=folder?'폴더 다시 연결':'폴더 연결';
   $('#pubNow').disabled=!folder;
   can.then(v=>{ $('#pubAllow').hidden=!(folder&&v!=='granted'); });
@@ -979,10 +980,13 @@ $('#codeSave').addEventListener('click',async()=>{
   codeEdit=false; input.value=''; input.type='password';
   // the code stays readable until hidden again, to be read out or copied into the member room
   $('#codeCur').type='text'; $('#codeEye').setAttribute('aria-pressed','true'); $('#codeEye').textContent='숨기기';
+  // the hosted page with nothing of its own yet starts from the record members get, which this code opens
+  const adopted=HOSTED?(await adoptSite()):0;
   renderApi();
   // without the folder nothing reaches the site: the code is kept here until the folder is connected
-  $('#codeMsg').textContent=folder?(was?'회원 코드를 바꿨습니다. 멤버 방에 새 코드를 공지하세요.':'저장했습니다. 멤버 방에 코드를 공지하세요.')
-    :(was?'회원 코드를 바꿨습니다. 발행 폴더를 연결해야 사이트에 반영됩니다.':'저장했습니다. 발행 폴더를 연결하면 사이트에 반영됩니다.');
+  $('#codeMsg').textContent=(folder?(was?'회원 코드를 바꿨습니다. 멤버 방에 새 코드를 공지하세요.':'저장했습니다. 멤버 방에 코드를 공지하세요.')
+    :(was?'회원 코드를 바꿨습니다. 발행 폴더를 연결해야 사이트에 반영됩니다.':'저장했습니다. 발행 폴더를 연결하면 사이트에 반영됩니다.'))
+    +(adopted?` 사이트에 올라간 기록 ${adopted}건을 가져왔습니다.`:'');
   if(folder) await publish(was?'새 코드로 다시 발행했습니다 · 회원은 새 코드를 다시 입력해야 합니다':'');
 });
 $('#pubFolder').addEventListener('click',async()=>{
@@ -1059,10 +1063,41 @@ function readHandoff(){
   const m=location.hash.match(/[#&]m=([^&]+)/); if(!m) return null;
   try{ const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(m[1])),c=>c.charCodeAt(0)))); return j&&j.s&&Array.isArray(j.s.positions)?{ts:j.s.ts||Date.now(),record:j.s,keep:j.keep||{v:2,pos:[]},pub:j.pub||{}}:null; }catch(e){ return null; }
 }
+// The record members get, opened with the member code where this browser knows one: the page's last resort, with what
+// members see and without the quantities and notes. Null when there is no record, no code, or the code is not the one
+// it is sealed with
+async function siteRecord(){
+  const member=sealedIn(await siteText(MEMBER_RECORD),'JETTI_RECORD');
+  if(!member||!PUB.code) return null;
+  try{ const rec=await openWith(await keyFrom(PUB.code,member.salt),member); return {ts:rec.ts||0,record:rec,keep:null,pub:{code:PUB.code,salt:member.salt}}; }catch(e){ return null; }
+}
+// the prices of the held instruments, sealed with the member key, go where the page looks for them. The places are made
+// first, always: where none open — none published, or still under another code — the page finds them empty, and shows
+// each position the price saved with it, instead of coming apart on a missing table
+async function placeHeld(){
+  const f=window.FMP; if(f){ f.quote=f.quote||{}; f.closes=f.closes||{}; f.live=f.live||{}; }
+  const held=sealedIn(await siteText(HELD_SEALED),'JETTI_HELD');
+  if(!held||!PUB.code) return;
+  try{ const p=await openWith(await keyFrom(PUB.code,held.salt),held); if(f){ f.quote=Object.assign(f.quote,p.quote||{}); f.closes=Object.assign(f.closes,p.closes||{}); f.live=Object.assign(f.live,p.live||{}); } }catch(e){}
+}
+// the record members get, brought into a page that holds nothing newer: settles with how many positions came, or 0
+async function adoptSite(){
+  const site=await siteRecord();
+  if(!site||(bundle&&(bundle.ts||0)>=(site.ts||0))) return 0;
+  bundle={ts:site.ts,record:site.record,keep:null,pub:site.pub};
+  // the key stays the one the record is already under: same code, same salt
+  PUB.salt=site.pub.salt; savePub();
+  try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(bundle)); }catch(e){}
+  await placeHeld();
+  restore(site.record); fillMemo(); renderPos(); renderTrades(); renderMemo(); renderEmg(); renderBar(); renderApi(); renderHist();
+  return (site.record.positions||[]).length;
+}
 // What the hosted page opens with: the administrator's password, given or kept on this device. Then the record — the
-// newest of the repository's, this browser's own copy and one handed over from the local page — and the prices. Settles
-// with the record, or null when there is none yet
+// newest of the repository's, this browser's own copy, one handed over from the local page and the one members get —
+// and the prices. Settles with the record, or null when there is none yet
 async function openHosted(){
+  // the places the page looks prices up in exist from the first drawing on
+  await placeHeld();
   const file=sealedIn(await siteText(ADMIN_FILE),'JETTI_ADMIN');
   let kept=null; try{ kept=JSON.parse(localStorage.getItem(PASS_KEY)||'null'); }catch(e){}
   let key=null, from=null;
@@ -1089,16 +1124,17 @@ async function openHosted(){
   let own=null; try{ own=JSON.parse(localStorage.getItem(BUNDLE_KEY)||'null'); }catch(e){}
   const moved=readHandoff();
   if(moved) history.replaceState(null,'',location.pathname+location.search);
-  const newest=[from,own,moved].filter(Boolean).sort((a,b)=>((b.ts||0)-(a.ts||0))||0)[0]||null;
+  // the record members get counts too, opened with the member code this browser knows: a page that holds nothing of its
+  // own — a new device, a browser that never saved here — starts from it, and never sits behind the site
+  const newest=[from,own,moved,await siteRecord()].filter(Boolean).sort((a,b)=>((b.ts||0)-(a.ts||0))||0)[0]||null;
   // it is this browser's copy from here on, so that a reload before anything is saved loses nothing
-  if(newest){ bundle=newest; try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(newest)); localStorage.setItem(ADMIN_KEY,JSON.stringify(newest.keep||{v:2,pos:[]})); }catch(e){}
-    PUB={code:(newest.pub&&newest.pub.code)||'',salt:(newest.pub&&newest.pub.salt)||'',last:0,since:0}; savePub(); }
+  if(newest){ bundle=newest; try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(newest)); if(newest.keep) localStorage.setItem(ADMIN_KEY,JSON.stringify(newest.keep)); }catch(e){}
+    PUB={code:(newest.pub&&newest.pub.code)||PUB.code,salt:(newest.pub&&newest.pub.salt)||PUB.salt,last:0,since:0}; savePub(); }
   // the member key is made from the code and the salt of the record members get: the file's own, where there is one
   const member=sealedIn(await siteText(MEMBER_RECORD),'JETTI_RECORD');
   if(member&&PUB.code) PUB.salt=member.salt;
-  // the prices of the held instruments, sealed with that key, go where the page looks for them
-  const held=sealedIn(await siteText(HELD_SEALED),'JETTI_HELD');
-  if(held&&PUB.code){ try{ const p=await openWith(await keyFrom(PUB.code,held.salt),held), f=window.FMP; if(f){ f.quote=Object.assign(f.quote||{},p.quote||{}); f.closes=Object.assign(f.closes||{},p.closes||{}); f.live=Object.assign(f.live||{},p.live||{}); } }catch(e){} }
+  // the prices of the held instruments, under that key
+  await placeHeld();
   return newest?newest.record:null;
 }
 // a save on the hosted page: this browser's copy at once, and the folder — which reaches the site
@@ -1153,14 +1189,18 @@ if(HOSTED){
   $('#tokenClear').addEventListener('click',()=>{ try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} renderToken(); $('#tokenMsg').textContent='토큰을 지웠습니다.'; });
   $('#lockOut').addEventListener('click',()=>{ try{ localStorage.removeItem(PASS_KEY); }catch(e){} location.reload(); });
 } else {
-  // the local page is an archive: it hands its record over to the hosted page through a link that carries it, once
+  // the local page is an archive: it hands its record over to the hosted page through a link that carries it, used once
+  // there. A link, not a new window: no browser stands in a link's way
   const moveLink=()=>{
     let keep={v:2,pos:[]}; try{ keep=JSON.parse(localStorage.getItem(ADMIN_KEY))||keep; }catch(e){}
     return SITE_URL+'admin/#m='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({s:snapshot(),keep,pub:{code:PUB.code,salt:PUB.salt}})))));
   };
-  window.JETTI_MOVE_LINK=moveLink;
-  const move=$('#moveOut');
-  if(move) move.addEventListener('click',()=>{ window.open(moveLink(),'_blank','noopener'); $('#moveMsg').textContent='새 탭에서 사이트 관리자 페이지를 열었습니다. 비밀번호를 정하면 이 기록이 그대로 옮겨집니다.'; });
+  const move=$('#moveLink'), copy=$('#moveCopy');
+  if(move){
+    move.href=moveLink();
+    move.addEventListener('click',()=>{ move.href=moveLink(); });
+    copy.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(moveLink()); $('#moveMsg').textContent='주소를 복사했습니다. 새 탭에 붙여넣어 여세요.'; }catch(e){ move.href=moveLink(); const range=document.createRange(); range.selectNodeContents(move); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(range); $('#moveMsg').textContent='위 링크를 우클릭해 주소를 복사한 뒤 새 탭에 붙여넣으세요.'; } });
+  }
 }
 
 // the day's account total joins the record the member page draws its return curve from
