@@ -802,7 +802,8 @@ function quoteKey(code){
 }
 function fillDays(p,trades){
   const days={};
-  trades.forEach(t=>{ const r=Array.isArray(t)?{d:t[0],name:t[2],step:t[3]}:t; if(r.name===p.name&&/^\d{2}\.\d{2}$/.test(r.d||'')) days[r.step]='2026-'+r.d.replace('.','-'); });
+  // only buys date a tranche: a sell of the same name and step number is not when the position was bought
+  trades.forEach(t=>{ const r=Array.isArray(t)?{d:t[0],name:t[2],step:t[3]}:t; if(r.name===p.name&&r.side!=='sell'&&/^\d{2}\.\d{2}$/.test(r.d||'')) days[r.step]='2026-'+r.d.replace('.','-'); });
   return p.fills.map((f,i)=>days[(i+1)+'차']||UNDATED_DAY);
 }
 // the latest close strictly before a day, or the latest on or before it
