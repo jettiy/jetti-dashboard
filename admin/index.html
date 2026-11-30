@@ -333,6 +333,8 @@ body.gated{overflow:hidden}
 .gate-row input::placeholder{color:var(--muted)}
 .gate-row input:focus-visible,.gate-row .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .gate-box .gate-err{min-height:1.6em;margin-top:var(--s-8);color:var(--up)}
+/* under the password: the way back for one forgotten, while a password is asked for */
+.gate-foot{margin-top:var(--s-12);text-align:center}
 .readonly-bar{margin:0 0 var(--s-16);padding:var(--s-10) var(--s-14);border:1px solid rgba(245,165,36,.4);border-radius:var(--r-1);background:rgba(245,165,36,.14);color:var(--amber);font-size:var(--fs-14);line-height:1.5}
 .readonly-bar[hidden]{display:none}
 /* a scene that cannot be edited on this device takes no click and no focus */
@@ -1115,20 +1117,30 @@ $('#codeSave').addEventListener('click',async()=>{
   if(!CODE_RULE.test(code)){ f.classList.add('bad'); $('#codeMsg').textContent=''; return; }
   f.classList.remove('bad');
   if(was&&code===was){ codeEdit=false; input.value=''; input.type='password'; $('#codeMsg').textContent='현재 코드와 같습니다.'; renderPublish(); return; }
-  // a new code gets a new salt, and members are asked for it at their next visit. The publish on this PC then sends the
+  // whether the code is the one in force: it opens the record members get. A code that opens it keeps the record's salt,
+  // so nothing is sealed anew and no member is asked again — the case after a password was set anew on a device that
+  // held no code. Where the site has a record, one that does not open it is a change of code, which every member
+  // notices — said once, be it the first code typed here or another, so that a slip of the finger is caught. Otherwise a
+  // new code gets a new salt, and members are asked for it at their next visit. The publish on this PC then sends the
   // new key to GitHub and starts a refresh there, which seals the held prices under it: they open with the new code too
-  PUB.code=code; PUB.salt=''; PUB.since=Date.now(); savePub();
-  codeEdit=false; input.value=''; input.type='password';
-  // the code stays readable until hidden again, to be read out or copied into the member room
-  $('#codeCur').type='text'; $('#codeEye').setAttribute('aria-pressed','true'); $('#codeEye').textContent='숨기기';
-  // the hosted page with nothing of its own yet starts from the record members get, which this code opens
-  const adopted=HOSTED?(await adoptSite()):0;
-  renderApi();
-  // without the folder nothing reaches the site: the code is kept here until the folder is connected
-  $('#codeMsg').textContent=(folder?(was?'회원 코드를 바꿨습니다. 멤버 방에 새 코드를 공지하세요.':'저장했습니다. 멤버 방에 코드를 공지하세요.')
-    :(was?'회원 코드를 바꿨습니다. 발행 폴더를 연결해야 사이트에 반영됩니다.':'저장했습니다. 발행 폴더를 연결하면 사이트에 반영됩니다.'))
-    +(adopted?` 사이트에 올라간 기록 ${adopted}건을 가져왔습니다.`:'');
-  if(folder) await publish(was?'새 코드로 다시 발행했습니다 · 회원은 새 코드를 다시 입력해야 합니다':'');
+  const member=HOSTED?sealedIn(await siteFile(MEMBER_RECORD,'JETTI_RECORD')):null;
+  let opens=false;
+  if(member){ try{ await openWith(await keyFrom(code,member.salt),member); opens=true; }catch(e){} }
+  const changed=!!member&&!opens;
+  const go=async()=>{
+    PUB.code=code; PUB.salt=opens?member.salt:''; PUB.since=Date.now(); savePub();
+    codeEdit=false; input.value=''; input.type='password';
+    // the code stays readable until hidden again, to be read out or copied into the member room
+    $('#codeCur').type='text'; $('#codeEye').setAttribute('aria-pressed','true'); $('#codeEye').textContent='숨기기';
+    // the hosted page with nothing of its own yet starts from the record members get, which this code opens
+    const adopted=HOSTED?(await adoptSite()):0;
+    renderApi();
+    // without the folder nothing reaches the site: the code is kept here until the folder is connected
+    $('#codeMsg').textContent=(changed?'회원 코드를 바꿨습니다. '+(folder?'멤버 방에 새 코드를 공지하세요.':'발행 폴더를 연결해야 사이트에 반영됩니다.'):'저장했습니다. '+(folder?'멤버 방에 코드를 공지하세요.':'발행 폴더를 연결하면 사이트에 반영됩니다.'))
+      +(adopted?` 사이트에 올라진 기록 ${adopted}건을 가져왔습니다.`:'');
+    if(folder) await publish(changed?'새 코드로 다시 발행했습니다 · 회원은 새 코드를 다시 입력해야 합니다':'');
+  };
+  if(HOSTED&&changed){ openConfirm('회원 코드를 바꿀까요?','이 코드로는 사이트의 기록이 열리지 않습니다. 저장하면 회원 코드가 바뀌고, 회원은 누구나 새 코드를 다시 입력해야 합니다. 오타라면 취소하세요.',go); return; }  await go();
 });
 $('#pubFolder').addEventListener('click',async()=>{
   if(!window.showDirectoryPicker){ $('#pubMsg').textContent='이 브라우저에서는 폴더를 연결할 수 없습니다. Chrome이나 Edge에서 여세요.'; return; }
@@ -1185,15 +1197,19 @@ const GATE='<div class="gate" id="gate" hidden><form class="gate-box" id="gateFo
   +'<h2 id="gateH"></h2><p id="gateNote"></p>'
   +'<div class="gate-row"><input id="gatePass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="관리자 비밀번호" placeholder="관리자 비밀번호"><button type="submit" class="btn primary">열기</button></div>'
   +'<div class="gate-row" id="gateRow2" hidden><input id="gatePass2" type="password" autocomplete="new-password" spellcheck="false" aria-label="비밀번호 확인" placeholder="비밀번호 한 번 더"></div>'
-  +'<p class="gate-err" id="gateErr" role="alert"></p></form></div>';
-// ask for the administrator's password: the one the record is sealed with, or — the first time of all — one to set
-function askPass({set=false,why=''}={}){
+  +'<p class="gate-err" id="gateErr" role="alert"></p>'
+  +'<div class="gate-foot" id="gateFoot"><button type="button" class="btn sm" id="gateReset">비밀번호를 잊었어요 · 이 PC에서 다시 정하기</button></div></form></div>';
+// ask for the administrator's password: the one the record is sealed with, or — the first time of all, or when it is set
+// anew — one to set. One answer at a time: a request made while another stands takes its place
+let gateAttempt=null;
+function askPass({set=false,why='',title='',note=''}={}){
   return new Promise(done=>{
     const gate=$('#gate'), input=$('#gatePass'), again=$('#gatePass2'), err=$('#gateErr'), form=$('#gateForm');
-    $('#gateH').textContent=set?'관리자 비밀번호를 정하세요':'관리자 비밀번호를 입력하세요';
-    $('#gateNote').textContent=set?'처음 여는 기기의 첫 화면입니다. 이 비밀번호로 기록을 암호해 둡니다. 잊어버리면 기록을 열 수 없으니 적어 두세요.':'운영자만 쓰는 화면입니다. 기록은 이 비밀번호로 암호해 두었고, 비밀번호는 이 기기에 저장됩니다.';
+    $('#gateH').textContent=title||(set?'관리자 비밀번호를 정하세요':'관리자 비밀번호를 입력하세요');
+    $('#gateNote').textContent=note||(set?'처음 여는 기기의 첫 화면입니다. 이 비밀번호로 기록을 암호해 둡니다. 잊어버리면 기록을 열 수 없으니 적어 두세요.':'운영자만 쓰는 화면입니다. 기록은 이 비밀번호로 암호해 두었고, 비밀번호는 이 기기에 저장됩니다.');
     $('.gate-row .btn',gate).textContent=set?'정하기':'열기';
-    $('#gateRow2').hidden=!set; input.value=''; again.value=''; err.textContent=why;
+    // the way back for a forgotten password stands only while one is asked for; setting one needs no way back
+    $('#gateRow2').hidden=!set; $('#gateFoot').hidden=set; input.value=''; again.value=''; err.textContent=why;
     // the page behind the gate is out of the way until it is opened: not seen, not read, not reached
     $('.shell').hidden=true;
     gate.hidden=false; document.body.classList.add('gated');
@@ -1204,9 +1220,45 @@ function askPass({set=false,why=''}={}){
       if(set&&pass!==again.value.trim()){ err.textContent='두 비밀번호가 같지 않습니다.'; again.select(); return; }
       form.removeEventListener('submit',attempt); err.textContent=''; done(pass);
     };
+    form.removeEventListener('submit',gateAttempt); gateAttempt=attempt;
     form.addEventListener('submit',attempt);
     setTimeout(()=>input.focus(),0);
   });
+}
+// The password forgotten: on this PC — where the site folder is — a new one is set, and the administrator's record is
+// sealed again under it. What it then holds: this browser's own copy, or what members get where the member code this
+// browser knows opens it, whichever is newer — the quantities and notes this browser kept going with either — and, where
+// there is neither, an empty page that takes the site's record in once the member code is entered. Nothing else is
+// touched: positions, fills and the memo stay where they are. What the old password sealed stays in the repository's
+// history under that password. A device without the folder cannot do it
+async function resetPassword(){
+  const err=$('#gateErr');
+  try{
+    // the folder, as the publishing controls take it: the one remembered for this page, else the operator's own pick
+    let h=folder;
+    if(!h){
+      if(!window.showDirectoryPicker){ err.textContent='이 기기에서는 다시 정할 수 없습니다. 이 PC의 Chrome이나 Edge에서 여세요.'; return; }
+      try{ h=await window.showDirectoryPicker({id:'jetti-site',mode:'readwrite'}); }catch(e){ return; }
+      if(h.name!=='site'){ err.textContent=`'site' 폴더를 선택하세요 (지금 선택한 폴더: ${h.name})`; return; }
+    }
+    folder=h; await keepFolder(h);
+    let state=await leave();
+    if(state!=='granted'){ try{ state=await h.requestPermission({mode:'readwrite'}); }catch(e){} }
+    if(state!=='granted'){ err.textContent='폴더에 쓰는 것이 허용되지 않아 다시 정하지 못했습니다.'; return; }
+    const pass=await askPass({set:true,title:'새 관리자 비밀번호를 정하세요',note:'이 PC의 site 폴더에 관리자 기록을 새 비밀번호로 다시 봉인합니다. 옛 비밀번호로 봉인된 기록은 더 열 수 없으니, 새 비밀번호는 적어 두세요.'});
+    adminSalt=b64u(rnd(16)); const key=await keyFrom(pass,adminSalt);
+    let own=null; try{ own=JSON.parse(localStorage.getItem(BUNDLE_KEY)||'null'); }catch(e){}
+    const newest=[own,await siteRecord()].filter(Boolean).sort((a,b)=>((b.ts||0)-(a.ts||0)))[0]||{ts:0,record:snapshot(),keep:null,pub:{}};
+    bundle={ts:Date.now(),record:newest.record,keep:newest.keep||(own&&own.keep)||null,pub:{code:(newest.pub&&newest.pub.code)||PUB.code||'',salt:PUB.salt||''}};
+    adminKey=key;
+    await writeInto(ADMIN_FILE,await sealAdmin(bundle));
+    // the relay on this PC carries the new record to the site
+    await writeInto(PUBLISH_NOW,String(Date.now()));
+    // this device keeps the new key, as it does after a password was typed: the page opens with it from here on, and the
+    // record it holds stands in until the site has the new file
+    try{ localStorage.setItem(PASS_KEY,JSON.stringify({salt:adminSalt,key:b64u(new Uint8Array(await crypto.subtle.exportKey('raw',key))),set:bundle.ts})); localStorage.setItem(BUNDLE_KEY,JSON.stringify(bundle)); if(bundle.keep) localStorage.setItem(ADMIN_KEY,JSON.stringify(bundle.keep)); }catch(e){}
+    location.reload();
+  }catch(e){ err.textContent='다시 정하지 못했습니다. '+(e&&e.message?e.message:''); }
 }
 // the record handed over from the local page (#m=…): read once, and wiped from the address at once
 function readHandoff(){
@@ -1243,7 +1295,9 @@ async function placeHeld(){
 // one that was emptied. Settles with how many positions came, or 0
 async function adoptSite(forced){
   const site=await siteRecord();
-  if(!site||(!forced&&bundle&&(bundle.ts||0)>=(site.ts||0))) return 0;
+  // a page that holds positions is not set back by an older record; an empty one takes the site's whatever the moments:
+  // its emptiness is no record of the account's — it may be the copy a password set anew left (2026-12-01)
+  if(!site||(!forced&&POS.length&&bundle&&(bundle.ts||0)>=(site.ts||0))) return 0;
   bundle={ts:site.ts,record:site.record,keep:null,pub:site.pub};
   // the key stays the one the record is already under: same code, same salt
   PUB.salt=site.pub.salt; savePub();
@@ -1259,10 +1313,15 @@ async function openHosted(){
   // the places the page looks prices up in exist from the first drawing on
   await placeHeld();
   const file=sealedIn(await siteFile(ADMIN_FILE,'JETTI_ADMIN'));
-  let kept=null; try{ kept=JSON.parse(localStorage.getItem(PASS_KEY)||'null'); }catch(e){}
+  let kept=null, own=null; try{ kept=JSON.parse(localStorage.getItem(PASS_KEY)||'null'); own=JSON.parse(localStorage.getItem(BUNDLE_KEY)||'null'); }catch(e){}
   let key=null, from=null;
   // a device that opened the record before opens by itself, as long as the file is under the key it kept
   if(file&&kept&&kept.salt===file.salt){ try{ key=await importRaw(kept.key); from=await openWith(key,file); }catch(e){ key=null; from=null; } }
+  // the site's sealed record lags behind this device's own sealing for a minute or two after a password was set anew
+  // here (resetPassword): until the site has it, the record this browser holds — under the key it kept, newer than the
+  // site's file — stands in, and no password is asked for
+  const ahead=!key&&!!own&&!!kept&&!!file&&kept.salt!==file.salt&&+(kept.set||0)>+(file.ts||0);
+  if(ahead){ try{ key=await importRaw(kept.key); adminSalt=kept.salt; }catch(e){ key=null; } }
   // otherwise the password is asked for, and kept on this device afterwards
   if(file&&!key){
     let why='';
@@ -1275,20 +1334,25 @@ async function openHosted(){
   if(!file){
     if(kept&&kept.salt&&kept.key){ adminSalt=kept.salt; key=await importRaw(kept.key); }
     else{ const pass=await askPass({set:true}); adminSalt=b64u(rnd(16)); key=await keyFrom(pass,adminSalt); }
-  } else adminSalt=file.salt;
+  } else if(!ahead) adminSalt=file.salt;
   adminKey=key;
-  try{ localStorage.setItem(PASS_KEY,JSON.stringify({salt:adminSalt,key:b64u(new Uint8Array(await crypto.subtle.exportKey('raw',key)))})); }catch(e){}
+  // the key is kept with the moment this device took to it: a sealing made here after the site's file was written is
+  // told by that (see `ahead`)
+  const setAt=ahead?+(kept.set||0):(kept&&kept.salt===adminSalt&&kept.set)?+(kept.set):Date.now();
+  try{ localStorage.setItem(PASS_KEY,JSON.stringify({salt:adminSalt,key:b64u(new Uint8Array(await crypto.subtle.exportKey('raw',key))),set:setAt})); }catch(e){}
   // there is nothing to lock until a sealed record is on the site: before that, locking would only ask for a new password
   $('#lockOut').hidden=!file;
   $('#gate').hidden=true; document.body.classList.remove('gated'); $('.shell').hidden=false;
-  let own=null; try{ own=JSON.parse(localStorage.getItem(BUNDLE_KEY)||'null'); }catch(e){}
   const moved=readHandoff();
   if(moved) history.replaceState(null,'',location.pathname+location.search);
   // the record members get counts too, opened with the member code this browser knows: a page that holds nothing of its
   // own — a new device, a browser that never saved here — starts from it, and never sits behind the site
   const newest=[from,own,moved,legacyRecord(),await siteRecord()].filter(Boolean).sort((a,b)=>((b.ts||0)-(a.ts||0))||0)[0]||null;
-  // it is this browser's copy from here on, so that a reload before anything is saved loses nothing
-  if(newest){ bundle=newest; try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(newest)); if(newest.keep) localStorage.setItem(ADMIN_KEY,JSON.stringify(newest.keep)); }catch(e){}
+  // it is this browser's copy from here on, so that a reload before anything is saved loses nothing. The quantities and
+  // private notes this browser kept go with a record that came without them: a newer one from the site, say, written from
+  // this PC or on another device
+  if(newest){ const keep=newest.keep||(own&&own.keep)||null; bundle={...newest,keep};
+    try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(bundle)); if(keep) localStorage.setItem(ADMIN_KEY,JSON.stringify(keep)); }catch(e){}
     PUB={code:(newest.pub&&newest.pub.code)||PUB.code,salt:(newest.pub&&newest.pub.salt)||PUB.salt,last:0,since:0}; savePub(); }
   // the member key is made from the code and the salt of the record members get: the file's own, where there is one
   const member=sealedIn(await siteFile(MEMBER_RECORD,'JETTI_RECORD'));
@@ -1356,6 +1420,8 @@ if(HOSTED){
   });
   $('#tokenClear').addEventListener('click',()=>{ try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} renderToken(); $('#tokenMsg').textContent='토큰을 지웠습니다.'; });
   $('#lockOut').addEventListener('click',()=>{ try{ localStorage.removeItem(PASS_KEY); }catch(e){} location.reload(); });
+  // the password forgotten: a new one, set on this PC (resetPassword says why where it cannot be done)
+  $('#gateReset').addEventListener('click',()=>{ resetPassword().catch(e=>{ const err=$('#gateErr'); if(err) err.textContent='다시 정하지 못했습니다. '+(e&&e.message?e.message:''); }); });
 } else {
   // the local page is an archive: it hands its record over to the hosted page through a link that carries it, used once
   // there. A link, not a new window: no browser stands in a link's way
