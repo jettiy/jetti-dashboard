@@ -903,9 +903,10 @@ function legValue(l,d){
 // and the value of the account on the curve's first day, in the units above, which profit and loss is a percent of
 function curve(legs,cashW,history){
   if(!legs.length) return {pts:[],open:0};
-  // the days are Korea's trading days, read off 코스피's closes and its running day
+  // the days are Korea's trading days, read off 코스피's closes and its running day — and today, always, so that the
+  // curve ends where the page's figures stand: at the latest prices, whatever has closed
   const liveDay=(FMP.live.KOSPI||{}).d||TODAY;
-  const days=[...new Set(Object.keys(FMP.closes.KOSPI||{}).concat(liveDay))].filter(d=>d<=TODAY).sort();
+  const days=[...new Set(Object.keys(FMP.closes.KOSPI||{}).concat(liveDay,TODAY))].filter(d=>d<=TODAY).sort();
   const start=legs.reduce((a,l)=>l.tranches.reduce((x,t)=>t.fd<x?t.fd:x,a),TODAY);
   const kospi=d=>(d===liveDay?(FMP.live.KOSPI||{}).p:closeAt(FMP.closes.KOSPI||{},d))||closeAt(FMP.closes.KOSPI||{},d,true);
   const value=d=>cashW+legs.reduce((a,l)=>a+legValue(l,d),0);
