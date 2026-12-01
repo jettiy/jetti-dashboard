@@ -215,9 +215,13 @@ body[data-mode="krw"] .pct-only{display:none!important}
 .track i.on{background:var(--ink2)}
 tr[data-status="build"] .track i.on{background:var(--amber)}
 .cnt{color:var(--muted)}
-.fills{display:block;margin-top:var(--s-4);font-size:var(--fs-12);color:var(--muted);white-space:nowrap}
+/* the fills and sells under a badge: they give way — wrap — when the table is squeezed, as a position with several sells
+   squeezes it on a narrower screen (2026-12-01: the table scrolled 126px at 1200), rather than scroll the table */
+.fills{display:block;margin-top:var(--s-4);font-size:var(--fs-12);color:var(--muted)}
 /* under a profit or loss: what it comes to for the account */
 .pos-tbl .cellsub{display:block;font-size:var(--fs-12);font-weight:400;color:var(--muted)}
+/* the fills' note runs to sentences: body size, where a one-line caption keeps 12 */
+#fills .note{font-size:var(--fs-14);line-height:1.6}
 tr.closed .nm .name{color:var(--ink2)}
 tr.closed .wt .v,tr.closed .avg .v,tr.closed .pl .v,tr.closed .amt .v{color:var(--slate)}
 .pos-tbl tfoot th,.pos-tbl tfoot td{padding-block:var(--s-10);font-weight:600;color:var(--ink);border-top:1px solid var(--line2);background:var(--panel2)}
@@ -975,6 +979,9 @@ function build(name){
   // what is held, and what has been sold in full: the latter left the table but stays in the curve and the profit and loss.
   // A record from before there were any has no list of them
   const positions=(live?linked.positions:p.positions).map(x=>positionOf(map(x),trades,known,total));
+  // the held by their weight, the least first (2026-12-01, on the operator's word): the order the table lists them in,
+  // each asset class under its own head; the record's own order stands for equals, and for everything else
+  positions.sort((a,b)=>a.w-b.w);
   const closed=((live?linked.closed:p.closed)||[]).map(x=>positionOf(map({...x,w:0,st:'closed'}),trades,false,0));
   const cashW=100-positions.reduce((a,x)=>a+x.w,0), dayPct=positions.reduce((a,x)=>a+x.w*(x.prev!=null&&x.cur!=null?x.cur/x.prev-1:0),0);
   const groups=GROUPS.map(([key,label])=>{

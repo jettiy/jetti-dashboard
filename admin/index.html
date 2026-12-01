@@ -886,7 +886,8 @@ function renderPos(){
   // a route with no positions has no chip; if that was the filter, show everything again
   const chips=[['all','모두'],['api','API 동기화'],['manual','수기 등록']].map(([k,n])=>({k,n,c:k==='all'?POS.length:POS.filter(p=>srcOf(p)===k).length})).filter(o=>o.c>0);
   if(!chips.some(o=>o.k===st.posFilter)) st.posFilter='all';
-  const list=POS.filter(p=>st.posFilter==='all'||srcOf(p)===st.posFilter), sw=sumW(), cashW=100-sw;
+  // the list by weight, the least first, as the member page's table lists them; the record keeps its own order
+  const list=POS.filter(p=>st.posFilter==='all'||srcOf(p)===st.posFilter).sort((a,b)=>(+a.w||0)-(+b.w||0)), sw=sumW(), cashW=100-sw;
   $('#posCount').textContent=`${POS.length}건 · 멤버 화면과 같은 수치`;
   $('#sumAmt').textContent=sw.toFixed(1)+'%'+wonText(sw);
   $('#cashAmt').textContent=(cashW<0?MINUS:'')+Math.abs(cashW).toFixed(1)+'%'+wonText(cashW);
