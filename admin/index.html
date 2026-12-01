@@ -453,6 +453,7 @@ body.gated{overflow:hidden}
             <div class="panel-h">
               <h2 id="posH">보유 포지션</h2><span class="hint" id="posCount"></span>
               <div class="chips" id="posChips" role="group" aria-label="등록 경로 보기"></div>
+              <button type="button" class="btn" id="posSell">매도</button>
               <button type="button" class="btn primary" id="posAdd">종목 추가</button>
             </div>
             <form class="form cols3 panel-b" id="totalForm" novalidate>
@@ -605,6 +606,24 @@ body.gated{overflow:hidden}
       </form>
     </div>
     <div class="box-f"><span class="hint" id="posMsg" role="status"></span><button type="button" class="btn" id="posCancel">취소</button><button type="button" class="btn primary" id="posSave">저장</button></div>
+  </div>
+</div>
+
+<!-- 매도: what a sell took off a position held — which position, what share of it, at what price, on what day. What it will
+     do is shown as it is typed; recorded, it is a sell row of the 매매 로그 and does to the position what such a row does
+     (app.js, recordSell) -->
+<div class="modal" id="sellModal" hidden>
+  <div class="box sm-box" role="dialog" aria-modal="true" aria-labelledby="sellH">
+    <div class="box-h"><h2 id="sellH">매도</h2><button type="button" class="btn sm" id="sellClose">닫기</button></div>
+    <form class="form" id="sellForm" novalidate>
+      <div class="field wide"><label for="sPos">종목 · 보유 비중</label><select id="sPos"></select></div>
+      <div class="field wide" data-f="share"><label for="sShare">매도 비율 (%) · 보유분 기준</label><input id="sShare" class="v" inputmode="decimal" placeholder="예: 30 · 100은 전량" autocomplete="off" aria-describedby="sShareHint"><p class="err">0보다 큰 비율을 입력하세요 (100 이하)</p>
+        <div class="chips" id="sQuick" role="group" aria-label="매도 비율 바로 넣기" style="margin-left:0"><button type="button" class="btn" data-s="25">25%</button><button type="button" class="btn" data-s="50">50%</button><button type="button" class="btn" data-s="75">75%</button><button type="button" class="btn" data-s="100">전량</button></div></div>
+      <div class="field" data-f="price"><label for="sPrice" id="sPriceLab">체결가</label><input id="sPrice" class="v" inputmode="decimal" autocomplete="off"><p class="err">체결가를 입력하세요</p></div>
+      <div class="field" data-f="date"><label for="sDate">체결일</label><input id="sDate" type="date"><p class="err">체결일을 입력하세요</p></div>
+      <div class="picked wide" id="sPicked"></div>
+    </form>
+    <div class="box-f"><span class="hint" id="sellMsg" role="status"></span><button type="button" class="btn" id="sellCancel">취소</button><button type="button" class="btn primary" id="sellSave">매도 기록</button></div>
   </div>
 </div>
 
@@ -822,18 +841,20 @@ function sellIndex(p,step){ const n=stepNo(step), list=sellList(p), i=list.findI
 // What a position's sells brought — reckoned the member page's own way, by its block inlined above (flowsOf), so that the
 // figures beside a sell are the same on both pages: each sell's return on what it sold (`ret`) and what it brought the
 // account (`pl`, in units of today's account percent); and for all of them together that as one return on all they sold.
-// Null where the position sold nothing that moved a weight
-function soldOf(p){
-  const sells=flowsOf({...p,cur:curOf(p)},TRADES).sells, real=sells.reduce((a,s)=>a+s.pl,0), paid=sells.reduce((a,s)=>a+(s.w-s.pl),0);
+// Null where the position sold nothing that moved a weight. The lists are the page's unless others are given, as the 매도
+// window gives copies to see what a sell not yet recorded would bring
+function soldOf(p,trades){
+  const sells=flowsOf({...p,cur:curOf(p)},trades||TRADES).sells, real=sells.reduce((a,s)=>a+s.pl,0), paid=sells.reduce((a,s)=>a+(s.w-s.pl),0);
   return sells.length?{ret:paid>0?real/paid*100:null,real,sells}:null;
 }
 // One unit of the flows is this much of the account's value on its return curve's first day — the member page's `scale` —
 // which is what makes a sell's share of the account a percent of that first day, as the member page shows it. 0 where
 // there is no market data to reckon the curve from, and then the account's share is left out
-function accountScale(){
+function accountScale(pos,closed,trades){
+  pos=pos||POS; closed=closed||CLOSED; trades=trades||TRADES;
   const f=window.FMP; if(!f||!f.closes) return 0;
-  const legs=[...POS,...CLOSED].map(x=>{ const cur=curOf(x), key=x.key||quoteKey(x.code), flows=flowsOf({...x,cur},TRADES); return {p:{...x,cur},us:!!x.ccy,series:f.closes[key]||{},live:f.live[key],tranches:flows.tranches,sells:flows.sells}; });
-  const c=curve(legs,100-POS.reduce((a,p)=>a+(+p.w||0),0),null);
+  const legs=[...pos,...closed].map(x=>{ const cur=curOf(x), key=x.key||quoteKey(x.code), flows=flowsOf({...x,cur},trades); return {p:{...x,cur},us:!!x.ccy,series:f.closes[key]||{},live:f.live[key],tranches:flows.tranches,sells:flows.sells}; });
+  const c=curve(legs,100-pos.reduce((a,p)=>a+(+p.w||0),0),null);
   return c.open>0?100/c.open:0;
 }
 // What goes in a cell beside a sell, by the rule the member page keeps (its plHTML): the return (수익률) as the figure,
@@ -1015,9 +1036,11 @@ function undoTrade(row,l){
   }
 }
 // what saving the row would leave: cash, and whether it sells a position in full or buys with a weight — the two the
-// operator is asked about first when they are more than the record can hold
-function tradeEffect(row){
-  const copy={pos:JSON.parse(JSON.stringify(POS)),closed:JSON.parse(JSON.stringify(CLOSED))}, was=tradeEdit>=0?TRADES[tradeEdit]:null;
+// operator is asked about first when they are more than the record can hold. `was` is the row the form is correcting, if
+// any; the 매도 window, which records a new sell, has none
+function tradeEffect(row,was){
+  const copy={pos:JSON.parse(JSON.stringify(POS)),closed:JSON.parse(JSON.stringify(CLOSED))};
+  if(was===undefined) was=tradeEdit>=0?TRADES[tradeEdit]:null;
   if(was) undoTrade(was,copy);
   applyTrade(row,copy);
   return { cash:cashOf(copy), full:row.side==='sell'&&row.share>=100&&POS.some(x=>x.name===row.name), buys:row.side==='buy'&&row.w>0&&POS.some(x=>x.name===row.name), cleared:row.side==='sell'&&row.share>0&&CLOSED.some(x=>x.name===row.name) };
@@ -1046,6 +1069,72 @@ function openTrade(i){
 }
 function closeTradeForm(){ $('#trForm').hidden=true; tradeEdit=-1; $('#trSave').textContent='기록에 추가'; }
 
+/* 매도: the 포지션 scene's window. A sell is recorded as a sell row of the 매매 로그, and what it does to the position,
+   its weight and the cash is that row's own doing (applyTrade) — sold in full, the position leaves for the cleared list —
+   so the two ways of writing a sell leave the same record; then the site, like any save */
+// the number a new sell of that name takes: one past the sells of that name in the log, as trade-add.js counts it
+const nextSellStep=name=>(TRADES.filter(t=>t.name===name&&t.side==='sell').length+1)+'차';
+// what the window states, read as often as it changes: the position picked, the share of it, the price and the day; `ok`
+// where together they are a sell
+function sellInputs(){
+  const p=POS.find(x=>x.id===+$('#sPos').value), share=parseFloat($('#sShare').value), priceIn=parseFloat($('#sPrice').value), dv=$('#sDate').value;
+  const bad={ share:!p||!(share>0&&share<=100), price:!p||!(priceIn>0), date:!/^\d{4}-\d{2}-\d{2}$/.test(dv) };
+  return { p, share, priceIn, dv, bad, ok:!!p&&!bad.share&&!bad.price&&!bad.date };
+}
+// the sell as a row of the log, as the log's own form writes one; null where the window does not state one — and with
+// `mark`, the fields that fall short are said so, for a save
+function sellRow(mark){
+  const i=sellInputs();
+  if(mark) [['share','sShare'],['price','sPrice'],['date','sDate']].forEach(([k,id])=>$('#'+id).closest('.field').classList.toggle('bad',!!i.bad[k]));
+  if(!i.ok) return null;
+  return { d:i.dv.slice(5).replace('-','.'), side:'sell', name:i.p.name, step:nextSellStep(i.p.name), px:price(i.p.ccy,i.priceIn), q:'', src:'manual', w:'', share:i.share };
+}
+// what the window states, said under its fields: the position as it stands, and — once it is a sell — the weight that
+// goes, the cash after it, and what it would bring by the reckoning the member page makes of it: a copy of the record with
+// the sell applied, read with the block both pages share
+function syncSellFields(){
+  const i=sellInputs(), box=$('#sPicked');
+  $$('#sQuick .btn').forEach(b=>b.setAttribute('aria-pressed',String(i.p&&parseFloat($('#sShare').value)===+b.dataset.s)));
+  if(!i.p){ box.hidden=true; return; }
+  const w=+i.p.w||0, cur=curOf(i.p), head=`<span>평균 단가 <b>${price(i.p.ccy,avgOf(i.p))}</b></span><span>현재가 ${cur>0?price(i.p.ccy,cur):'—'}</span><span>${nextSellStep(i.p.name)} 매도</span>`;
+  box.hidden=false;
+  if(!i.ok){ box.innerHTML=`<b>${esc(i.p.name)}</b><span>보유 ${w.toFixed(1)}%</span>${head}`; return; }
+  const row=sellRow(), copy={pos:JSON.parse(JSON.stringify(POS)),closed:JSON.parse(JSON.stringify(CLOSED))}, trades=[row,...TRADES];
+  applyTrade(row,copy);
+  const after=heldIn(copy,row.name), scale=accountScale(copy.pos,copy.closed,trades), s=soldOf(after,trades).sells.find(x=>x.step===row.step);
+  box.innerHTML=`<b>${esc(row.name)}</b><span>보유 ${w.toFixed(1)}%</span>${head}`
+    +`<span>팔리는 비중 <b>${(w-(+after.w||0)).toFixed(1)}%</b>${row.share>=100?' · 전량 · 청산 종목으로':''}</span>`
+    +`<span>현금 ${cashW().toFixed(1)}% → <b>${cashOf(copy).toFixed(1)}%</b></span>`
+    +(s&&s.ret!=null?`<span class="${soldClass({ret:s.ret})}">예상 수익률 ${pct(s.ret)}${scale?` · 계좠 ${pct(s.pl*scale)}`:''}</span>`:'');
+}
+// a latest price as the price field takes it: plain digits, to be written over
+const priceInput=v=>v>0?String(v):'';
+// the window opened from the 포지션 scene: the positions held to choose from, today's date, the share left to the
+// operator, and the latest price of the first put in to be corrected
+function openSell(){
+  if(!POS.length){ $('#posDone').textContent='보유 종목이 없어 매도할 것이 없습니다.'; return; }
+  $('#sPos').innerHTML=POS.map(p=>`<option value="${p.id}">${esc(p.name)} (${esc(p.code)})</option>`).join('');
+  $('#sPos').value=String(POS[0].id); $('#sDate').value=kstNow().slice(0,10).replace(/\./g,'-');
+  $('#sShare').value=''; $$('#sellForm .field.bad').forEach(f=>f.classList.remove('bad')); $('#sellMsg').textContent='';
+  $('#sPrice').value=priceInput(curOf(POS[0])); syncSellFields();
+  openLayer($('#sellModal'),'#sPos');
+}
+// the sell recorded: the row joins the log as its newest and does to the position what a log row does — its weight comes
+// off, the cash grows, and sold in full it leaves for the cleared list; then the site, like any save. A position sold in
+// full is asked about first
+function recordSell(row){
+  const name=row.name, was=+((heldIn({pos:POS,closed:CLOSED},name)||{}).w)||0, effect=tradeEffect(row,null);
+  const commit=()=>{
+    TRADES.unshift(row); applyTrade(row,{pos:POS,closed:CLOSED});
+    closeLayer($('#sellModal')); renderTrades(); renderPos(); saveStore();
+    const now=+((heldIn({pos:POS,closed:CLOSED},name)||{}).w)||0;
+    $('#posDone').textContent=effect.full?`${name} ${row.step} 전량 매도를 기록했습니다 · 비중 ${was.toFixed(1)}% → 0% · 청산 종목으로 · 현금 ${effect.cash.toFixed(1)}%`
+      :`${name} ${row.step} ${row.share}% 매도를 기록했습니다 · 비중 ${was.toFixed(1)}% → ${now.toFixed(1)}% · 현금 ${effect.cash.toFixed(1)}%`;
+  };
+  if(effect.full) openConfirm('전량 매도로 기록할까요?',`${name}이(가) 보유 종목에서 청산 종목으로 옮겨가고 비중이 ${was.toFixed(1)}%에서 0%이 됩니다. 현금은 ${cashW().toFixed(1)}%에서 ${effect.cash.toFixed(1)}%로 늘어납니다.`,commit);
+  else commit();
+}
+function saveSell(){ const row=sellRow(true); if(row) recordSell(row); else $('#sellMsg').textContent='비율·체결가·체결일을 확인하세요.'; }
 /* 전략 메모 */
 function fillMemo(){ $('#mTitle').value=MEMO.title; $('#mView').value=MEMO.view; $('#mRule').value=MEMO.rule; $('#mRisk').value=MEMO.risk; $('#mNext').value=MEMO.next; }
 function renderMemo(){
@@ -1643,6 +1732,17 @@ $('#trSave').addEventListener('click',()=>{
   else if(effect.buys&&effect.cash<-0.05) openConfirm('현금보다 많이 매수했는데 기록할까요?',`현금이 ${cashW().toFixed(1)}%인데 ${w}%를 매수하면 현금이 ${effect.cash.toFixed(1)}%가 됩니다. 이 매수를 치른 매도가 아직 기록에 없다면 먼저 그 매도를 기록하세요. 입금 등으로 현금이 늘었다면 그대로 진행합니다.`,commit);
   else commit();
 });
+// the 매도 window: opened from the 포지션 scene, said as it is typed, closed by its buttons; a share put in by its
+// quick buttons; saved by its button, or by Enter from a field
+$('#posSell').addEventListener('click',openSell);
+$('#sellClose').addEventListener('click',()=>closeLayer($('#sellModal')));
+$('#sellCancel').addEventListener('click',()=>closeLayer($('#sellModal')));
+// another position picked: the latest price of that one goes in, in place of the last one's
+$('#sPos').addEventListener('change',()=>{ const i=sellInputs(); $('#sPrice').value=priceInput(i.p?curOf(i.p):0); $('#sPrice').closest('.field').classList.remove('bad'); syncSellFields(); });
+['sShare','sPrice','sDate'].forEach(id=>$('#'+id).addEventListener('input',()=>{ $('#'+id).closest('.field').classList.remove('bad'); syncSellFields(); }));
+$('#sQuick').addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(!b) return; $('#sShare').value=b.dataset.s; $('#sShare').closest('.field').classList.remove('bad'); syncSellFields(); });
+$('#sellForm').addEventListener('submit',e=>{ e.preventDefault(); saveSell(); });
+$('#sellSave').addEventListener('click',saveSell);
 // one cleared by mistake comes back: its last sell is taken back with the weight it let go of
 $('#closedTbl').addEventListener('click',e=>{
   const b=e.target.closest('[data-reopen]'); if(!b) return;
