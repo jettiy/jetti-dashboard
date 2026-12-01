@@ -59,7 +59,10 @@ async function collect({ held } = {}) {
 
   const candles = {};
   for (const [id, symbol] of Object.entries(MARKET)) {
-    const rows = (await daily(key, symbol, '2026-10-01')).slice(-CANDLE_DAYS);
+    // daily() gives the newest day first and the tiles draw the oldest first: the days are turned round before the newest
+    // forty are kept. Until 2026-12-02 they were not, and the four tiles the broker does not cover drew a month-old month
+    // backwards, with the running day tacked on at its end
+    const rows = (await daily(key, symbol, '2026-10-01')).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-CANDLE_DAYS);
     const q = quotes[symbol], liveDay = q.ts ? stampDay(q.ts, OFFSET[symbol]) : null, last = rows[rows.length - 1];
     // the running session is merged into today's bar, or starts a new one after the last close on file
     if (liveDay && last) {
