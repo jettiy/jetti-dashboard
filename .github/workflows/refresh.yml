@@ -67,6 +67,7 @@ jobs:
           git config user.name "jettiy"
           git config user.email "245803399+jettiy@users.noreply.github.com"
           git add position-dashboard-data-v3.js position-dashboard-held-v3.js
+          for f in position-dashboard-facts-v3.js position-dashboard-facts-held-v3.js; do if [ -f "$f" ]; then git add -- "$f"; fi; done
           if ! git diff --cached --quiet; then
             git commit -q -m "market data - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             git pull --rebase --quiet origin main

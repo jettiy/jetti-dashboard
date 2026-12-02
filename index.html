@@ -361,8 +361,8 @@ body.emergency .panel.locked::after{content:"운용자가 전체를 비공개로
   :root:not(.desk) .pick-btns{flex-direction:row}
 }
 @media (max-width:1199px){
-  :root:not(.desk) /* the positions table needs its width: below this the blocks stack in page order */
-  .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  /* the positions table needs its width: below this the blocks stack in page order */
+  :root:not(.desk) .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   :root:not(.desk) .grid>.pos,:root:not(.desk) .grid>.col,:root:not(.desk) .grid>#fills{grid-column:auto;grid-row:auto}
 }
 @media (max-width:1099px){
@@ -387,13 +387,13 @@ body.emergency .panel.locked::after{content:"운용자가 전체를 비공개로
   :root:not(.desk) .pos-tbl td{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--s-8);padding:var(--s-6) 0}
   :root:not(.desk) .pos-tbl td[data-l]::before{content:attr(data-l);font-size:var(--fs-12);color:var(--muted)}
   :root:not(.desk) .pos-tbl td.nm{display:block;padding-bottom:var(--s-8)}
-  :root:not(.desk) /* weight: label and figure share a row, :root:not(.desk) the bar runs under both */
-  .pos-tbl td.wt{grid-template-columns:minmax(0,1fr) auto}
+  /* weight: label and figure share a row, the bar runs under both */
+  :root:not(.desk) .pos-tbl td.wt{grid-template-columns:minmax(0,1fr) auto}
   :root:not(.desk) .pos-tbl td.wt::before{grid-column:1;grid-row:1}
   :root:not(.desk) .pos-tbl td.wt .v{grid-column:2;grid-row:1}
   :root:not(.desk) .pos-tbl td.wt .bar{grid-column:1/-1;grid-row:2;margin-top:var(--s-6)}
-  :root:not(.desk) /* the account figure under a profit or loss stays under the figure, :root:not(.desk) on the right */
-  .pos-tbl td .cellsub{grid-column:2}
+  /* the account figure under a profit or loss stays under the figure, on the right */
+  :root:not(.desk) .pos-tbl td .cellsub{grid-column:2}
   :root:not(.desk) .pos-tbl td.st{display:block}
   :root:not(.desk) .pos-tbl tfoot .hint{white-space:nowrap}
   :root:not(.desk) .pos-tbl tfoot tr{display:flex;align-items:center;justify-content:space-between;gap:var(--s-10);padding:var(--s-10) var(--s-16)}
@@ -412,12 +412,266 @@ body.emergency .panel.locked::after{content:"운용자가 전체를 비공개로
   :root:not(.desk) .mkt-body{grid-template-columns:minmax(0,1fr)}
   :root:not(.desk) .st-lg{grid-template-columns:minmax(0,1fr)}
   :root:not(.desk) .disc dl{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) /* a fill row lets its profit and loss drop under the name rather than squeeze it */
-  .fl-g li{grid-template-columns:40px minmax(0,1fr) auto}
+  /* a fill row lets its profit and loss drop under the name rather than squeeze it */
+  :root:not(.desk) .fl-g li{grid-template-columns:40px minmax(0,1fr) auto}
   :root:not(.desk) .fl-g .pl{grid-column:2/4}
   :root:not(.desk) .canvas{height:220px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* v4 */
+/* What v4 adds to the member page: three views as tabs (대시보드 | 시장 | 체결 기록), the status marks in the
+   positions header, the curve above the grid with benchmark selector and clickable trade markers, 종목별 기여 and the 4×3
+   quarterly monthly returns in the right column (the year and a colour spectrum on one line above the table, both columns
+   ending on one line), the full-width 3×2 market view with macro strip, and the month-filtered fills view with per-stock
+   1-year trade timeline on a price and a date axis, zooming on its own. Only the page's own tokens are used. Amber is not:
+   it belongs to 구축 중 and the curve. */
+
+/* the macro strip: inside the 시장 tab, at the bottom, in four columns. Its changes are not coloured — a rate or a price
+   index going up is neither a gain nor a loss; the printed sign says which way it went */
+.v4-macro{padding:var(--s-16) var(--s-20);min-width:0}
+.v4-macro-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-2);background:var(--panel2)}
+.v4-macro-l>li{display:grid;gap:var(--s-2);min-width:0;padding:var(--s-12) var(--s-14);border-left:1px solid var(--line)}
+.v4-macro-l>li:first-child{border-left:0}
+.v4-macro .k{font-size:var(--fs-12);letter-spacing:.01em;color:var(--muted)}
+.v4-val{font-size:var(--fs-20);font-weight:600;color:var(--ink);white-space:nowrap}
+.v4-val .u{margin-left:var(--s-2);font-size:var(--fs-14);color:var(--ink2)}
+.v4-chg{font-size:var(--fs-12);color:var(--ink2);white-space:nowrap}
+.v4-macro .at{overflow-wrap:anywhere}
+.v4-stale{color:var(--ink2);text-decoration:underline dotted var(--line2);text-underline-offset:var(--s-2)}
+.v4-none{padding:var(--s-16) var(--s-20)}
+
+/* the three views as tabs, at the very top of the dashboard: a hairline under them, the chosen one in ink and underlined.
+   Each view keeps the page's own 16px rhythm */
+.v4-tabs{display:flex;gap:var(--s-4);border-bottom:1px solid var(--line)}
+.v4-tab{position:relative;min-height:40px;padding:0 var(--s-14);border:0;border-radius:0;background:none;color:var(--muted);font-size:var(--fs-14);font-weight:600;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:color var(--dur) var(--ease)}
+.v4-tab:hover{color:var(--ink)}
+.v4-tab[aria-selected="true"]{color:var(--ink)}
+.v4-tab[aria-selected="true"]::after{content:"";position:absolute;left:var(--s-10);right:var(--s-10);bottom:-1px;height:2px;border-radius:var(--r-pill);background:var(--ink)}
+.v4-view{display:grid;gap:var(--s-16);min-width:0}
+
+/* the 시장 tab: all six tiles in a 3×2 full-width grid, no asset picker, double-height candle charts and larger prices */
+#v4Mkt .mkt-body{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-16);padding:var(--s-20)}
+#v4Mkt .pick{display:none}
+#v4Mkt .tile{padding:var(--s-16) var(--s-20)}
+#v4Mkt .tile-h .nm{font-size:var(--fs-17)}
+#v4Mkt .tile .cv{height:192px;margin-top:var(--s-14)}
+#v4Mkt .tile-f{margin-top:var(--s-14)}
+#v4Mkt .tile-f .px{font-size:var(--fs-30);letter-spacing:-.01em;line-height:1.15}
+#v4Mkt .tile>.hint{margin-top:var(--s-6)}
+
+/* the grid as laid out: the positions and, under them, the memo on the left; allocation, holdings, 종목별 기여
+   and the 4×3 monthly returns on the right. The curve sits full width above the grid.
+   Both columns end on one line: the second row takes whatever the right column needs beyond the positions, so the memo —
+   stretched to its row — reaches as far as the right column when that is the taller one; and when the left is the taller,
+   the right column stretches to both rows and its last panel shown (marked v4-grow by app.js, as the disclosure
+   settings hide panels) takes what is left. Each column's last panel grows only where that column is the shorter */
+.v4-grid>#strat{grid-column:1;grid-row:2;align-self:stretch}
+.v4-grid>.col{display:flex;flex-direction:column;align-self:stretch}
+.v4-grid>.col>.v4-grow{flex:1 0 auto}
+.v4-grid>#pos.v4-grow{grid-row:1/3;align-self:stretch}
+
+/* the status marks in the positions header, one line beside the hint: each as the table shows it, with what it means */
+.v4-st-lg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--s-4) var(--s-8);font-size:var(--fs-12);color:var(--muted)}
+.v4-st-it{display:inline-flex;align-items:center;gap:var(--s-6);white-space:nowrap}
+.v4-st-it .badge{min-height:20px;padding:0 var(--s-8)}
+
+/* 종목별 기여 (right column): compact bars for held stocks only + one summary line */
+.v4-contrib{padding:var(--s-16) var(--s-20)}
+.v4-bars{display:grid;gap:var(--s-2)}
+.v4-bars li{display:grid;grid-template-columns:minmax(64px,88px) minmax(0,1fr) 64px;align-items:center;gap:var(--s-10);padding:var(--s-8) 0;border-top:1px solid var(--line)}
+.v4-bars li:first-child{border-top:0;padding-top:0}
+.v4-bars .n{font-size:var(--fs-12);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v4-bars .b{position:relative;height:8px;border-radius:var(--r-1);background:var(--panel3)}
+/* the mark at the middle is zero: a bar grows right of it for what it added, left for what it took away */
+.v4-bars .b::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
+.v4-bars .b i{position:absolute;top:0;bottom:0;width:var(--w);background:var(--ink2)}
+.v4-bars .b i.up{left:50%;background:var(--up)}
+.v4-bars .b i.down{right:50%;background:var(--down)}
+.v4-bars .r{font-size:var(--fs-12);text-align:right;white-space:nowrap}
+.v4-contrib-sum{margin-top:var(--s-12);padding-top:var(--s-10);border-top:1px solid var(--line);font-size:var(--fs-12);line-height:1.5;color:var(--muted)}
+.v4-contrib-sum b{font-weight:600;color:var(--ink)}
+.v4-contrib-sum b.up{color:var(--up)}
+.v4-contrib-sum b.down{color:var(--down)}
+
+/* 월별 수익률 (right column): one line above the table — the year at the left, the colour spectrum at the right — and the
+   4×3 quarterly table under it, from 1Q. The panel is a column, so that when it takes the height left by the taller
+   column the table's cells grow with it (the head line keeps its own height)
+   Whole-pixel cells: the table is 318px (278px on the scaled layout), less the 30px quarter column and five 4px spacings,
+   in three, is not whole. app.js measures the table once drawn and sets the columns in whole pixels — the
+   first two month columns rounded down, the third with what is left. (CSS round() cannot do it here: inside a table
+   column's width a percentage is not resolved until layout, and the rounding is lost.) */
+#mon{display:flex;flex-direction:column}
+#mon #heatSum,#mon #heatWrap>.note{display:none}
+#mon #heatWrap,#mon .heat-wrap{display:flex;flex:1 0 auto;flex-direction:column}
+#mon .heat-wrap{overflow:visible;padding:0 var(--s-20) var(--s-12)}
+.v4-heat-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-4) var(--s-12);flex:none;padding:var(--s-14) 0 var(--s-2)}
+.v4-heat-year{font-size:var(--fs-14);font-weight:600;letter-spacing:0;color:var(--ink)}
+/* the spectrum: loss blue at the left end, neutral grey in the middle, gain red at the right; only − and + at its ends.
+   The ends are the deepest cells' own colours (42% of each), so the bar reads as the table does */
+.v4-spec{display:inline-flex;align-items:center;gap:var(--s-4);margin-left:auto;font-size:var(--fs-12);font-weight:500;color:var(--muted);white-space:nowrap}
+.v4-spec i{width:96px;height:8px;border-radius:var(--r-pill);background:linear-gradient(90deg,color-mix(in srgb,var(--down) 42%,transparent),var(--panel3) 50%,color-mix(in srgb,var(--up) 42%,transparent))}
+#mon .heat{flex:1 0 auto;width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:var(--s-4);letter-spacing:0}
+#mon .heat col.v4-qc-q{width:30px}
+#mon .heat tbody th.v4-ql{width:30px;padding:0 var(--s-2) 0 0;font-family:var(--font-display);font-size:var(--fs-12);font-weight:600;letter-spacing:0;color:var(--muted);text-align:left;vertical-align:middle}
+/* a cell's two lines are centred between side paddings that always add up to 8px; app.js shifts the pair by
+   the fraction a centred text starts at, so each line begins on a whole pixel. The line boxes are whole pixels too, so
+   the rows are */
+#mon .heat td{padding:var(--s-8) 0;border-radius:var(--r-1);text-align:center;vertical-align:middle;white-space:nowrap}
+#mon .heat td .v4-qm{display:block;padding-left:var(--v4-pl,var(--s-4));padding-right:var(--v4-pr,var(--s-4));font-family:var(--font-sans);font-size:var(--fs-12);font-weight:500;line-height:14px;letter-spacing:0;color:var(--ink2)}
+#mon .heat td.z .v4-qm{color:var(--muted)}
+#mon .heat td .v4-qv{display:block;min-height:19px;margin-top:var(--s-2);padding-left:var(--v4-pl,var(--s-4));padding-right:var(--v4-pr,var(--s-4));font-family:var(--font-display);font-size:15px;font-weight:600;line-height:19px;letter-spacing:0;color:var(--ink)}
+#mon .heat td.q-p2{background:rgba(243,100,97,.42);color:var(--ink)}
+#mon .heat td.q-p1{background:rgba(243,100,97,.18);color:var(--ink)}
+#mon .heat td.q-f{background:var(--panel3);color:var(--ink2)}
+#mon .heat td.q-n1{background:rgba(74,158,255,.18);color:var(--ink)}
+#mon .heat td.q-n2{background:rgba(74,158,255,.42);color:var(--ink)}
+#mon .heat td.z{background:var(--panel2)}
+
+/* equity curve header benchmark pills (fit on one row down to 1200px) + trade markers + detail drawer */
+#curve .panel-h{gap:var(--s-6) var(--s-10)}
+.v4-bench .pill{min-height:26px;padding:0 var(--s-10);font-size:var(--fs-12)}
+.v4-eq-pt{cursor:pointer}
+.v4-eq-pt:focus{outline:none}
+.v4-eq-pt:focus-visible .v4-eq-focus{opacity:1}
+.v4-eq-hit{fill:transparent}
+.v4-eq-dot{stroke:var(--panel);stroke-width:1.5;transition:r var(--dur) var(--ease)}
+.v4-eq-dot.buy{fill:var(--up)}
+.v4-eq-dot.sell{fill:var(--down)}
+.v4-eq-sell-ring{fill:none;stroke:var(--down);stroke-width:1.3}
+.v4-eq-focus{fill:none;stroke:var(--ink);stroke-width:1.5;opacity:0}
+.v4-eq-pt.on .v4-eq-focus,.v4-eq-pt:hover .v4-eq-focus{opacity:1}
+.v4-eq-tip{position:absolute;z-index:4;padding:var(--s-4) var(--s-10);border:1px solid var(--line2);border-radius:var(--r-1);background:var(--panel2);box-shadow:0 6px 18px var(--bg);font-size:var(--fs-12);font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none}
+.v4-eq-tip .hint{margin-left:var(--s-6);font-weight:400}
+.v4-eq-det{margin-top:var(--s-12);padding:var(--s-14) var(--s-20) var(--s-16);border-top:1px solid var(--line);border-radius:0 0 var(--r-2) var(--r-2);background:var(--panel2);animation:banner-in var(--dur) var(--ease)}
+.v4-eq-det:focus{outline:none}
+body.emergency .tl-wrap{opacity:.35}
+body.emergency .tl-wrap .tl-dot{cursor:default}
+.v4-eq-det-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-8) var(--s-12);padding-bottom:var(--s-10);border-bottom:1px solid var(--line)}
+.v4-eq-det-h{display:flex;align-items:baseline;gap:var(--s-10);font-size:var(--fs-14);font-weight:600;color:var(--ink)}
+.v4-eq-det-acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-8)}
+.v4-eq-det .fl-g{padding:0;margin:0;border-top:0}
+.v4-eq-det .fl-g ol{margin-top:var(--s-4)}
+.v4-eq-det .fl-g li.v4-has-chart:hover,.v4-eq-det .fl-g li.v4-has-chart:focus-visible,.v4-eq-det .fl-g li.v4-has-chart.v4-open{background:var(--panel3)}
+
+/* filings: a small control under a name, opening that name's SEC filings in a row of its own under the position */
+.v4-fl{display:inline-flex;align-items:center;gap:var(--s-4);margin-top:var(--s-4);padding:0;border:0;background:none;font-family:var(--font-sans);font-size:var(--fs-12);color:var(--ink2);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:var(--s-4)}
+.v4-fl:hover{color:var(--ink);text-decoration-color:var(--ink2)}
+.v4-fl:focus-visible,.v4-fl-list a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.v4-fl svg{flex:none;transition:rotate var(--dur) var(--ease)}
+.v4-fl[aria-expanded="true"] svg{rotate:90deg}
+.pos-tbl tr.v4x>td{padding:var(--s-12) var(--s-10);background:var(--panel2)}
+.v4-fl-list{display:grid;gap:var(--s-8)}
+.v4-fl-list li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-6) var(--s-10);min-width:0;font-size:var(--fs-12);color:var(--ink2)}
+.v4-fl-list .d{color:var(--muted)}
+.v4-fl-list .badge{min-height:20px;padding:0 var(--s-8)}
+.v4-fl-list a{display:inline-flex;align-items:center;gap:var(--s-6);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.v4-fl-list a:hover{text-decoration:underline;text-underline-offset:var(--s-4)}
+.v4-fl-list a svg{flex:none;color:var(--muted)}
+.v4-no-filings .v4-fl,.v4-no-filings tr.v4x,.v4-no-filings #v4FlNote{display:none!important}
+
+/* the notes are sentences to read, not captions: the page's 14px, not the 12px it gives its notes */
+#v4FlNote{font-size:var(--fs-14);line-height:1.6}
+
+/* closed rows: their figures in the page's muted grey, which holds 4.5:1 on the panel and on its hover — the slate the page
+   gives them holds 2.75:1. They still read as what is past: muted is what their own sub-lines use */
+tr.closed .wt .v,tr.closed .avg .v,tr.closed .pl .v,tr.closed .amt .v{color:var(--muted)}
+
+/* 체결 기록 tab: month filter bar + per-stock 1-year trade timeline. The chart has a price axis at the left and a date
+   axis under it, and zooms and moves on its own (wheel, drag, pinch, swipe, the keyboard) with [←][→][−][+][전체] at its
+   top right */
+.v4-months{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-8)}
+body.emergency #v4MonthBar{display:none}
+.v4-tl-body{padding:var(--s-16) var(--s-20)}
+.v4-tl-btns{display:flex;flex-wrap:wrap;gap:var(--s-8)}
+.v4-tl-stage{margin-top:var(--s-16)}
+.v4-tl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-6) var(--s-12);margin-bottom:var(--s-10)}
+.v4-tl-head .nm{font-size:var(--fs-17);font-weight:600;color:var(--ink)}
+.v4-tl-tools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--s-6) var(--s-12);margin-left:auto}
+.v4-tl-zoom{display:inline-flex;gap:var(--s-4)}
+.v4-tl-zoom .pill{min-width:28px;padding:0 var(--s-8)}
+/* a button with nothing to do where the window stands — [−] at the whole year, [+] at its narrowest, an arrow at an end —
+   looks as the page's disabled pills do, but keeps its focus (aria-disabled, not disabled) */
+.v4-tl-zoom .pill[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.v4-tl-zoom .pill[aria-disabled="true"]:hover{background:transparent;color:var(--ink2);border-color:var(--line2)}
+.v4-tl-cv:focus-visible{outline-offset:0}
+/* the canvas takes a drag and a pinch: a sideways touch moves the chart, a lengthwise one still scrolls the page */
+.v4-tl-cv{height:300px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--panel2);padding:var(--s-8) var(--s-10) var(--s-6);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.v4-tl-cv.v4-drag{cursor:grabbing}
+.v4-tl-cv svg{display:block;width:100%;height:100%}
+.v4-tl-grid{stroke:var(--line);stroke-width:1}
+.v4-tl-tick{stroke:var(--line2);stroke-width:1}
+.v4-tl-ax{fill:var(--muted);font-size:calc(12px * var(--tz,1));font-weight:500;font-family:var(--font-display);font-variant-numeric:tabular-nums}
+.v4-tl-line{fill:none;stroke-width:1.1;stroke-dasharray:3 3}
+.v4-tl-line.buy{stroke:var(--up);opacity:.55}
+.v4-tl-line.sell{stroke:var(--down);opacity:.65}
+.v4-tl-stem{stroke-width:1.5;opacity:.6}
+.v4-tl-stem.buy{stroke:var(--up)}
+.v4-tl-stem.sell{stroke:var(--down)}
+.v4-tl-lead{stroke:var(--line2);stroke-width:1}
+.v4-tl-dot-ring{fill:none;stroke:var(--ink);stroke-width:1.25;opacity:.85}
+.v4-tl-dot{stroke:var(--bg);stroke-width:2}
+.v4-tl-dot.buy{fill:var(--up)}
+.v4-tl-dot.sell{fill:var(--down)}
+.v4-tl-lab{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:calc(12px * var(--tz,1));font-weight:600}
+.v4-tl-lab.buy{fill:var(--up)}
+.v4-tl-lab.sell{fill:var(--down)}
+.v4-tl-cv text.halo{paint-order:stroke;stroke:var(--panel2);stroke-width:4px;stroke-linejoin:round;stroke-dasharray:none}
+.v4-tl-events{display:flex;flex-wrap:wrap;gap:var(--s-6) var(--s-14);margin-top:var(--s-12);padding-top:var(--s-10);border-top:1px solid var(--line);font-size:var(--fs-12);color:var(--ink2)}
+.v4-tl-events li{display:inline-flex;align-items:center;gap:var(--s-6);white-space:nowrap}
+.v4-tl-events .sw{width:8px;height:8px;border-radius:50%;flex:none}
+.v4-tl-events .sw.buy{background:var(--up)}
+.v4-tl-events .sw.sell{background:var(--down)}
+
+/* a fill's chart popup (shared by 체결 기록 rows and curve detail drawer rows) */
+.fl-g li.v4-has-chart{cursor:pointer}
+.fl-g li.v4-has-chart:hover,.fl-g li.v4-has-chart:focus-visible,.fl-g li.v4-has-chart.v4-open{background:var(--panel2)}
+.fl-g li.v4-has-chart:focus-visible{outline-offset:-2px}
+.fl-g:focus{outline:none}
+.fl-g:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.v4-ico{margin-left:var(--s-6);vertical-align:-2px;color:var(--muted)}
+.fl-g li.v4-has-chart:hover .v4-ico,.fl-g li.v4-open .v4-ico{color:var(--ink)}
+.v4-pop{position:absolute;z-index:8;width:520px;padding:var(--s-14) var(--s-16) var(--s-12);border:1px solid var(--line2);border-radius:var(--r-2);background:var(--panel2);box-shadow:0 12px 32px var(--bg);pointer-events:none;animation:banner-in var(--dur) var(--ease)}
+.v4-pop-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-4) var(--s-10);font-size:var(--fs-14);font-weight:600;color:var(--ink)}
+.v4-pop-h .hint{font-weight:400}
+.v4-pop .cv{height:210px;margin-top:var(--s-10)}
+.v4-pop .cv svg{display:block;width:100%;height:100%}
+.v4-pop .axis{display:flex;justify-content:space-between;gap:var(--s-8);margin-top:var(--s-6);font-size:var(--fs-12);color:var(--muted)}
+.v4-pop text.halo{paint-order:stroke;stroke:var(--panel2);stroke-width:4px;stroke-linejoin:round;stroke-dasharray:none}
+.v4-pop .lab{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:calc(13px * var(--tz,1));font-weight:600;fill:var(--ink)}
+.v4-fp-dot{fill:var(--ink);stroke:var(--panel2);stroke-width:1.5}
+.v4-fp-tick{stroke:var(--ink);stroke-width:1.5}
+.v4-fp-last{fill:var(--ink)}
+
+/* narrow screens, when the page reflows rather than scales (the build scopes this to that case). The columns stack, one
+   under the other: nothing to line up, so both last panels keep the height of their content */
+@media (max-width:1199px){
+  :root:not(.desk) .v4-grid>#strat{grid-column:auto}
+  :root:not(.desk) .v4-grid>#strat,:root:not(.desk) .v4-grid>.col,:root:not(.desk) .v4-grid>#pos.v4-grow{align-self:start;grid-row:auto}
+  :root:not(.desk) .v4-grid>.col>.v4-grow{flex:none}
+}
+@media (max-width:1100px){
+  :root:not(.desk) .v4-macro-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root:not(.desk) .v4-macro-l>li:nth-child(3){border-left:0}
+  :root:not(.desk) #v4Mkt .mkt-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* the page's rail is a row below 900px in the reflow. Its seven links — the page's six and 종목별 기여 — are 320px side by
+   side, and stood past a 320 or 360px screen (the review of round 3): they wrap now, at the mark's right. The head's sync
+   line is the same case: three pieces that cannot break inside, 340px in a row, and the work area — centred, so sized by
+   its content — was 372px wide with it; the pieces wrap onto rows */
+@media (max-width:899px){
+  :root:not(.desk) .rail-nav{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+  :root:not(.desk) .top .sync{flex-wrap:wrap}
+}
+/* … and under 760 the comparison pills — six in a row of 378px below the curve — wrap too */
+@media (max-width:759px){
+  :root:not(.desk) #v4Mkt .mkt-body{grid-template-columns:minmax(0,1fr)}
+  :root:not(.desk) .v4-macro-l{grid-template-columns:minmax(0,1fr)}
+  :root:not(.desk) .v4-macro-l>li{border-left:0;border-top:1px solid var(--line)}
+  :root:not(.desk) .v4-macro-l>li:first-child{border-top:0}
+  :root:not(.desk) #v4Bench{flex-wrap:wrap}
+}
+/* /v4 */
 
 
 /* The hosted page only: the gate that asks for the member's code before the published record is shown.
@@ -473,11 +727,12 @@ body.gated>:not(.gate){visibility:hidden}
     <a class="mark" href="#top" aria-label="여의도제티 포지션 대시보드 처음으로"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><rect x="2" y="10" width="3" height="6" rx="1"/><rect x="7.5" y="6" width="3" height="10" rx="1"/><rect x="13" y="2" width="3" height="14" rx="1"/></svg></a>
     <nav class="rail-nav" aria-label="구역 이동">
       <a href="#mkt" data-go="mkt" aria-label="시장 지표"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5v8M2.5 7h3v3.5h-3zM8 2v12M6.5 4.5h3v4h-3zM12 4v10M10.5 6.5h3v5h-3z"/></svg><span>시장 지표</span></a>
+      <a href="#curve" data-go="curve" aria-label="수익 곡선"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5 6 8l2.5 2.5L13.5 4M10.5 4h3v3"/></svg><span>수익 곡선</span></a>
       <a href="#pos" data-go="pos" aria-label="보유 포지션"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h7.5M6 8h7.5M6 11.5h7.5M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01"/></svg><span>보유 포지션</span></a>
       <a href="#alloc" data-go="alloc" aria-label="자산 배분"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5V8l3.9 3.9"/></svg><span>자산 배분</span></a>
       <a href="#strat" data-go="strat" aria-label="현재 전략"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4z"/><path d="M5.5 6.5h5M5.5 9.5h5"/></svg><span>현재 전략</span></a>
+      <a href="#review" data-go="review" aria-label="종목별 기여"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="1"/><path d="M5.5 1.8v3.4M10.5 1.8v3.4M2.5 6.5h11M5.5 9.5h2.5M5.5 11.5h4.5"/></svg><span>종목별 기여</span></a>
       <a href="#fills" data-go="fills" aria-label="체결 기록"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8.5M10.5 3.5 13 6l-2.5 2.5M12 10.5H3.5M5.5 8 3 10.5 5.5 13"/></svg><span>체결 기록</span></a>
-      <a href="#curve" data-go="curve" aria-label="수익 곡선"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5 6 8l2.5 2.5L13.5 4M10.5 4h3v3"/></svg><span>수익 곡선</span></a>
     </nav>
   </aside>
 
@@ -496,6 +751,12 @@ body.gated>:not(.gate){visibility:hidden}
     <p class="offnote" id="offnote" hidden>운용자가 전체를 비공개로 전환했습니다. 수치는 다시 공개할 때까지 가려집니다.</p>
 
     <main class="main" id="main">
+      <div class="v4-tabs" role="tablist" aria-label="화면">
+        <button type="button" class="v4-tab" id="v4TabDash" role="tab" data-view="dash" aria-selected="true" aria-controls="v4Dash" tabindex="0">대시보드</button>
+        <button type="button" class="v4-tab" id="v4TabMkt" role="tab" data-view="mkt" aria-selected="false" aria-controls="v4Mkt" tabindex="-1">시장</button>
+        <button type="button" class="v4-tab" id="v4TabFills" role="tab" data-view="fills" aria-selected="false" aria-controls="v4Fills" tabindex="-1">체결 기록</button>
+      </div>
+      <div class="v4-view" id="v4Dash" role="tabpanel" aria-labelledby="v4TabDash">
       <section class="panel acct locked" aria-labelledby="acctH">
         <div>
           <h2 id="acctH">운용 계좌 포지션</h2>
@@ -517,44 +778,43 @@ body.gated>:not(.gate){visibility:hidden}
         <ol class="timeline" id="timeline"></ol>
       </nav>
 
-      <section class="panel mkt" id="mkt" aria-labelledby="mktH">
+      <section class="panel curve locked" id="curve" aria-labelledby="curveH">
         <div class="panel-h">
-          <h2 id="mktH">시장 지표</h2><span class="hint">일봉 30일 · 점선은 전일 종가 · 등락은 전일 종가 대비 · 한국투자증권·FMP 시세</span>
+          <h2 id="curveH">전체 구간 수익률</h2><span class="hint" id="eqHint"></span>
+          <div class="legend2" id="eqLegend"></div>
+          <div class="seg v4-bench" id="v4Bench" role="group" aria-label="비교할 지수" hidden></div>
         </div>
-        <div class="mkt-body">
-          <div id="tiles"></div>
-          <div class="pick">
-            <p class="hint">자산 선택 · 최대 3개 · 새로 고르면 먼저 고른 것이 빠집니다</p>
-            <div class="pick-btns" id="mktPick" role="group" aria-label="보일 자산"></div>
-            <p class="msg" id="mktMsg" role="status"></p>
-          </div>
+        <div class="chart" id="eqWrap" tabindex="0" role="group" aria-label="전체 구간 수익률 곡선. 좌우 방향 키로 날짜별 값을 확인할 수 있습니다.">
+          <p class="readout" id="readout" aria-live="polite"></p>
+          <div class="canvas" id="eqBox"></div>
         </div>
+        <div class="v4-eq-det" id="v4EqDet" role="region" aria-label="선택한 날의 체결 내역" hidden></div>
+        <div class="empty mini" id="eqEmpty" hidden><h3>아직 운용 기록 곡선이 없습니다</h3><p>체결이 쌓이면 손실 구간을 포함한 전체 구간 곡선이 표시됩니다.</p></div>
       </section>
 
-      <div class="grid">
+      <div class="grid v4-grid">
         <section class="panel pos locked" id="pos" aria-labelledby="posH">
           <div class="panel-h">
             <h2 id="posH">보유 포지션</h2><span class="hint">비중은 계좌 전체 기준 · 미국 종목의 현재가는 현지 종가 · 손익의 작은 글은 계좌 기준</span>
+            <span class="v4-st-lg" id="v4StLegend" role="note" aria-label="상태 표기"><span class="v4-st-it"><span class="badge">유지</span><span>계획 차수 체결·보유</span></span><span class="v4-st-it"><span class="badge closed">청산</span><span>전량 매도 정리</span></span></span>
             <div class="chips" id="chips" role="group" aria-label="상태별 보기" style="margin-left:auto"></div>
           </div>
           <div class="tbl-wrap" id="tblWrap"><table class="pos-tbl" id="posTbl"></table></div>
           <p class="note" id="noRes" hidden style="margin-top:var(--s-12)">해당 상태의 종목이 없습니다.</p>
-          <div class="st-lg" id="stLegend" role="note" aria-label="상태 표기 안내">
-            <p class="k">상태 표기</p>
-            <ul>
-              <li><span class="badge">유지</span><span>계획한 차수를 모두 체결하고 그대로 보유</span></li>
-              <li><span class="badge build">구축 중</span><span>분할 매수 진행 중 · 채운 칸이 체결한 차수</span></li>
-              <li><span class="badge trim">감량 중</span><span>리스크 규칙에 따라 비중을 줄이는 중</span></li>
-              <li><span class="badge">관찰</span><span>다음 차수를 보류하고 지켜보는 중</span></li>
-              <li><span class="badge closed">청산</span><span>전량 매도로 정리한 종목 · 매도로 얻은 손익은 계좌에 그대로 남습니다</span></li>
-            </ul>
-          </div>
+          <p class="note" id="v4FlNote">공시는 미국 상장 보유 종목이 SEC에 제출한 것 가운데 최근 6개월의 최신 5건입니다(원문은 새 탭). 실적 보도자료는 8-K의 2.02 항목과 6-K 첨부 보도자료의 제목으로 구분했고, 실적 발표 예고는 이사회 소집 공지에서 읽었습니다. 앞날의 일정은 예고된 것만 나옵니다.</p>
           <div class="empty" id="posEmpty" hidden>
             <svg width="120" height="80" viewBox="0 0 120 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="118" height="78" rx="12"/><path d="M1 20h118M1 40h118M1 60h118M30 20v58" opacity=".45"/><path d="M14 70 34 58 54 64 74 44 94 50 108 30" stroke-dasharray="3 5"/><circle cx="108" cy="30" r="3"/></svg>
             <h3>보유 종목이 없습니다</h3>
             <p>현재 계좌는 현금으로만 보유 중입니다. 첫 매수가 체결되면 이 자리에 종목과 분할 매수 단계가 기록됩니다.</p>
             <a class="pill" href="#strat">현재 전략 보기</a>
           </div>
+        </section>
+
+        <section class="panel strat locked" id="strat" aria-labelledby="stratH">
+          <div class="panel-h"><h2 id="stratH">현재 전략</h2><span class="hint" id="stratStamp"></span></div>
+          <p class="headline" id="stratTitle"></p>
+          <ol class="memo" id="stratList"></ol>
+          <p class="note" id="stratNext"></p>
         </section>
 
         <div class="col">
@@ -574,37 +834,55 @@ body.gated>:not(.gate){visibility:hidden}
             <ul class="legend" id="holdLegend"></ul>
           </section>
 
-          <section class="panel strat locked" id="strat" aria-labelledby="stratH">
-            <div class="panel-h"><h2 id="stratH">현재 전략</h2><span class="hint" id="stratStamp"></span></div>
-            <p class="headline" id="stratTitle"></p>
-            <ol class="memo" id="stratList"></ol>
-            <p class="note" id="stratNext"></p>
+          <section class="panel v4-review locked" id="review" aria-labelledby="reviewH">
+            <div class="panel-h"><h2 id="reviewH">종목별 기여</h2><span class="hint" id="v4ReviewHint"></span></div>
+            <div id="v4ReviewBody"></div>
+          </section>
+
+          <section class="panel mon locked" id="mon" aria-labelledby="monH">
+            <div class="panel-h"><h2 id="monH">월별 수익률</h2><span class="hint" id="monHint"></span></div>
+            <div id="heatWrap"><div class="heat-wrap"><table class="heat" id="heatTbl"></table></div><p class="sum" id="heatSum"></p><p class="note">색이 짙을수록 그달의 등락폭이 큽니다. +는 수익, −는 손실입니다.</p></div>
+            <div class="empty mini" id="heatEmpty" hidden><h3>아직 월별 기록이 없습니다</h3><p>한 달이 지나면 수익 월과 손실 월이 함께 표시됩니다.</p></div>
           </section>
         </div>
+      </div>
+      </div>
 
+      <div class="v4-view v4-mkt" id="v4Mkt" role="tabpanel" aria-labelledby="v4TabMkt" hidden>
+        <section class="panel mkt" id="mkt" aria-labelledby="mktH">
+          <div class="panel-h">
+            <h2 id="mktH">시장 지표</h2><span class="hint">일봉 30일 · 점선은 전일 종가 · 등락은 전일 종가 대비 · 한국투자증권·FMP 시세</span>
+          </div>
+          <div class="mkt-body">
+            <div id="tiles"></div>
+            <div class="pick">
+              <p class="hint">자산 선택 · 최대 3개 · 새로 고르면 먼저 고른 것이 빠집니다</p>
+              <div class="pick-btns" id="mktPick" role="group" aria-label="보일 자산"></div>
+              <p class="msg" id="mktMsg" role="status"></p>
+            </div>
+          </div>
+        </section>
+        <section class="panel v4-macro-panel" id="v4Macro" aria-labelledby="v4MacroH">
+          <div class="panel-h"><h2 id="v4MacroH">거시 지표</h2><span class="hint">금리 · 물가 · 환율</span></div>
+          <div class="v4-macro" role="group" aria-label="금리 · 물가 · 환율">
+            <ul class="v4-macro-l" id="v4MacroList"></ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="v4-view v4-fills" id="v4Fills" role="tabpanel" aria-labelledby="v4TabFills" hidden>
+        <div class="v4-months" id="v4MonthBar" role="group" aria-label="월별 체결 보기"></div>
+        <section class="panel v4-tlines locked" id="v4TradeLines" aria-labelledby="v4TlH">
+          <div class="panel-h"><h2 id="v4TlH">종목별 매매</h2><span class="hint" id="v4TlHint">보유·청산 종목의 1년 일봉 위 매수·매도 시점</span></div>
+          <div class="v4-tl-body">
+            <div class="v4-tl-btns" id="v4TlBtns" role="group" aria-label="종목 선택"></div>
+            <div class="v4-tl-stage" id="v4TlStage"></div>
+          </div>
+        </section>
         <section class="panel locked" id="fills" aria-labelledby="fillsH">
           <div class="panel-h"><h2 id="fillsH">체결 기록</h2><span class="hint" id="fillsHint">체결 후 공개</span></div>
           <div class="fl-list" id="flGrid"></div>
           <p class="note">미체결 주문과 예정 가격은 표시하지 않습니다. 체결된 매매만 기록으로 공개합니다. 매도에는 두 수를 함께 적습니다. 수익률은 그 매도의 것(매도가 ÷ 매수 평단)으로 수익은 빨강, 손실은 파랑이고, 계좌는 그 손익이 첫 날 투자금 대비 계좌에 더해진 몫입니다.</p>
-        </section>
-      </div>
-
-      <div class="grid2">
-        <section class="panel curve locked" id="curve" aria-labelledby="curveH">
-          <div class="panel-h">
-            <h2 id="curveH">전체 구간 수익률</h2><span class="hint" id="eqHint"></span>
-            <div class="legend2" id="eqLegend"></div>
-          </div>
-          <div class="chart" id="eqWrap" tabindex="0" role="group" aria-label="전체 구간 수익률 곡선. 좌우 방향 키로 날짜별 값을 확인할 수 있습니다.">
-            <p class="readout" id="readout" aria-live="polite"></p>
-            <div class="canvas" id="eqBox"></div>
-          </div>
-          <div class="empty mini" id="eqEmpty" hidden><h3>아직 운용 기록 곡선이 없습니다</h3><p>체결이 쌓이면 손실 구간을 포함한 전체 구간 곡선이 표시됩니다.</p></div>
-        </section>
-        <section class="panel mon locked" id="mon" aria-labelledby="monH">
-          <div class="panel-h"><h2 id="monH">월별 수익률</h2><span class="hint" id="monHint"></span></div>
-          <div id="heatWrap"><div class="heat-wrap"><table class="heat" id="heatTbl"></table></div><p class="sum" id="heatSum"></p><p class="note">색이 짙을수록 그달의 등락폭이 큽니다. +는 수익, −는 손실입니다.</p></div>
-          <div class="empty mini" id="heatEmpty" hidden><h3>아직 월별 기록이 없습니다</h3><p>한 달이 지나면 수익 월과 손실 월이 함께 표시됩니다.</p></div>
         </section>
       </div>
     </main>
@@ -623,6 +901,8 @@ body.gated>:not(.gate){visibility:hidden}
 
 <script>document.write('<script src="position-dashboard-data-v3.js'+(location.protocol==='file:'?'':'?v='+Date.now())+'"><\/script>');
 </script>
+<script>document.write('<script src="position-dashboard-facts-v3.js'+(location.protocol==='file:'?'':'?v='+Date.now())+'"><\/script>');
+</script>
 <script>
 // The hosted member page's own part. It runs before the page's script and does what the local mockup has no use for:
 // it asks for the member's code and opens the two sealed files with it — the operator's record, and the prices of the
@@ -631,10 +911,10 @@ body.gated>:not(.gate){visibility:hidden}
 // holds, at what prices, or what the strategy is: not the positions, not the fills, not the memo.
 (function(){
   'use strict';
-  const DATA='position-dashboard-data-v3.js', HELD='position-dashboard-held-v3.js', RECORD='position-dashboard-record-v3.js';
+  const DATA='position-dashboard-data-v3.js', HELD='position-dashboard-held-v3.js', RECORD='position-dashboard-record-v3.js', FACTS_HELD='position-dashboard-facts-held-v3.js';
   const CODE='jetti-member-code', EVERY=5*60*1000, SOON=30*1000, TOLD='jetti-market';
   // what is on the page now: the moment the market data was fetched, and the envelopes last opened
-  let fetched=null, record=null, held=null, lastCheck=0, keyFor=null;
+  let fetched=null, record=null, held=null, factsHeld=null, lastCheck=0, keyFor=null;
 
   const bytes=b64=>Uint8Array.from(atob(b64.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   // one of the sibling files as text, straight from the site and not from a cache; null when it is not there. Opened
@@ -644,7 +924,14 @@ body.gated>:not(.gate){visibility:hidden}
     try{ const r=await fetch(name+'?t='+Date.now(),{cache:'no-store'}); return r.ok?await r.text():null; }catch(e){ return null; }
   }
   // the envelope in a sealed file ({v:1, n, salt, iv, ct, ts}), or null when the file holds none
-  function sealed(t,global){ const m=t&&t.match(new RegExp('window\\.'+global+'=([^\\n]*);\\s*$')); if(!m) return null; try{ const e=JSON.parse(m[1]); return e&&e.v===1&&e.ct?e:null; }catch(err){ return null; } }
+  function sealed(t,global){
+    if(!t) return null;
+    const pfx='window.'+global+'=', i=t.lastIndexOf(pfx);
+    if(i<0) return null;
+    const rest=t.slice(i+pfx.length).trimEnd();
+    if(!rest.endsWith(';')||rest.includes('\n')) return null;
+    try{ const e=JSON.parse(rest.slice(0,-1)); return e&&e.v===1&&e.ct?e:null; }catch(err){ return null; }
+  }
   const fetchedAt=t=>{ const m=t&&t.match(/"fetchedAt":"([^"]+)"/); return m?m[1]:null; };
   // The key comes from the code and the envelope's salt, slowly on purpose, so that guessing at the code costs; it is
   // made once for a code and a salt together, and kept while both stay the same
@@ -709,10 +996,16 @@ body.gated>:not(.gate){visibility:hidden}
       // before a change of it — the page finds empty places there, and shows each position the price saved with it
       const f=window.FMP; if(f){ f.quote=f.quote||{}; f.closes=f.closes||{}; f.live=f.live||{}; }
       if(held){ try{ place(await open(held,code)); }catch(e){ held=null; } }
+      // the held facts (filings, contribution, fill charts, trade lines) open with the same code and merge into the public
+      // facts already on the page; when the file is missing or cannot open, the record still opens as before
+      try{
+        factsHeld=sealed(await text(FACTS_HELD),'JETTI_V4_HELD');
+        if(factsHeld){ const fh=await open(factsHeld,code); if(fh&&typeof fh==='object'){ if(!window.JETTI_V4||typeof window.JETTI_V4!=='object') window.JETTI_V4={}; Object.assign(window.JETTI_V4,fh); } }
+      }catch(e){ factsHeld=null; }
       return value;
     }
   };
-  // Every few minutes, while the page is in front: newer market data, prices or record reload the page, which opens
+  // Every few minutes, while the page is in front: newer market data, prices, facts or record reload the page, which opens
   // again by itself with the code on the device — or asks again, should the operator have changed the code. Coming to
   // the front, or told by the administrator's page that it refreshed the prices, the page looks at once — the former at
   // most every half minute, so that switching between windows fetches little
@@ -720,9 +1013,9 @@ body.gated>:not(.gate){visibility:hidden}
     if(document.hidden||Date.now()-lastCheck<(soon?SOON:EVERY)) return;
     lastCheck=Date.now();
     try{
-      const now={data:fetchedAt(await text(DATA)),record:sealed(await text(RECORD),'JETTI_RECORD'),held:sealed(await text(HELD),'JETTI_HELD')};
+      const now={data:fetchedAt(await text(DATA)),record:sealed(await text(RECORD),'JETTI_RECORD'),held:sealed(await text(HELD),'JETTI_HELD'),factsHeld:sealed(await text(FACTS_HELD),'JETTI_V4_HELD')};
       const ts=e=>e?e.ts:null;
-      if((now.data&&fetched&&now.data!==fetched)||ts(now.record)!==ts(record)||ts(now.held)!==ts(held)) location.reload();
+      if((now.data&&fetched&&now.data!==fetched)||ts(now.record)!==ts(record)||ts(now.held)!==ts(held)||ts(now.factsHeld)!==ts(factsHeld)) location.reload();
     }catch(e){}
   }
   setInterval(check,EVERY);
@@ -737,6 +1030,1080 @@ body.gated>:not(.gate){visibility:hidden}
 <script>
 (() => {
 'use strict';
+/* v4 */
+// Three views as tabs (대시보드 | 시장 | 체결 기록), the status marks in the positions header, the curve's benchmark
+// selector and clickable trade markers with detail drawer, 종목별 기여 and the 4×3 quarterly monthly returns in the right
+// column (whole-pixel cells, the two columns ending on one line), the macro strip at the bottom of the 시장 tab, SEC
+// filings per held US name, month-filtered fills with the per-stock 1-year trade timeline (price axis, date axis, a zoom
+// of its own), and shared daily-candle popups. Figures come from window.JETTI_V4 (public facts + sealed held facts on the
+// hosted page, or position-dashboard-facts-v4.js in the local mockup) and from the page's own rendered view.
+const V4=window.JETTI_V4_PAGE=(() => {
+const facts=()=>window.JETTI_V4||null, MINUS='\u2212', WEEK='일월화수목금토';
+// the disclosure settings added by v4: shown until switched off, where the older ones are hidden until switched on
+const NEW=['macro','filings','review'];
+let P=null;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sgn=(n,d)=>{const r=Math.round(n*10**d)/10**d;return (r>0?'+':r<0?MINUS:'')+Math.abs(r).toFixed(d);};
+const pct=(n,d)=>sgn(n,d)+'%';
+const num=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dot=d=>d.slice(5).replace('-','.');
+const ymdDot=d=>d.replace(/-/g,'.');
+const way=n=>n>0?'up':n<0?'down':'';
+// the page's zoom while it keeps its desktop layout scaled to fit, and how much chart text grows to hold its size
+const Z=()=>+getComputedStyle(document.documentElement).zoom||1;
+const TZ=()=>+getComputedStyle(document.documentElement).getPropertyValue('--tz')||1;
+const YEAR=()=>{ const F=facts(); return F&&F.today?F.today.slice(0,4):P&&P.TODAY?P.TODAY.slice(0,4):'2026'; };
+const fxOf=ccy=>v=>P.fx(v,ccy==='KRW'?'':ccy);
+const CHEV='<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+const CHEVL='<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8 10 12.5"/></svg>';
+const OUT='<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H4a1 1 0 0 0-1 1V12a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V6.5"/><path d="M9.5 2.5h4v4M13 3 7.5 8.5"/></svg>';
+const CANDLE='<svg class="v4-ico" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5v11M3.5 5.5h3v5h-3zM11 3v10M9.5 6h3v4h-3z"/></svg>';
+const CLOSE_ICO='<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+const tw=(str,fs)=>[...str].reduce((a,ch)=>a+(/[0-9]/.test(ch)?.64:/[\uac00-\ud7a3]/.test(ch)?1.05:/[,.$·()]/.test(ch)?.42:ch===' '?.35:.62),0)*fs;
+
+/* ───────── 1. macro strip (at the bottom of the 시장 tab) ───────── */
+function renderMacro(){
+  const box=$('#v4MacroList'); if(!box) return;
+  const F=facts();
+  if(!F||!F.macro||!Array.isArray(F.macro.items)||!F.macro.items.length){ box.innerHTML='<li class="hint v4-none">거시 지표 파일이 없습니다.</li>'; return; }
+  box.innerHTML=F.macro.items.map((it)=>{
+    const val=it.v==null?'—':num(it.v,it.dec)+(it.unit==='%'?'<span class="u">%</span>':'');
+    const chg=(n,label)=>n==null?'':`<span${Math.abs(n)<5e-4?' class="hint"':''}>${label} ${sgn(n,it.dec)}</span>`;
+    const extra=[];
+    if(it.range) extra.push(`목표 범위 ${num(it.range[0],2)}–${num(it.range[1],2)}%`);
+    if(it.ym&&it.latest&&it.latest!==it.ym) extra.push(`${+it.latest.slice(5)}월분은 전년 같은 달 자료가 없어 비교하지 않습니다`);
+    const at=[it.ym?`${+it.ym.slice(5)}월 발표분`:it.d?dot(it.d):'',...extra,it.src].filter(Boolean).join(' · ');
+    return `<li><span class="k">${esc(it.label)}</span><span class="v4-val v">${val}</span><span class="v4-chg v">${chg(it.d1,'전일')}${it.d1!=null&&it.m1!=null?' · ':''}${chg(it.m1,'한 달')}</span><span class="hint at">${esc(at)}${it.stale?' <span class="v4-stale">받아 두었던 값</span>':''}</span></li>`;
+  }).join('');
+}
+
+/* ───────── 2. SEC filings under held US names ───────── */
+const closeFilings=(tbl)=>{ $$('.v4-fl',tbl).forEach(b=>b.setAttribute('aria-expanded','false')); $$('tr.v4x',tbl).forEach(r=>{ r.hidden=true; }); };
+function renderFilings(){
+  const tbl=$('#posTbl'); if(!tbl) return;
+  const F=facts(), by=new Map(((F&&F.filings&&Array.isArray(F.filings.items)&&F.filings.items)||[]).map(h=>[h.code,h]));
+  let added=0;
+  $$('#posTbl tr.p').forEach((tr)=>{
+    const code=tr.querySelector('td.nm .meta .v'), h=code&&by.get(code.textContent.trim());
+    if(!h||!Array.isArray(h.filings)||!h.filings.length) return;
+    added++;
+    const id='v4x-'+h.code, row=document.createElement('tr');
+    row.className='v4x'; row.id=id; row.hidden=true;
+    row.innerHTML=`<td colspan="8"><ol class="v4-fl-list" aria-label="${esc(h.name)}의 최신 공시">${h.filings.map((f)=>{
+      const period=f.period&&f.period!==f.date?`<span class="hint">기간 ${dot(f.period)}</span>`:'', due=f.due?`<span class="hint">예고일 ${esc(f.due)}</span>`:'';
+      return `<li><span class="v d">${dot(f.date)}</span><span class="badge v">${esc(f.form)}</span><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.kind)}${OUT}</a>${due}${period}</li>`; }).join('')}</ol></td>`;
+    tr.after(row);
+    const b=document.createElement('button'); b.type='button'; b.className='v4-fl'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls',id);
+    b.innerHTML=`공시 ${h.filings.length}건${CHEV}`;
+    b.addEventListener('click',()=>{ const open=b.getAttribute('aria-expanded')==='true'; closeFilings(tbl); b.setAttribute('aria-expanded',String(!open)); row.hidden=open; });
+    tr.querySelector('td.nm').appendChild(b);
+  });
+  const note=$('#v4FlNote'); if(note) note.hidden=!added;
+}
+
+/* ───────── 3. 종목별 기여 (right column, from facts.contrib) ───────── */
+function renderContrib(){
+  const body=$('#v4ReviewBody'), hint=$('#v4ReviewHint'); if(!body) return;
+  if(P&&P.state.preset!=='live'){
+    const msg=P.state.preset==='empty'?'보유 종목이 없어 종목별 기여가 없습니다.':'샘플 화면에서는 종목별 기여를 표시하지 않습니다.';
+    body.innerHTML=`<p class="note v4-none">${msg}</p>`;
+    if(hint) hint.textContent='';
+    return;
+  }
+  const F=facts(), c=F&&F.contrib;
+  if(!c||!Array.isArray(c.parts)||!c.parts.length){
+    body.innerHTML='<p class="note v4-none">아직 이번 달 종목별 기여 데이터가 없습니다.</p>';
+    if(hint) hint.textContent='';
+    return;
+  }
+  const max=Math.max(0.01,...c.parts.map(p=>Math.abs(p.c)));
+  const sum=c.parts.reduce((a,p)=>a+p.c,0);
+  const startDay=(c.range||'').split('–')[0].trim()||(c.ym?c.ym.slice(5)+'.01':'');
+  if(hint) hint.textContent=`${c.label}${c.complete?'':' · 진행 중'}`;
+  const rangeText=c.complete?esc(c.range):`${esc(startDay)}부터 지금까지`;
+  body.innerHTML=`<div class="v4-contrib"><ul class="v4-bars">${c.parts.map(p=>`<li title="${esc(p.name)}"><span class="n">${esc(p.name)}</span><span class="b" aria-hidden="true"><i class="${way(p.c)}" style="--w:${(Math.abs(p.c)/max*50).toFixed(1)}%"></i></span><span class="v r ${way(p.c)}">${sgn(p.c,2)}%p</span></li>`).join('')}</ul><p class="v4-contrib-sum">${rangeText} · 합계 <b class="v ${way(sum)}">${pct(sum,2)}</b> (보유 종목 기준)</p></div>`;
+}
+
+/* ───────── 4. 월별 수익률: the year and the colour spectrum on one line above the 4×3 quarterly table ───────── */
+function heatClass(r){
+  if(r>=5) return 'q-p2';
+  if(r>0.05) return 'q-p1';
+  if(r<=-5) return 'q-n2';
+  if(r<-0.05) return 'q-n1';
+  return 'q-f';
+}
+// the spectrum says what the colours mean with − and + alone; the sentence is for readers that cannot see it
+const SPEC='<span class="v4-spec" role="img" aria-label="색 범례: 왼쪽 끝 파랑은 손실, 가운데는 0 근처, 오른쪽 끝 빨강은 수익"><b aria-hidden="true">'+MINUS+'</b><i aria-hidden="true"></i><b aria-hidden="true">+</b></span>';
+// the table's columns: the quarter's and three month columns, whose widths are set in whole pixels once drawn (fitHeat)
+const HEAT_COLS='<colgroup><col class="v4-qc-q"><col class="v4-qc-m"><col class="v4-qc-m"><col></colgroup>';
+function heatRows(v,y){
+  let s='';
+  for(let q=0;q<4;q++){
+    s+=`<tr><th scope="row" class="v4-ql">${q+1}Q</th>`;
+    for(let m=q*3+1;m<=q*3+3;m++){
+      const r=v.months.find(x=>x.y===y&&x.m===m);
+      if(r){
+        s+=`<td class="${heatClass(r.r)}"><span class="v4-qm">${m}월</span><span class="v4-qv v">${pct(r.r,1)}</span></td>`;
+      }else{
+        s+=`<td class="z"><span class="v4-qm">${m}월</span><span class="v4-qv" aria-hidden="true"></span><span class="sr-only">기록 없음</span></td>`;
+      }
+    }
+    s+='</tr>';
+  }
+  return s;
+}
+function renderHeatV4(){
+  const v=P&&P.state.view, tbl=$('#heatTbl'), wrap=$('#heatWrap');
+  if(!tbl||!wrap) return;
+  const host=tbl.parentNode;
+  // what former draws set around the page's own table goes: the line above it, and the years after the first
+  $$('.v4-heat-part',host).forEach(n=>n.remove());
+  const has=!!(v&&v.months&&v.months.length);
+  if(!has){ tbl.innerHTML=''; tbl.removeAttribute('aria-label'); return; }
+  const years=[...new Set(v.months.map(m=>m.y))];
+  let at=tbl;
+  years.forEach((y,i)=>{
+    // each year has its line — the spectrum once, on the first — and its table right under it
+    const head=`<div class="v4-heat-head v4-heat-part"><span class="v4-heat-year v">${y}</span>${i?'':SPEC}</div>`;
+    if(!i){ tbl.insertAdjacentHTML('beforebegin',head); tbl.innerHTML=HEAT_COLS+`<tbody>${heatRows(v,y)}</tbody>`; }
+    else{
+      at.insertAdjacentHTML('afterend',head+`<table class="heat v4-heat-part" aria-label="${y}년 월별 수익률">${HEAT_COLS}<tbody>${heatRows(v,y)}</tbody></table>`);
+      at=at.nextElementSibling.nextElementSibling;
+    }
+  });
+  tbl.setAttribute('aria-label',years[0]+'년 월별 수익률');
+  fitHeat();
+}
+/* whole-pixel cells, and figures that stand on whole pixels.
+   Cells: the table is as wide as its panel less the 30px quarter column and the five 4px spacings, and that in three is
+   not whole — so the first two month columns are set to it rounded down, in pixels, and the third gets what is left.
+   Across: a month label and its figure are centred in the cell, and a centred text whose width is not a whole number of
+   pixels begins between pixels — so, once drawn, each is measured and its two side paddings shifted by that fraction (the
+   pair always adds up to the 8px the cell gives, style.css).
+   Down: when the panel takes the height left by the taller column (fitColumns) the table would grow by a fraction of a
+   pixel a row, and a figure that stands between pixels is drawn soft — so the rows are given whole pixels, as many as
+   fit, and the cells' paddings whole ones; what does not fill a row (under 4px) stays under the table.
+   All of it only where the page stands at its own size: scaled to fit, there are no whole pixels to begin on (the
+   columns still are) */
+const HEAT_ROW=51;   // a row at its content: 8 + 14 (the month) + 2 + 19 (the figure) + 8
+function fitHeat(){
+  const host=$('#mon .heat-wrap'); if(!host) return;
+  const cs=getComputedStyle(host), tw=host.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  if(tw<60) return;
+  const w=Math.floor((tw-50)/3), rest=tw-50-w*2, whole=Z()===1, tables=$$('table',host).filter(t=>$$('col',t).length===4);
+  // 1. every table back to what the stylesheet has — its columns in whole pixels, its height at its content, taking what
+  //    the panel leaves — so that the room is read with nothing of the last fit holding the column up (a table kept at
+  //    its last height would never come down). All of them before any is read: with each at its content the panel's free
+  //    height is shared equally among them, which is the share each is then given
+  tables.forEach((t)=>{
+    const cols=$$('col',t), head=t.previousElementSibling, line=head&&head.classList.contains('v4-heat-head')?head:null;
+    t.style.width=tw+'px'; cols[0].style.width='30px'; cols[1].style.width=cols[2].style.width=w+'px'; cols[3].style.width=rest+'px';
+    t.style.height=''; t.style.flex=''; if(line) line.style.paddingBottom='';
+    $$('tr',t).forEach(tr=>{ tr.style.height=''; $$('th,td',tr).forEach(c=>{ c.style.paddingTop=''; c.style.paddingBottom=''; }); });
+  });
+  if(!whole) return;
+  // 2. the line above each table carries it to a whole pixel, should anything above have put it between two
+  tables.forEach((t)=>{
+    const head=t.previousElementSibling;
+    if(head&&head.classList.contains('v4-heat-head')){ const top=t.getBoundingClientRect().top; head.style.paddingBottom=(2+Math.ceil(top-1e-4)-top).toFixed(3)+'px'; }
+  });
+  // 3. the room each table has now, read before any is fixed; then rows of whole pixels, as many as fit — the cells'
+  //    paddings whole ones — and what does not fill a row (under 4px) stays under the table
+  const rooms=tables.map(t=>t.getBoundingClientRect().height);
+  tables.forEach((t,i)=>{
+    const rows=$$('tr',t).length, h=Math.max(HEAT_ROW,Math.floor((rooms[i]-(rows+1)*4)/rows));
+    t.style.flex='0 0 auto'; t.style.height=(rows*h+(rows+1)*4)+'px';
+    $$('tr',t).forEach((tr)=>{
+      tr.style.height=h+'px';
+      $$('th,td',tr).forEach((c)=>{
+        const td=c.tagName==='TD', side=td?8:0, inner=td?35:18, free=h-side*2-inner, top=side+Math.floor(free/2);
+        c.style.paddingTop=top+'px'; c.style.paddingBottom=(h-inner-top)+'px';
+      });
+    });
+  });
+  $$('.v4-qm,.v4-qv',host).forEach((sp)=>{
+    if(!sp.textContent){ sp.style.removeProperty('--v4-pl'); sp.style.removeProperty('--v4-pr'); return; }
+    const rg=document.createRange(); rg.selectNodeContents(sp);
+    const td=sp.parentNode.getBoundingClientRect(), x0=td.left+4+(td.width-8-rg.getBoundingClientRect().width)/2;
+    const fr=x0-Math.round(x0);
+    sp.style.setProperty('--v4-pl',(4-fr).toFixed(3)+'px'); sp.style.setProperty('--v4-pr',(4+fr).toFixed(3)+'px');
+  });
+}
+
+/* the two columns end on one line. The stretching is the stylesheet's (style.css); this only says which panel is the
+   last one shown in each column, since the disclosure settings hide some, and that panel takes what is left */
+function fitColumns(){
+  const grid=$('.v4-grid'); if(!grid) return;
+  $$('.v4-grow',grid).forEach(n=>n.classList.remove('v4-grow'));
+  const col=$('.v4-grid>.col');
+  if(col){ const last=[...col.children].filter(n=>!n.hidden).pop(); if(last) last.classList.add('v4-grow'); }
+  const left=['pos','strat'].map(id=>document.getElementById(id)).filter(n=>n&&!n.hidden).pop();
+  if(left) left.classList.add('v4-grow');
+}
+
+/* ───────── 5. status marks in positions header ───────── */
+function renderStatus(){
+  const lg=$('#v4StLegend'); if(!lg) return;
+  const w=$('#tblWrap'); lg.hidden=!!(w&&w.hidden);
+}
+
+/* ───────── 6. three views as tabs: 대시보드 | 시장 | 체결 기록 ───────── */
+const VIEW_KEY='jetti-view';
+let view='dash', mktOn=true, tradesOn=true;
+const readView=()=>{ try{ const v=localStorage.getItem(VIEW_KEY); return v==='fills'||v==='mkt'?v:'dash'; }catch(e){ return 'dash'; } };
+function showView(name){
+  if(name==='fills'&&!tradesOn) name='dash';
+  if(name==='mkt'&&!mktOn) name='dash';
+  closeChart();
+  if(name!=='dash') closeEqDet(false);
+  view=name;
+  $$('.v4-tab[role="tab"]').forEach(b=>{ const on=b.dataset.view===name; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; });
+  const d=$('#v4Dash'), m=$('#v4Mkt'), f=$('#v4Fills');
+  if(d) d.hidden=name!=='dash';
+  if(m) m.hidden=name!=='mkt';
+  if(f) f.hidden=name!=='fills';
+  try{ localStorage.setItem(VIEW_KEY,name); }catch(e){}
+  if(name==='mkt') requestAnimationFrame(()=>{ if(P&&P.drawTiles) P.drawTiles(); });
+  if(name==='fills') requestAnimationFrame(()=>{ drawTradeLineChart(); });
+  if(name==='dash') requestAnimationFrame(()=>{ if(P&&P.draw) P.draw(); });
+  // ask the page's scroll spy to refresh the active rail icon
+  dispatchEvent(new Event('scroll'));
+}
+function wireTabs(){
+  const list=$('.v4-tabs'); if(!list) return;
+  list.addEventListener('click',e=>{ const b=e.target.closest('[role="tab"]'); if(b&&!b.hidden) showView(b.dataset.view); });
+  list.addEventListener('keydown',e=>{
+    const b=e.target.closest('[role="tab"]'); if(!b) return;
+    const tabs=$$('[role="tab"]',list).filter(t=>!t.hidden), i=tabs.indexOf(b); if(i<0) return;
+    let j=i;
+    if(e.key==='ArrowRight') j=(i+1)%tabs.length; else if(e.key==='ArrowLeft') j=(i-1+tabs.length)%tabs.length; else if(e.key==='Home') j=0; else if(e.key==='End') j=tabs.length-1; else return;
+    e.preventDefault(); tabs[j].focus(); showView(tabs[j].dataset.view);
+  });
+  // capture phase: switch view (and month for timeline dots) BEFORE the page's own anchor/scroll listeners run
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('.rail-nav a[data-go]');
+    if(a){
+      const g=a.dataset.go;
+      if(g==='mkt'){ e.preventDefault(); showView('mkt'); scrollTo({top:0}); }
+      else if(g==='fills'){ e.preventDefault(); showView('fills'); scrollTo({top:0}); }
+      else showView('dash');
+      return;
+    }
+    const dotBtn=e.target.closest('#timeline [data-g]');
+    if(dotBtn){
+      if(document.body.classList.contains('emergency')){ e.preventDefault(); e.stopPropagation(); return; }
+      if(tradesOn){
+        selectMonth(monthOfDay(dotBtn.dataset.g),true);
+        showView('fills');
+      }
+    }
+  },true);
+  // bubble phase: after app.js's jumpToDay scrolls to the target day, move keyboard focus there
+  document.addEventListener('click',e=>{
+    const d=e.target.closest('#timeline [data-g]');
+    if(d&&tradesOn&&!document.body.classList.contains('emergency')){ const el=document.getElementById('fl-'+(d.dataset.g||'na')); if(el){ el.tabIndex=-1; el.focus({preventScroll:true}); } }
+  });
+}
+
+/* ───────── 7. curve benchmark selector ───────── */
+const BENCH=['KOSPI','KOSDAQ','SP500','NASDAQ','HSI','BTC'];
+const benchMap=()=>{ const F=facts(); return (F&&F.benchmarks)||{}; };
+const NAMES={KOSPI:'코스피',KOSDAQ:'코스닥',SP500:'S&P500',NASDAQ:'나스닥',HSI:'항셍',BTC:'비트코인'};
+let bench='KOSPI', shown='KOSPI';
+const closeAt=(series,d)=>{ let best=null; for(const k in series){ if(k<=d&&(!best||k>best)) best=k; } return best?series[best]:null; };
+function benchSeries(id,pts){
+  const b=benchMap()[id]; if(id==='KOSPI'||!b||!b.closes||!pts||!pts.length) return null;
+  const base=closeAt(b.closes,pts[0].d); if(!(base>0)) return null;
+  const out=[]; let last=null;
+  for(const p of pts){ const c=closeAt(b.closes,p.d); if(c!=null) last=c; if(last==null) return null; out.push(last/base*100); }
+  return out;
+}
+function beforeDraw(){
+  const v=P&&P.state.view; if(!v||!v.pts||v.pts.length<2){ shown='KOSPI'; return; }
+  if(!v._v4bm) v._v4bm=v.pts.map(p=>p.bm);
+  const s=benchSeries(bench,v.pts);
+  shown=s?bench:'KOSPI';
+  v.pts.forEach((p,i)=>{ p.bm=s?s[i]:v._v4bm[i]; });
+}
+function bmName(){ const B=benchMap(); return shown==='KOSPI'||!B[shown]?'KOSPI':esc(B[shown].label||NAMES[shown]||shown)+(B[shown].stale?' <span class="hint">받아 두었던 값</span>':''); }
+function renderBench(){
+  const box=$('#v4Bench'); if(!box) return;
+  const B=benchMap(), pts=P&&P.state.view?P.state.view.pts:null;
+  const list=BENCH.filter(id=>id==='KOSPI'||!!B[id]);
+  if(!pts||pts.length<2||list.length<2){ box.hidden=true; box.innerHTML=''; return; }
+  box.hidden=false;
+  box.innerHTML=list.map((id)=>{
+    const ok=id==='KOSPI'||benchSeries(id,pts)!=null, stale=id!=='KOSPI'&&!!B[id].stale;
+    const title=!ok?'그 구간의 종가가 없습니다':stale?'받아 두었던 종가':'';
+    return `<button type="button" class="pill${stale?' v4-stale':''}" data-bench="${id}" aria-pressed="${id===shown}"${ok?'':' disabled'}${title?` title="${title}"`:''}>${esc((B[id]&&B[id].label)||NAMES[id]||id)}</button>`;
+  }).join('');
+}
+function wireBench(){
+  const box=$('#v4Bench'); if(!box) return;
+  box.addEventListener('click',e=>{ const b=e.target.closest('[data-bench]'); if(!b||b.disabled||b.dataset.bench===shown) return;
+    bench=b.dataset.bench; beforeDraw(); renderBench(); if(P&&P.draw) P.draw(); });
+}
+
+/* ───────── 8. trade points on the equity curve + detail drawer below curve ───────── */
+let eqGeoLast=null, openEqDay=null, eqGroupsMap=new Map(), tipPt=null;
+function ensureEqTip(){
+  let tip=$('#v4EqTip');
+  if(!tip){
+    const wrap=$('#eqWrap'); if(!wrap) return null;
+    tip=document.createElement('div'); tip.className='v4-eq-tip'; tip.id='v4EqTip'; tip.setAttribute('role','tooltip'); tip.hidden=true;
+    wrap.appendChild(tip);
+  }
+  return tip;
+}
+function hideEqTip(){
+  const tip=$('#v4EqTip'); if(tip) tip.hidden=true;
+  if(tipPt){ tipPt.removeAttribute('aria-describedby'); tipPt=null; }
+}
+function showEqTip(pt){
+  const tip=ensureEqTip(), wrap=$('#eqWrap'), box=$('#eqBox');
+  if(!tip||!wrap||!box||!eqGeoLast) return;
+  if(tipPt&&tipPt!==pt) tipPt.removeAttribute('aria-describedby');
+  tipPt=pt; pt.setAttribute('aria-describedby','v4EqTip');
+  const day=pt.dataset.eqDay, n=pt.dataset.eqN;
+  const sx=+pt.dataset.eqX, sy=+pt.dataset.eqY;
+  tip.innerHTML=`<span class="v">${esc(day)}</span><span class="hint"> · 체결 ${esc(n)}건</span>`;
+  tip.hidden=false;
+  const x=box.offsetLeft+sx/eqGeoLast.W*box.clientWidth;
+  const y=box.offsetTop+sy/eqGeoLast.H*box.clientHeight;
+  const tw0=tip.offsetWidth, th0=tip.offsetHeight;
+  const left=Math.max(4,Math.min(wrap.clientWidth-tw0-4,x-tw0/2));
+  const top=y-th0-12>=0?y-th0-12:y+14;
+  tip.style.left=left.toFixed(0)+'px';
+  tip.style.top=top.toFixed(0)+'px';
+}
+function closeEqDet(returnFocus){
+  if(openRow&&$('#v4EqDet')&&$('#v4EqDet').contains(openRow)) closeChart();
+  const prev=openEqDay;
+  openEqDay=null;
+  const det=$('#v4EqDet'); if(det){ det.hidden=true; det.innerHTML=''; }
+  $$('#eqBox .v4-eq-pt').forEach(g=>{ g.classList.remove('on'); g.setAttribute('aria-expanded','false'); });
+  if(returnFocus&&prev){
+    const pt=$(`#eqBox .v4-eq-pt[data-eq-day="${prev}"]`);
+    if(pt) pt.focus();
+  }
+}
+function openEqDet(dayKey,fromKey){
+  if(document.body.classList.contains('emergency')||!tradesOn||!P) return;
+  const det=$('#v4EqDet'), g=eqGroupsMap.get(dayKey);
+  if(!det||!g) return;
+  if(openEqDay===dayKey){ closeEqDet(false); return; }
+  if(openRow&&det.contains(openRow)) closeChart();
+  openEqDay=dayKey;
+  $$('#eqBox .v4-eq-pt').forEach(el=>{
+    const on=el.dataset.eqDay===dayKey;
+    el.classList.toggle('on',on);
+    el.setAttribute('aria-expanded',String(on));
+  });
+  const v=P.state.view, yr=+YEAR();
+  const dow=WEEK[new Date(yr,+dayKey.slice(0,2)-1,+dayKey.slice(3)).getDay()];
+  const rows=g.list.map(t=>{
+    const r=Array.isArray(t)?{d:t[0],side:t[1],name:t[2],step:t[3],px:t[4],note:t[5]}:t;
+    const s=r.side==='sell'&&P.soldOf?P.soldOf(r):null;
+    const how=s&&s.share!=null?(s.share>=1?'전량':Math.round(s.share*100)+'%'):'';
+    return `<li class="${r.side}"><span class="act ${r.side}">${r.side==='buy'?'매수':'매도'}</span><span class="t"><b>${esc(r.name)}</b> <b class="st">${esc(r.step)}</b>${how?`<span>${how} 매도</span>`:''}${r.note?`<span>${esc(r.note)}</span>`:''}</span><span class="v px">${esc(r.px)}</span><span class="pl">${s&&P.soldHTML?P.soldHTML(s,v):''}</span></li>`;
+  }).join('');
+  det.innerHTML=`<div class="v4-eq-det-top"><h3 class="v4-eq-det-h"><span class="v">${esc(dayKey)} ${dow}</span><span class="hint">체결 ${g.list.length}건</span></h3><div class="v4-eq-det-acts"><button type="button" class="pill sm" id="v4EqToFills" data-day="${esc(dayKey)}">체결 기록 탭에서 보기</button><button type="button" class="pill sm" id="v4EqClose" aria-label="체결 상세 닫기">${CLOSE_ICO}닫기</button></div></div><div class="fl-g"><ol>${rows}</ol></div>`;
+  det.hidden=false;
+  decorateRows(det);
+  if(fromKey){
+    const firstBtn=$('#v4EqToFills',det);
+    if(firstBtn) firstBtn.focus({preventScroll:true});
+  }else{
+    det.tabIndex=-1;
+    det.focus({preventScroll:true});
+  }
+}
+function afterDraw(geo){
+  eqGeoLast=geo;
+  hideEqTip();
+  eqGroupsMap=new Map();
+  if(!P||!geo||!tradesOn){ closeEqDet(false); return; }
+  const v=P.state.view, pts=v&&v.pts, svg=$('#eqBox svg');
+  if(!svg||!pts||pts.length<2||pts[0].src==='sample'){ closeEqDet(false); return; }
+  const groups=P.fillGroups?P.fillGroups(v.trades):[];
+  const yr=pts[0].d.slice(0,4), firstD=pts[0].d, lastD=pts[pts.length-1].d;
+  const ns='http://www.w3.org/2000/svg';
+  const wrapG=document.createElementNS(ns,'g');
+  wrapG.setAttribute('class','v4-eq-pts');
+  const dayStep=(geo.W-geo.padL-geo.padR)/Math.max(1,pts.length-1);
+  // keep a comfortable touch target even on 390px scaled view without colliding with adjacent trading days
+  const hitR=Math.max(11,Math.min(24,Math.floor(dayStep*.46),Math.round(14/Z())));
+  const X=i=>geo.padL+i*dayStep;
+  const Y=t=>geo.padT+(geo.hi-t)/(geo.hi-geo.lo)*(geo.H-geo.padT-geo.padB);
+  let drawn=0;
+  // draw chronological order
+  [...groups].reverse().forEach((g)=>{
+    if(!g.key) return;
+    const iso=`${yr}-${g.key.replace('.','-')}`;
+    let idx=pts.findIndex(p=>p.d===iso);
+    if(idx<0&&iso>=firstD&&iso<=lastD) idx=pts.findIndex(p=>p.d>=iso);
+    if(idx<0) return;
+    eqGroupsMap.set(g.key,g);
+    const cx=X(idx), cy=Y(pts[idx].pf);
+    const hasSell=g.list.some(r=>r.side==='sell'), hasBuy=g.list.some(r=>r.side!=='sell');
+    const cls=hasSell?'sell':'buy';
+    const sideText=hasSell&&hasBuy?'매수·매도':hasSell?'매도':'매수';
+    const dayLabel=`${+g.key.slice(0,2)}월 ${+g.key.slice(3)}일`;
+    const ptG=document.createElementNS(ns,'g');
+    ptG.setAttribute('class','v4-eq-pt'+(openEqDay===g.key?' on':''));
+    ptG.setAttribute('data-eq-day',g.key);
+    ptG.setAttribute('data-eq-n',String(g.list.length));
+    ptG.setAttribute('data-eq-x',cx.toFixed(1));
+    ptG.setAttribute('data-eq-y',cy.toFixed(1));
+    ptG.setAttribute('role','button');
+    ptG.setAttribute('tabindex','0');
+    ptG.setAttribute('aria-controls','v4EqDet');
+    ptG.setAttribute('aria-expanded',String(openEqDay===g.key));
+    ptG.setAttribute('aria-label',`${dayLabel} 체결 ${g.list.length}건 (${sideText}) — 눌러서 상세 보기`);
+    const titleEl=document.createElementNS(ns,'title');
+    titleEl.textContent=`${g.key} · 체결 ${g.list.length}건 (${sideText})`;
+    ptG.appendChild(titleEl);
+    const addCircle=(c,r)=>{ const el=document.createElementNS(ns,'circle'); el.setAttribute('class',c); el.setAttribute('cx',cx.toFixed(1)); el.setAttribute('cy',cy.toFixed(1)); el.setAttribute('r',String(r)); ptG.appendChild(el); };
+    addCircle('v4-eq-hit',hitR);
+    addCircle('v4-eq-focus',8.5);
+    if(hasSell) addCircle('v4-eq-sell-ring',6.8);
+    addCircle('v4-eq-dot '+cls,4.5);
+    wrapG.appendChild(ptG);
+    drawn++;
+  });
+  if(drawn){
+    // keep all decorative chart elements hidden from assistive technology while exposing only the interactive trade points
+    [...svg.children].forEach(ch=>ch.setAttribute('aria-hidden','true'));
+    const xh=svg.querySelector('.xh'); if(xh) xh.setAttribute('pointer-events','none');
+    svg.removeAttribute('aria-hidden'); svg.removeAttribute('focusable');
+    svg.setAttribute('role','group'); svg.setAttribute('aria-label','수익 곡선 체결 시점');
+    svg.appendChild(wrapG);
+  }
+  ensureEqTip();
+  if(openEqDay&&!eqGroupsMap.has(openEqDay)) closeEqDet(false);
+}
+function wireEqPoints(){
+  const wrap=$('#eqWrap'), det=$('#v4EqDet');
+  if(wrap){
+    const ptOf=e=>e.target&&e.target.closest?e.target.closest('.v4-eq-pt'):null;
+    wrap.addEventListener('pointerover',e=>{ const pt=ptOf(e); if(pt) showEqTip(pt); });
+    wrap.addEventListener('pointerout',e=>{ const pt=ptOf(e); if(pt&&(!e.relatedTarget||!pt.contains(e.relatedTarget))) hideEqTip(); });
+    wrap.addEventListener('focusin',e=>{ const pt=ptOf(e); if(pt) showEqTip(pt); });
+    wrap.addEventListener('focusout',e=>{ const pt=ptOf(e); if(pt) hideEqTip(); });
+    // capture phase runs before the bubble pointerdown listener on #eqWrap
+    wrap.addEventListener('pointerdown',e=>{ if(ptOf(e)) e.stopPropagation(); },true);
+    wrap.addEventListener('click',e=>{ const pt=ptOf(e); if(!pt) return; e.stopPropagation(); openEqDet(pt.dataset.eqDay,false); });
+    wrap.addEventListener('keydown',e=>{
+      const pt=ptOf(e); if(!pt) return;
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); openEqDet(pt.dataset.eqDay,true); }
+    });
+  }
+  if(det){
+    det.addEventListener('click',e=>{
+      if(e.target.closest('#v4EqClose')){ closeEqDet(true); return; }
+      const go=e.target.closest('#v4EqToFills');
+      if(go){ goToFillDay(go.dataset.day); }
+    });
+    wireFillPop(det);
+  }
+}
+
+/* ───────── 9. month filter bar on 체결 기록 tab ───────── */
+const MONTH_KEY='jetti-fills-month';
+let selMonth='', monthList=[];
+const monthOfDay=key=>/^\d{2}\.\d{2}$/.test(key||'')?`${YEAR()}-${key.slice(0,2)}`:'undated';
+const readMonth=()=>{ try{ return localStorage.getItem(MONTH_KEY)||''; }catch(e){ return ''; } };
+function renderMonthBar(){
+  const bar=$('#v4MonthBar'), grid=$('#flGrid'); if(!bar||!grid) return;
+  const secs=$$('.fl-g',grid);
+  const by=new Map();
+  secs.forEach((sec)=>{
+    const key=sec.id.replace(/^fl-/,''), ym=monthOfDay(key==='na'?'':key), n=$$('li',sec).length;
+    if(!by.has(ym)) by.set(ym,{ym,label:ym==='undated'?'날짜 미입력':`${+ym.slice(5)}월`,count:0});
+    by.get(ym).count+=n;
+  });
+  monthList=[...by.values()].sort((a,b)=>{
+    if(a.ym==='undated') return 1; if(b.ym==='undated') return -1;
+    return a.ym<b.ym?1:-1;
+  });
+  if(!monthList.length){ bar.innerHTML=''; bar.hidden=true; selMonth=''; return; }
+  bar.hidden=false;
+  const want=selMonth||readMonth();
+  selMonth=monthList.some(m=>m.ym===want)?want:monthList[0].ym;
+  bar.innerHTML=monthList.map(m=>`<button type="button" class="pill" data-month="${esc(m.ym)}" aria-pressed="${m.ym===selMonth}">${esc(m.label)}<span class="n">${m.count}건</span></button>`).join('');
+  applyMonthFilter();
+}
+function applyMonthFilter(){
+  const grid=$('#flGrid'); if(!grid) return;
+  closeChart();
+  const total=monthList.reduce((a,m)=>a+m.count,0);
+  const cur=monthList.find(m=>m.ym===selMonth);
+  $$('.fl-g',grid).forEach((sec)=>{
+    const key=sec.id.replace(/^fl-/,''), ym=monthOfDay(key==='na'?'':key);
+    sec.hidden=!!(selMonth&&ym!==selMonth);
+  });
+  $$('#v4MonthBar [data-month]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.month===selMonth)));
+  const h=$('#fillsHint');
+  if(h&&cur) h.textContent=`체결 후 공개 · ${cur.label} ${cur.count}건 (전체 ${total}건)`;
+}
+function selectMonth(ym,save){
+  if(!ym||!monthList.some(m=>m.ym===ym)) return;
+  selMonth=ym;
+  if(save!==false) try{ localStorage.setItem(MONTH_KEY,ym); }catch(e){}
+  applyMonthFilter();
+}
+function goToFillDay(dayKey){
+  if(!tradesOn) return;
+  closeEqDet(false);
+  selectMonth(monthOfDay(dayKey),true);
+  showView('fills');
+  requestAnimationFrame(()=>{
+    if(P&&P.jumpToDay) P.jumpToDay(dayKey);
+    const el=document.getElementById('fl-'+(dayKey||'na'));
+    if(el){ el.tabIndex=-1; el.focus({preventScroll:true}); }
+  });
+}
+function wireMonths(){
+  const bar=$('#v4MonthBar'); if(!bar) return;
+  bar.addEventListener('click',e=>{
+    const b=e.target.closest('[data-month]'); if(!b) return;
+    selectMonth(b.dataset.month,true);
+  });
+}
+
+/* ───────── 10. per-stock 1-year trade timeline on 체결 기록 tab ─────────
+   A year of daily candles with the fills marked. It has a price axis at the left (four or five ticks across what is
+   shown) and a date axis under it (the first day of each month as 26.01; days as 11.20 when the window holds fewer than
+   three months), and a window of its own: the wheel zooms about the pointer, a drag or a sideways touch moves it, a
+   pinch zooms, the keyboard works on the canvas (arrows, Home, End, +, −, 0), and [←][→][−][+][전체] stand at its top
+   right. The price range follows what is shown, and a fill whose bar has left the window is not drawn — not its mark,
+   not its dashed line. The page's own figures are read, none is reckoned here */
+let CHARTS=new Map(), chartsSrc=null;
+let selStock='', tlRawW=0;
+// what is drawn — the bars, the fills and the slot each stands in — and the window, in slots of one bar: the year is 0..slots
+let tlModel=null, tlView=null, tlStock='', tlGeo=null, tlRaf=0;
+const TL_MIN=6;   // the narrowest the window goes, in bars
+function syncCharts(){
+  const F=facts(), list=F&&Array.isArray(F.fillCharts)?F.fillCharts:null;
+  if(list===chartsSrc) return;
+  chartsSrc=list;
+  CHARTS=new Map((list||[]).map(c=>[c.key,c]));
+  chartCache.clear();
+}
+function currentTradeLines(){
+  const v=P&&P.state.view; if(!v) return [];
+  const closedNames=new Set((v.closed||[]).map(c=>c.name));
+  const F=facts();
+  if(P.state.preset==='live'&&F&&Array.isArray(F.tradeLines)){
+    return F.tradeLines.map(tl=>({...tl,closed:closedNames.has(tl.name)}));
+  }
+  return [...(v.positions||[]),...(v.closed||[])].map(p=>({
+    name:p.name, code:String(p.code||''), ccy:p.ccy||'KRW', chartKey:null, buys:[], sells:[], closed:closedNames.has(p.name)
+  }));
+}
+function hasSnap(tl){
+  return !!(tl&&Array.isArray(tl.bars)&&tl.bars.length);
+}
+function renderTradeLines(){
+  const sec=$('#v4TradeLines'), btns=$('#v4TlBtns'), stage=$('#v4TlStage');
+  if(!sec||!btns||!stage) return;
+  const list=currentTradeLines();
+  if(!list.length){ sec.hidden=true; btns.innerHTML=''; stage.innerHTML=''; tlModel=null; tlView=null; return; }
+  sec.hidden=false;
+  const valid=list.filter(hasSnap);
+  if(!valid.some(x=>x.name===selStock)) selStock=valid.length?valid[0].name:'';
+  btns.innerHTML=list.map(tl=>{
+    const ok=hasSnap(tl);
+    return `<button type="button" class="pill sm" data-stock="${esc(tl.name)}" aria-pressed="${tl.name===selStock}"${ok?'':' disabled title="일봉 스냅샷이 없습니다"'}>${esc(tl.name)}${tl.closed?'<span class="n">청산</span>':''}</button>`;
+  }).join('');
+  drawTradeLineChart();
+}
+// one name's chart: the bars, each fill with the slot it stands in — its date's bar, or the last one before it; a fill
+// after the last bar has the empty slot after it — and how many decimals its prices are shown with (the page's own fx)
+function tradeLineModel(tl){
+  if(!tl||!Array.isArray(tl.bars)||!tl.bars.length) return null;
+  const ccy=tl.ccy||'KRW', fx=fxOf(ccy), bars=tl.bars, n=bars.length, last=bars[n-1], events=[];
+  (tl.buys||[]).forEach((b,i)=>{
+    if(b.price==null) return;
+    events.push({side:'buy',date:b.date,step:b.step,price:b.price,i,lab:`${dot(b.date)} ${b.step} 매수 ${fx(b.price)}`});
+  });
+  (tl.sells||[]).forEach((s,i)=>{
+    if(s.price==null) return;
+    const info=P.soldOf?P.soldOf({name:tl.name,step:s.step}):null;
+    const retTxt=info&&info.ret!=null?` (${pct(info.ret,1)})`:'';
+    events.push({side:'sell',date:s.date,step:s.step,price:s.price,i:100+i,lab:`${dot(s.date)} ${s.step} 매도 ${fx(s.price)}${retTxt}`});
+  });
+  events.sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:a.i-b.i));
+  events.forEach((e)=>{
+    let di=bars.findIndex(b=>b[0]===e.date);
+    if(di<0){
+      if(e.date>last[0]) di=n;
+      else for(let k=n-1;k>=0;k--){ if(bars[k][0]<=e.date){ di=k; break; } }
+    }
+    e.di=di<0?0:di;
+  });
+  // prices in won are whole numbers (the page's fx prints them so); any other currency has two decimals
+  return {name:tl.name,code:String(tl.code||''),fx,dec:ccy==='KRW'?0:2,bars,n,last,events,slots:events.some(e=>e.di===n)?n+1:n};
+}
+// a step of round figures — no finer than the labels show — that puts four or five ticks between bot and top; where the
+// ladder has no such step, the one that comes closest (the ladder runs 1 1.5 2 2.5 3 4 5 6 8 10 × a power of ten)
+function tlStep(bot,top,dec){
+  const pow=10**Math.floor(Math.log10((top-bot)/5)), unit=10**dec;
+  let near=null;
+  for(const q of [1,1.5,2,2.5,3,4,5,6,8,10]){
+    const s=q*pow;
+    // whether the step fits the labels' decimals, asked of the step in their units (1.5×0.1 is 0.15, give or take a float's last bit)
+    const k=s*unit; if(Math.abs(k-Math.round(k))>1e-6) continue;
+    const n=Math.floor(top/s+1e-9)-Math.ceil(bot/s-1e-9)+1;
+    if(n>=4&&n<=5) return s;
+    if(!near||Math.abs(n-4.5)<Math.abs(near.n-4.5)) near={s,n};
+  }
+  return near?near.s:10*pow;
+}
+// the drawing: axes, grid, the bars in the window, and the fills in it
+function tlSVG(m,v,W,H){
+  const bars=m.bars, n=m.n, span=v.b-v.a, tz=TZ(), fs=12*tz, f=x=>x.toFixed(2), month=d=>d.slice(5,7);
+  const i0=Math.max(0,Math.floor(v.a)), i1=Math.min(n-1,Math.ceil(v.b)-1), any=i1>=i0;
+  // a fill is in the window when its bar's centre is — the bar's place is di + 1/2, and the window holds [a, b]. One rule
+  // for the price range, for the dashed lines and for the dots, so none of the three stands for a fill the others hide
+  const shown=m.events.filter(e=>e.di+.5>=v.a-1e-9&&e.di+.5<=v.b+1e-9);
+  let lo=Infinity, hi=-Infinity;
+  if(any) for(let i=i0;i<=i1;i++){ lo=Math.min(lo,bars[i][3]); hi=Math.max(hi,bars[i][2]); }
+  shown.forEach(e=>{ lo=Math.min(lo,e.price); hi=Math.max(hi,e.price); });
+  if(!(hi>lo)){ lo=m.last[3]; hi=m.last[2]; }
+  const pad=(hi-lo)*.12||1, top=hi+pad, bot=lo-pad, range=top-bot, st=tlStep(bot,top,m.dec), ticks=[];
+  for(let k=Math.ceil(bot/st-1e-9);k*st<=top+1e-9;k++) ticks.push(k*st);
+  const padL=Math.ceil(Math.max(52*tz,...ticks.map(t=>tw(m.fx(t),fs)))+20), padR=Math.ceil(16*tz), padT=Math.ceil(fs*.75+8), padB=Math.ceil(fs+12);
+  const plotR=W-padR, pw=plotR-padL, ph=H-padT-padB, step=pw/span, bw=Math.min(18,Math.max(1.5,step*.56));
+  const y=p=>padT+(top-p)/range*ph, X=i=>padL+(i+.5-v.a)/span*pw;
+  // the window may sit past the last bar, on a fill that came after it: then the date axis has no bar to name
+  const from=any?bars[i0][0]:m.last[0], to=any?bars[i1][0]:m.last[0], whole=v.a<=0&&v.b>=m.slots;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.name)} 1년 일봉 위 매수·매도 시점${whole?'':` · ${ymdDot(from)}부터 ${ymdDot(to)}까지 보는 중`}"><defs><clipPath id="v4TlClip"><rect x="${padL}" y="0" width="${f(pw)}" height="${f(H-padB)}"/></clipPath></defs>`;
+  // price axis: a hairline across the plot at each tick, the figure at its left end
+  ticks.forEach((t)=>{ const gy=Math.round(y(t));
+    s+=`<line class="v4-tl-grid" x1="${padL}" x2="${W-padR}" y1="${gy+.5}" y2="${gy+.5}"/><text class="v4-tl-ax p" x="${padL-8}" y="${gy}" text-anchor="end" dominant-baseline="central">${esc(m.fx(t))}</text>`; });
+  // dashed horizontal lines at the shown fills' prices
+  const lines=new Set();
+  shown.forEach(e=>{
+    const lk=e.side+'|'+e.price;
+    if(lines.has(lk)) return;
+    lines.add(lk);
+    s+=`<line class="v4-tl-line ${e.side}" x1="${padL}" x2="${W-padR}" y1="${f(y(e.price))}" y2="${f(y(e.price))}"/>`;
+  });
+  // candlesticks in exact market-tile style, cut at the plot's edges
+  s+='<g clip-path="url(#v4TlClip)">';
+  for(let i=i0;i<=i1;i++){
+    const b=bars[i], up=b[4]>=b[1], cx=X(i), yt=y(Math.max(b[1],b[4])), yb=y(Math.min(b[1],b[4]));
+    s+=`<line class="${up?'mk-wu':'mk-wd'}" x1="${f(cx)}" x2="${f(cx)}" y1="${f(y(b[2]))}" y2="${f(y(b[3]))}"/><rect class="${up?'mk-up':'mk-dn'}" x="${f(cx-bw/2)}" y="${f(yt)}" width="${f(bw)}" height="${f(Math.max(1,yb-yt))}"/>`;
+  }
+  s+='</g>';
+  // the dots stand at each fill's price. Marks whose rings would run into each other — tranches bought at nearly one
+  // price, in a year seen at once; fills on neighbouring bars — are set side by side along their price levels, a stem from
+  // the bar to each. Of one bar's fills, taken in order of price, each that stands within a ring's width of the one before
+  // it joins that one's row about the bar; a fill already clear of the rest stays on the bar. Then any two still too near
+  // are parted, half each way, until none is (what goes past the plot's end is taken up on the other side)
+  const ring=6.2, gap=2, minD=ring*2+gap, placed=shown.map(e=>({...e,bx:X(e.di),dx:X(e.di),dy:y(e.price)})), byBar=new Map();
+  placed.forEach(p=>{ if(!byBar.has(p.di)) byBar.set(p.di,[]); byBar.get(p.di).push(p); });
+  byBar.forEach((g)=>{
+    const order=[...g].sort((a,b)=>a.dy-b.dy), rows=[];
+    order.forEach((p)=>{
+      const last=rows[rows.length-1];
+      if(last&&p.dy-last.high<minD) last.items.push(p); else rows.push({items:[p]});
+      rows[rows.length-1].high=p.dy;
+    });
+    rows.forEach((r)=>{ r.items.forEach((p,k)=>{ if(r.items.length>1) p.dx=p.bx+(k-(r.items.length-1)/2)*minD; }); });
+  });
+  for(let pass=0;pass<16;pass++){
+    let moved=false;
+    for(let i=0;i<placed.length;i++) for(let k=i+1;k<placed.length;k++){
+      const a=placed[i], b=placed[k], dy=b.dy-a.dy;
+      if(Math.abs(dy)>=minD) continue;
+      const need=Math.sqrt(minD*minD-dy*dy), l=a.dx<=b.dx?a:b, r=l===a?b:a;
+      if(r.dx-l.dx>=need-1e-6) continue;
+      const room=(need-(r.dx-l.dx))/2+0.02;
+      l.dx-=room; r.dx+=room; moved=true;
+    }
+    // what the plot's ends send back may have brought two near again: that counts as a move, and is looked at once more
+    placed.forEach(p=>{ const x=Math.max(padL+ring,Math.min(plotR-ring,p.dx)); if(Math.abs(x-p.dx)>1e-6) moved=true; p.dx=x; });
+    if(!moved) break;
+  }
+  // the labels: sorted top-to-bottom by price (dy ascending), keeping their price order monotonically so a lower-priced
+  // fill never jumps above a higher-priced one and leader lines never cross another label's text
+  const half=fs*.65, clear=ring+2, lead=14, pitch=Math.ceil(fs*1.55), minY=padT+half+1, maxY=H-padB-half-1;
+  const labs=[...placed].sort((a,b)=>a.dy-b.dy||a.dx-b.dx);
+  labs.forEach((p)=>{
+    const lw=tw(p.lab,fs), near=placed.filter(d=>Math.abs(d.dy-p.dy)<half+clear), lo=Math.min(...near.map(d=>d.dx))-clear-lead, hi=Math.max(...near.map(d=>d.dx))+clear+lead;
+    const toLeft=plotR-2-hi<lw&&lo-padL>plotR-2-hi;   // the right has not the room, and the left has more of it
+    Object.assign(p,{lw,lx:Math.max(2,Math.min(Math.max(toLeft?lo-lw:hi,padL),W-2-lw)),toLeft,ly:Math.max(minY,Math.min(maxY,p.dy))});
+  });
+  const xHit=(a,b)=>a.lx<b.lx+b.lw+6&&a.lx+a.lw>b.lx-6;
+  const markTop=(p)=>{
+    let lim=Infinity;
+    for(const d of placed){
+      if(p.lx<d.dx+clear&&p.lx+p.lw>d.dx-clear&&p.ly-half<d.dy+clear&&p.ly+half>d.dy-clear) lim=Math.min(lim,d.dy-clear-half-1);
+    }
+    return lim;
+  };
+  const markBot=(p)=>{
+    let lim=-Infinity;
+    for(const d of placed){
+      if(p.lx<d.dx+clear&&p.lx+p.lw>d.dx-clear&&p.ly-half<d.dy+clear&&p.ly+half>d.dy-clear) lim=Math.max(lim,d.dy+clear+half+1);
+    }
+    return lim;
+  };
+  // push down, pull up from maxY and any overlapped mark, then clamp at minY and push past any overlapped mark downward: preserves dy order everywhere
+  for(let i=0;i<labs.length;i++){
+    for(let k=0;k<i;k++){ const need=xHit(labs[i],labs[k])?pitch:0; if(labs[i].ly<labs[k].ly+need) labs[i].ly=labs[k].ly+need; }
+  }
+  for(let i=labs.length-1;i>=0;i--){
+    if(labs[i].ly>maxY) labs[i].ly=maxY;
+    for(let k=labs.length-1;k>i;k--){ const need=xHit(labs[i],labs[k])?pitch:0; if(labs[i].ly>labs[k].ly-need) labs[i].ly=labs[k].ly-need; }
+    for(let t=0;t<placed.length;t++){ const mt=markTop(labs[i]); if(!(mt<labs[i].ly)) break; labs[i].ly=mt; }
+  }
+  for(let i=0;i<labs.length;i++){
+    if(labs[i].ly<minY) labs[i].ly=minY;
+    for(let k=0;k<i;k++){ const need=xHit(labs[i],labs[k])?pitch:0; if(labs[i].ly<labs[k].ly+need) labs[i].ly=labs[k].ly+need; }
+    for(let t=0;t<placed.length;t++){ const mb=markBot(labs[i]); if(!(mb>labs[i].ly)) break; labs[i].ly=mb; }
+  }
+  placed.forEach((p)=>{ if(Math.abs(p.dx-p.bx)>0.5) s+=`<line class="v4-tl-stem ${p.side}" x1="${f(p.bx)}" x2="${f(p.dx)}" y1="${f(p.dy)}" y2="${f(p.dy)}"/>`; });
+  placed.forEach((p)=>{ s+=`<circle class="v4-tl-dot-ring" cx="${f(p.dx)}" cy="${f(p.dy)}" r="${ring}"/><circle class="v4-tl-dot ${p.side}" cx="${f(p.dx)}" cy="${f(p.dy)}" r="4.5"/>`; });
+  labs.forEach((p)=>{
+    const nx=p.toLeft?p.lx+p.lw:p.lx;   // the label's end nearer its mark
+    if(Math.abs(p.ly-p.dy)>3||Math.abs(nx-p.dx)>lead) s+=`<line class="v4-tl-lead" x1="${f(p.dx)}" y1="${f(p.dy)}" x2="${f(nx+(p.toLeft?4:-4))}" y2="${f(p.ly)}"/>`;
+    s+=`<text class="v4-tl-lab halo ${p.side}" x="${f(nx)}" y="${f(p.ly)}" text-anchor="${p.toLeft?'end':'start'}" dominant-baseline="central">${esc(p.lab)}</text>`;
+  });
+  // date axis. Count only month-start bars whose centre falls inside the plot so boundary bars dropped later never leave
+  // fewer than three month ticks; otherwise show day ticks (11.20)
+  const inPlot=i=>{ const x=X(i); return x>=padL-0.01&&x<=plotR+0.01; };
+  const weekOf=d=>Math.floor((Date.parse(d+'T00:00:00Z')/864e5+3)/7), monthStart=i=>i>0?month(bars[i][0])!==month(bars[i-1][0]):+bars[0][0].slice(8)<=3, weekStart=i=>i>0?weekOf(bars[i][0])!==weekOf(bars[i-1][0]):true;
+  let months=0; for(let i=i0;i<=i1;i++) if(inPlot(i)&&monthStart(i)) months++;
+  const days=[], pxBar=pw/span;
+  if(months>=3){
+    for(let i=i0;i<=i1;i++) if(inPlot(i)&&monthStart(i)) days.push({i,t:bars[i][0].slice(2,4)+'.'+month(bars[i][0])});
+  }else if(pxBar>=40){
+    const k=Math.max(1,Math.ceil(72/pxBar));
+    for(let i=i0;i<=i1;i+=k) if(inPlot(i)) days.push({i,t:dot(bars[i][0])});
+  }else{
+    const every=5*pxBar<56?2:1;
+    for(let i=i0;i<=i1;i++) if(inPlot(i)&&weekStart(i)&&(every===1||weekOf(bars[i][0])%2===0)) days.push({i,t:dot(bars[i][0])});
+  }
+  let limit=padL;
+  days.forEach((d)=>{
+    const x=X(d.i);
+    const lw=tw(d.t,fs), lx=Math.max(padL,Math.min(x-lw/2,plotR-lw));
+    if(lx<limit) return;   // a label gives way when it would run into the one before it
+    s+=`<line class="v4-tl-tick" x1="${f(x)}" x2="${f(x)}" y1="${f(H-padB)}" y2="${f(H-padB+4)}"/><text class="v4-tl-ax d" x="${f(lx)}" y="${f(H-padB/2)}" text-anchor="start" dominant-baseline="central">${d.t}</text>`;
+    limit=lx+lw+8;
+  });
+  s+='</svg>';
+  return {s,geo:{padL,pw,W,i0,i1,from,to,whole}};
+}
+function drawTradeLineChart(announce){
+  const stage=$('#v4TlStage'); if(!stage||!P) return;
+  const list=currentTradeLines(), tl=list.find(x=>x.name===selStock);
+  tlModel=tradeLineModel(tl); tlGeo=null;
+  if(!tlModel){ tlStock=''; tlView=null; tlRawW=0; stage.innerHTML='<p class="hint">표시할 일봉 스냅샷이 없습니다.</p>'; return; }
+  const m=tlModel, ev=m.events, buys=ev.filter(e=>e.side==='buy').length;
+  // the head, the canvas and the list stay while the chart is zoomed and moved: only the drawing in the canvas is replaced.
+  // The canvas takes the keyboard: the arrows walk the window, + and − zoom, Home and End go to the year's ends, 0 is the
+  // whole year. A button that can do nothing where the window stands — [−] at the whole year, [+] at its narrowest, an
+  // arrow at an end — is marked aria-disabled rather than disabled, so that the focus on it is not dropped
+  if(tlStock!==m.name||!$('#v4TlCv',stage)){
+    tlStock=m.name; tlView={a:0,b:m.slots};
+    const codeSub=m.code&&m.code!==m.name?` <span class="hint v">${esc(m.code)}</span>`:'';
+    const pill=(k,label,title,glyph)=>`<button type="button" class="pill sm" data-tl="${k}" aria-label="${label}" title="${title}" aria-disabled="false">${glyph}</button>`;
+    stage.innerHTML=`<div class="v4-tl-head"><span class="nm">${esc(m.name)}${codeSub}</span><div class="v4-tl-tools"><span class="hint" id="v4TlSum"></span><div class="v4-tl-zoom" role="group" aria-label="차트 구간 이동과 확대, 전체 보기">${pill('left','구간을 왼쪽으로 옮기기','왼쪽으로 옮기기',CHEVL)}${pill('right','구간을 오른쪽으로 옮기기','오른쪽으로 옮기기',CHEV)}${pill('out','가로 축소','가로 축소',MINUS)}${pill('in','가로 확대','가로 확대','+')}${pill('all','전체 1년 보기','1년 전체로','전체')}</div></div></div><div class="v4-tl-cv" id="v4TlCv" tabindex="0" role="group" aria-label="${esc(m.name)} 일봉 차트. 왼쪽·오른쪽 방향 키로 구간을 옮기고, 더하기·빼기 키로 확대·축소하며, Home·End 키로 처음·끝으로, 0 키로 1년 전체를 봅니다."></div><p class="sr-only" id="v4TlLive" aria-live="polite"></p><ul class="v4-tl-events" id="v4TlEvents"></ul>`;
+  }
+  $('#v4TlSum',stage).textContent=`최근 1년 일봉 · 매수 ${buys}건 · 매도 ${ev.length-buys}건`;
+  $('#v4TlEvents',stage).innerHTML=ev.map(e=>`<li><i class="sw ${e.side}" aria-hidden="true"></i><span class="v ${e.side==='buy'?'up':'down'}">${esc(e.lab)}</span></li>`).join('');
+  const cv=$('#v4TlCv',stage), v=tlView, W=Math.max(240,cv.clientWidth-20), H=Math.max(200,cv.clientHeight-14);
+  tlRawW=cv.clientWidth;
+  // a window that went astray is the whole year; one the record outgrew is kept within it
+  if(!isFinite(v.a)||!isFinite(v.b)) Object.assign(v,{a:0,b:m.slots});
+  v.a=Math.max(0,Math.min(v.a,m.slots-1)); v.b=Math.max(v.a+1,Math.min(v.b,m.slots));
+  const out=tlSVG(m,v,W,H); cv.innerHTML=out.s; tlGeo=out.geo;
+  const whole=v.a<=0&&v.b>=m.slots, state=(k,spent)=>{ const b=$(`[data-tl="${k}"]`,stage); if(b) b.setAttribute('aria-disabled',String(spent)); };
+  state('left',v.a<=0); state('right',v.b>=m.slots); state('out',whole); state('in',v.b-v.a<=TL_MIN+1e-6); state('all',whole);
+  const live=$('#v4TlLive',stage);
+  if(live&&announce){
+    live.textContent=whole?`${m.name} 1년 전체 (${ymdDot(out.geo.from)}부터 ${ymdDot(out.geo.to)}까지)`:`${m.name} ${ymdDot(out.geo.from)}부터 ${ymdDot(out.geo.to)}까지 (${Math.max(0,out.geo.i1-out.geo.i0+1)}일 봉)`;
+  }
+}
+// several changes in one frame — a drag, a pinch — draw once
+function tlDraw(){
+  if(tlRaf) return;
+  tlRaf=requestAnimationFrame(()=>{ tlRaf=0; drawTradeLineChart(true); });
+}
+// the window from a to b, zoomed k times about the slot c so that c keeps its place, and kept within the year
+function tlSet(a,b,k,c){
+  const m=tlModel; if(!m||!(b>a)) return;
+  const span=Math.max(TL_MIN,Math.min(m.slots,(b-a)*k)), r=span/(b-a);
+  const at=c==null?(a+b)/2:c;
+  let na=at-(at-a)*r, nb=na+span;
+  if(na<0){ nb-=na; na=0; }
+  if(nb>m.slots){ na-=nb-m.slots; nb=m.slots; }
+  tlView={a:Math.max(0,na),b:nb}; tlDraw();
+}
+function wireTradeLines(){
+  const btns=$('#v4TlBtns'), sec=$('#v4TradeLines'), stage=$('#v4TlStage');
+  if(btns){
+    btns.addEventListener('click',e=>{
+      const b=e.target.closest('[data-stock]'); if(!b||b.disabled||b.dataset.stock===selStock) return;
+      selStock=b.dataset.stock;
+      $$('[data-stock]',btns).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      drawTradeLineChart();
+    });
+  }
+  if(sec&&typeof ResizeObserver!=='undefined'){
+    new ResizeObserver(()=>{
+      const cv=$('#v4TlCv');
+      if(cv&&cv.clientWidth&&cv.clientWidth!==tlRawW) drawTradeLineChart();
+    }).observe(sec);
+  }
+  if(!stage) return;
+  const cv=()=>$('#v4TlCv');
+  // the canvas's drawing area in page units (getBoundingClientRect counts in screen pixels): where the plot begins and
+  // how wide it is as drawn — read off the drawing itself, should it be scaled to the canvas — and the slot at a pointer
+  const box=()=>{ const c=cv(); if(!c||!tlGeo) return null; const r=c.getBoundingClientRect(), g=c.querySelector('svg'); return {l:r.left/Z()+c.clientLeft+parseFloat(getComputedStyle(c).paddingLeft),padL:tlGeo.padL,pw:tlGeo.pw,k:g?g.getBoundingClientRect().width/Z()/tlGeo.W:1}; };
+  const at=(x,b)=>b?tlView.a+(x/Z()-b.l-b.padL*b.k)/(b.pw*b.k)*(tlView.b-tlView.a):0;   // the plot's left margin as drawn: at the drawing's scale
+  const spent=b=>b.getAttribute('aria-disabled')==='true';
+  // the window as it stands, moved by a quarter of itself to the left or the right, zoomed about its middle, or the year
+  const move=(dir)=>{ const v=tlView, d=(v.b-v.a)/4*dir; tlSet(v.a+d,v.b+d,1); };
+  const zoom=(k)=>tlSet(tlView.a,tlView.b,k,(tlView.a+tlView.b)/2);
+  const wholeYear=()=>{ tlView={a:0,b:tlModel.slots}; tlDraw(); };
+  stage.addEventListener('click',(e)=>{
+    const b=e.target.closest('[data-tl]'); if(!b||spent(b)||!tlModel||!tlView) return;
+    if(b.dataset.tl==='all') wholeYear();
+    else if(b.dataset.tl==='left') move(-1);
+    else if(b.dataset.tl==='right') move(1);
+    else zoom(b.dataset.tl==='in'?1/1.6:1.6);
+  });
+  // the keyboard on the canvas: the arrows walk the window (half of it with Shift), Home and End go to the year's ends,
+  // + and − zoom about its middle, and 0 is the whole year
+  stage.addEventListener('keydown',(e)=>{
+    if(!e.target.closest('#v4TlCv')||!tlModel||!tlView||e.altKey||e.ctrlKey||e.metaKey) return;
+    const v=tlView, span=v.b-v.a;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ const d=span/(e.shiftKey?2:4)*(e.key==='ArrowRight'?1:-1); tlSet(v.a+d,v.b+d,1); }
+    else if(e.key==='Home'){ tlView={a:0,b:span}; tlDraw(); }
+    else if(e.key==='End'){ tlView={a:tlModel.slots-span,b:tlModel.slots}; tlDraw(); }
+    else if(e.key==='+'||e.key==='=') zoom(1/1.6);
+    else if(e.key==='-'||e.key==='_') zoom(1.6);
+    else if(e.key==='0') wholeYear();
+    else return;
+    e.preventDefault();
+  });
+  // the wheel zooms about the pointer; over the canvas the page stands still, elsewhere it scrolls as before
+  stage.addEventListener('wheel',(e)=>{
+    if(!tlModel||!tlView||!e.target.closest('#v4TlCv')) return;
+    e.preventDefault();
+    const d=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*innerHeight:e.deltaY;
+    tlSet(tlView.a,tlView.b,Math.exp(Math.max(-400,Math.min(400,d))*.0018),Math.max(tlView.a,Math.min(tlView.b,at(e.clientX,box()))));
+  },{passive:false});
+  // one pointer moves the window, two zoom it (a pinch); the browser keeps a lengthwise touch for scrolling the page
+  const ptrs=new Map(); let drag=null, pinch=null;
+  stage.addEventListener('pointerdown',(e)=>{
+    if(!tlModel||!tlView||!e.target.closest('#v4TlCv')) return;
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    if(ptrs.size===1){ drag={x:e.clientX,a:tlView.a,b:tlView.b}; if(cv()) cv().classList.add('v4-drag'); }
+    else if(ptrs.size===2){
+      const [p,q]=[...ptrs.values()];
+      pinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,c:at((p.x+q.x)/2,box()),a:tlView.a,b:tlView.b}; drag=null;
+    }
+  });
+  stage.addEventListener('pointermove',(e)=>{
+    if(!ptrs.has(e.pointerId)||!tlGeo) return;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1&&drag){
+      const b=box(), d=(e.clientX-drag.x)/Z()/(b.pw*b.k)*(drag.b-drag.a);
+      tlSet(drag.a-d,drag.b-d,1);
+    }else if(ptrs.size===2&&pinch){
+      const [p,q]=[...ptrs.values()];
+      tlSet(pinch.a,pinch.b,pinch.d/(Math.hypot(p.x-q.x,p.y-q.y)||1),pinch.c);
+    }
+  });
+  const end=(e)=>{
+    ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null;
+    if(!ptrs.size){ drag=null; const c=cv(); if(c) c.classList.remove('v4-drag'); }
+  };
+  stage.addEventListener('pointerup',end); stage.addEventListener('pointercancel',end); stage.addEventListener('lostpointercapture',end);
+}
+
+/* ───────── 11. shared daily-candle popup (체결 기록 rows & curve detail drawer rows) ───────── */
+const POP_ID='v4FillPop', chartCache=new Map();
+let openRow=null;
+function ensurePop(host){
+  const target=host||$('#fills'); if(!target) return null;
+  let pop=document.getElementById(POP_ID);
+  if(!pop){
+    pop=document.createElement('div'); pop.className='v4-pop'; pop.id=POP_ID; pop.setAttribute('role','tooltip'); pop.hidden=true;
+    target.appendChild(pop);
+  }else if(pop.parentElement!==target){
+    target.appendChild(pop);
+  }
+  return pop;
+}
+function chartOf(li){
+  syncCharts();
+  const name=li.querySelector('.t > b'), step=li.querySelector('.t .st'); if(!name||!step) return null;
+  const c=CHARTS.get(name.textContent.trim()+'|'+(li.classList.contains('sell')?'sell':'buy')+'|'+step.textContent.trim());
+  return c&&Array.isArray(c.bars)&&c.bars.length?c:null;
+}
+function decorateRows(root){
+  if(!root) return;
+  $$('.fl-g li',root).forEach((li)=>{
+    if(li.classList.contains('v4-has-chart')) return;
+    const c=chartOf(li); if(!c) return;
+    li.classList.add('v4-has-chart'); li.tabIndex=0;
+    li.setAttribute('role','button'); li.setAttribute('aria-expanded','false'); li.setAttribute('aria-controls',POP_ID);
+    li.querySelector('.t .st').insertAdjacentHTML('afterend',CANDLE+'<span class="sr-only"> — 체결일 기준 1년 일봉 차트 보기</span>');
+  });
+}
+function decorateFills(){
+  closeChart();
+  ensurePop($('#fills'));
+  decorateRows($('#flGrid'));
+}
+function chartHTML(c,li){
+  const fx=fxOf(c.ccy||'KRW');
+  const px=li.querySelector('.px'), pxText=px?px.textContent.trim():fx(c.price), side=c.side==='sell'?'매도':'매수', when=c.date?dot(c.date):'';
+  const bars=c.bars, n=bars.length, last=bars[n-1];
+  const lo=Math.min(c.price,...bars.map(b=>b[3])), hi=Math.max(c.price,...bars.map(b=>b[2]));
+  const hiT=`최고 ${fx(hi)}`, loT=`최저 ${fx(lo)}`, clT=`종가 ${fx(last[4])}`;
+  const tz=TZ(), fs=13*tz;
+  const W=520, H=210, padL=Math.ceil(Math.max(96*tz,Math.max(tw(hiT,fs),tw(loT,fs),tw(clT,fs))+20)), padR=10, padT=16, padB=6, pw=W-padL-padR, ph=H-padT-padB, pad=(hi-lo)*.06||1;
+  const y=v=>padT+(hi+pad-v)/(hi-lo+2*pad)*ph, step=pw/n, bw=Math.min(10,Math.max(1,step*.6)), f=x=>x.toFixed(2);
+  let s=`<div class="cv"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`;
+  s+=`<line class="mkt-cv" x1="${padL}" x2="${W-padR}" y1="${f(y(c.price))}" y2="${f(y(c.price))}"/>`;
+  bars.forEach((b,i)=>{ const up=b[4]>=b[1], cx=padL+i*step+step/2, yt=y(Math.max(b[1],b[4])), yb=y(Math.min(b[1],b[4]));
+    s+=`<line class="${up?'mk-wu':'mk-wd'}" x1="${f(cx)}" x2="${f(cx)}" y1="${f(y(b[2]))}" y2="${f(y(b[3]))}"/><rect class="${up?'mk-up':'mk-dn'}" x="${f(cx-bw/2)}" y="${f(yt)}" width="${f(bw)}" height="${f(Math.max(1,yb-yt))}"/>`; });
+  const lh=Math.ceil(20*tz), yHi=y(hi), yLo=y(lo), yc0=y(last[4]); let yc=yc0;
+  if(yLo-yc0<lh) yc=Math.max(yHi+lh,yLo-lh);
+  else if(yc0-yHi<lh) yc=Math.min(yLo-lh,yHi+lh);
+  s+=`<line class="v4-fp-tick" x1="${padL-7}" x2="${padL-2}" y1="${f(yc0)}" y2="${f(yc0)}"/>`;
+  s+=`<text class="ax halo" x="${padL-10}" y="${f(yHi)}" text-anchor="end" dominant-baseline="central">${esc(hiT)}</text>`;
+  s+=`<text class="ax halo" x="${padL-10}" y="${f(yLo)}" text-anchor="end" dominant-baseline="central">${esc(loT)}</text>`;
+  s+=`<text class="ax halo v4-fp-last" x="${padL-10}" y="${f(yc)}" text-anchor="end" dominant-baseline="central">${esc(clT)}</text>`;
+  let di=bars.findIndex(b=>b[0]===c.date); if(di<0) di=n-1;
+  const dx=padL+di*step+step/2, dy=y(c.price), lab=`${when} · ${c.step} ${side} ${pxText}`;
+  const lw=tw(lab,fs);
+  const toLeft=dx+12+lw>W-padR;
+  let lx=toLeft?Math.max(padL+2,dx-12):Math.min(dx+12,W-padR-lw), ly=dy-11;
+  if(ly<padT+fs/2) ly=dy+fs/2+5;
+  s+=`<circle class="v4-fp-dot" cx="${f(dx)}" cy="${f(dy)}" r="3.5"/><text class="lab halo" x="${f(lx)}" y="${f(ly)}" text-anchor="${toLeft?'end':'start'}" dominant-baseline="central">${esc(lab)}</text></svg></div>`;
+  return `<p class="v4-pop-h"><span>${esc(c.name)} · ${esc(c.step)} ${side} ${esc(pxText)}</span><span class="hint">${when} 체결 · 일봉 ${n}개</span></p>${s}
+    <div class="axis"><span class="v">${ymdDot(bars[0][0])}</span><span>일봉</span><span class="v">${ymdDot(last[0])}</span></div>
+    <p class="sr-only">체결일까지 1년 일봉 ${ymdDot(bars[0][0])}부터 ${ymdDot(last[0])}까지 ${n}개. 최저 ${fx(lo)}, 최고 ${fx(hi)}, 마지막 종가 ${fx(last[4])}, 체결가 ${fx(c.price)}.</p>`;
+}
+function place(li,pop){
+  const box=li.closest('.panel'); if(!box) return;
+  const z=Z(), br=box.getBoundingClientRect(), r=li.getBoundingClientRect();
+  const anc=(li.querySelector('.v4-ico')||li.querySelector('.t .st')||li.querySelector('.t')).getBoundingClientRect();
+  const vw=innerWidth/z, vh=innerHeight/z, rail=vw>=900?68:16;
+  const bLeft=br.left/z, bTop=br.top/z;
+  pop.style.width=Math.min(520,vw-rail-16)+'px';
+  const pw=pop.offsetWidth, ph=pop.offsetHeight;
+  let x=anc.right/z-bLeft+18;
+  x=Math.min(x,vw-16-bLeft-pw);
+  x=Math.max(x,rail-bLeft);
+  const room=72;
+  let vy=r.top/z-12;
+  if(vy+ph>vh-16) vy=vh-16-ph;
+  if(vy<room) vy=room;
+  pop.style.left=x.toFixed(0)+'px'; pop.style.top=(vy-bTop).toFixed(0)+'px';
+}
+function openChart(li){
+  if(document.body.classList.contains('emergency')) return;
+  const c=chartOf(li); if(!c||!P) return;
+  if(openRow===li) return;
+  closeChart();
+  const pop=ensurePop(li.closest('.panel')); if(!pop) return;
+  if(!chartCache.has(c.key)) chartCache.set(c.key,chartHTML(c,li));
+  pop.innerHTML=chartCache.get(c.key);
+  openRow=li; li.classList.add('v4-open'); li.setAttribute('aria-expanded','true'); li.setAttribute('aria-describedby',POP_ID);
+  pop.hidden=false; place(li,pop);
+}
+function closeChart(){
+  if(!openRow) return;
+  const pop=document.getElementById(POP_ID); if(pop) pop.hidden=true;
+  openRow.classList.remove('v4-open'); openRow.setAttribute('aria-expanded','false'); openRow.removeAttribute('aria-describedby');
+  openRow=null;
+}
+function wireFillPop(box){
+  if(!box) return;
+  const row=e=>e.target.closest('.fl-g li.v4-has-chart');
+  const inside=(el)=>!!(el&&((openRow&&openRow.contains(el))||(document.getElementById(POP_ID)&&document.getElementById(POP_ID).contains(el))));
+  box.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const li=row(e); if(li) openChart(li); });
+  box.addEventListener('pointerout',e=>{ if(e.pointerType!=='mouse'||!openRow) return; if(!inside(e.relatedTarget)) closeChart(); });
+  box.addEventListener('pointerup',e=>{ if(e.pointerType==='mouse') return; const li=row(e); if(!li) return; if(li===openRow) closeChart(); else openChart(li); });
+  box.addEventListener('focusin',e=>{ const li=row(e); if(li) openChart(li); });
+  box.addEventListener('focusout',e=>{ if(openRow&&!inside(e.relatedTarget)) closeChart(); });
+  box.addEventListener('keydown',e=>{
+    const li=row(e); if(!li) return;
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(openRow===li) closeChart(); else openChart(li); }
+  });
+}
+function wireGlobalClose(){
+  const inside=(el)=>!!(el&&((openRow&&openRow.contains(el))||(document.getElementById(POP_ID)&&document.getElementById(POP_ID).contains(el))));
+  document.addEventListener('pointerdown',e=>{ if(openRow&&!inside(e.target)) closeChart(); },true);
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape') return;
+    if(openRow){ closeChart(); e.stopPropagation(); return; }
+    if(openEqDay){ closeEqDet(true); e.stopPropagation(); }
+  });
+}
+
+/* ───────── 12. disclosure settings ───────── */
+function apply(on){
+  const m=$('#v4Macro'); if(m) m.hidden=!on('macro');
+  document.body.classList.toggle('v4-no-filings',!on('filings'));
+  const revOn=!!on('review')&&!!on('eq');
+  const r=$('#review'); if(r) r.hidden=!revOn;
+  const rl=$('.rail-nav a[data-go="review"]'); if(rl) rl.hidden=!revOn;
+  mktOn=!!on('mkt');
+  const tm=$('#v4TabMkt'); if(tm) tm.hidden=!mktOn;
+  const prevTrades=tradesOn;
+  tradesOn=!!on('trades');
+  const tf=$('#v4TabFills'); if(tf) tf.hidden=!tradesOn;
+  const tl=$('#v4TradeLines'); if(tl) tl.inert=document.body.classList.contains('emergency');
+  if(!tradesOn) closeEqDet(false);
+  if(prevTrades!==tradesOn&&P&&P.draw) P.draw();
+  fitColumns();
+  showView(view);
+}
+
+return {
+  NEW,
+  init(page){
+    P=page; view=readView();
+    wireTabs(); wireBench(); wireEqPoints(); wireMonths(); wireTradeLines();
+    wireFillPop($('#fills')); wireGlobalClose();
+    // the month cells are whole pixels wide only once laid out, and laid out again when the column's width changes
+    const mon=$('#mon');
+    if(mon&&typeof ResizeObserver!=='undefined') new ResizeObserver(()=>fitHeat()).observe(mon);
+    // and the figures are measured with the page's own fonts, which may still be loading when the table is first drawn
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitHeat());
+  },
+  beforeDraw,
+  afterDraw,
+  bmName,
+  render(){
+    if(!P) return;
+    syncCharts();
+    renderMacro(); renderFilings(); renderContrib(); renderHeatV4();
+    renderStatus(); renderBench(); decorateFills(); renderMonthBar(); renderTradeLines();
+    fitColumns();
+  },
+  apply,
+  // the trade chart's window as drawn, for checks: the bars in it (i0..i1) and where the plot begins and how wide it is
+  tradeChart(){ return tlModel&&tlView&&tlGeo?{a:tlView.a,b:tlView.b,slots:tlModel.slots,n:tlModel.n,i0:tlGeo.i0,i1:tlGeo.i1,padL:tlGeo.padL,pw:tlGeo.pw,W:tlGeo.W,first:tlModel.bars[0][0],last:tlModel.last[0]}:null; },
+  // and set to a window, for checks: the bars from a to b (in slots of one bar)
+  setTradeChart(a,b){ if(!tlModel||!(b>a)) return; tlView={a,b}; drawTradeLineChart(); },
+};
+})();
+/* /v4 */
 const MINUS='\u2212';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const int=n=>Math.round(n).toLocaleString('en-US');
@@ -821,7 +2188,7 @@ let linked=null;
 function parseStore(raw){ try{ const s=JSON.parse(raw); return s&&s.v===2&&Array.isArray(s.positions)?s:null; }catch(e){ return null; } }
 function rawStore(){ try{ return localStorage.getItem(STORE_KEY)||''; }catch(e){ return ''; } }
 function readHandoff(){
-  const m=/[#&]d=([^&]+)/.exec(location.hash); if(!m) return null;
+  const m=location.hash.match(/[#&]d=([^&]+)/); if(!m) return null;
   try{ const s=parseStore(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); if(s) try{ localStorage.setItem(STORE_KEY,JSON.stringify(s)); }catch(e){} return s; }catch(e){ return null; }
 }
 
@@ -1080,7 +2447,7 @@ ${realCell(p,v)}
 }
 function renderTable(){
   const v=state.view,tbl=$('#posTbl'),has=v.positions.length>0||v.closed.length>0;
-  $('#tblWrap').hidden=!has; $('#posEmpty').hidden=has; $('#stLegend').hidden=!v.positions.length;
+  $('#tblWrap').hidden=!has; $('#posEmpty').hidden=has; const lg=$('#stLegend'); if(lg) lg.hidden=!v.positions.length;
   if(!has){tbl.innerHTML='';return;}
   const head=`<caption class="sr-only">종목별 보유 비중, 평균 단가, 현재가, 평가손익, 매도손익, 상태와 분할 매수 단계, 그리고 매도로 정리한 종목</caption><thead><tr><th scope="col">종목</th><th scope="col">보유 비중</th><th scope="col" class="r">평균 단가</th><th scope="col" class="r">현재가</th><th scope="col" class="r">평가손익</th><th scope="col" class="r">매도손익</th><th scope="col">상태 · 매수 단계</th><th scope="col" class="r krw">평가금액</th></tr></thead>`;
   let body='';
@@ -1242,7 +2609,7 @@ let eqGeo=null,eqIdx=-1,eqRaw=0;
 function drawEquity(){
   const v=state.view,box=$('#eqBox'),pts=v.pts,has=pts.length>1;
   $('#eqWrap').hidden=!has; $('#eqEmpty').hidden=has;
-  $('#eqLegend').innerHTML=has?'<span><i aria-hidden="true"></i>포트폴리오</span><span><i class="bm" aria-hidden="true"></i>KOSPI</span>':'';
+  $('#eqLegend').innerHTML=has?'<span><i aria-hidden="true"></i>포트폴리오</span><span><i class="bm" aria-hidden="true"></i>'+V4.bmName()+'</span>':'';
   const actual=pts.some(p=>p.src==='actual');
   $('#eqHint').textContent=has?`${pts[0].l} = 100 · 손실 구간 포함 · ${actual?'실제 기록 포함':'체결 기록으로 역산'} · ${pts.length}개 거래일`:'손실 구간을 포함해 표시합니다';
   if(!has){box.innerHTML='';eqGeo=null;showEq(-1);return;}
@@ -1339,11 +2706,12 @@ function drawEquity(){
   for(const i of new Set([n-1,0,...lines.map((t,i)=>[t.length,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(([,i])=>i)])){ ro.innerHTML=lines[i]; rh=Math.max(rh,ro.offsetHeight); }
   ro.style.minHeight=rh+'px';
   showEq(eqIdx<0||eqIdx>n-1?-1:eqIdx);
+  V4.afterDraw(eqGeo);
 }
 // one day of the readout line above the chart
 function eqLine(pts,i){
   const peak=Math.max(...pts.slice(0,i+1).map(p=>p.pf));
-  return `<span><b>${pts[i].d.replace(/-/g,'.')}</b>${pts[i].src==='actual'?' 실제 기록':pts[i].src==='calc'?' 역산':''}</span><span>포트폴리오 <b class="${pts[i].pf>=100?'up':'down'}">${pts[i].pf.toFixed(2)} (${pct(pts[i].pf-100,2)})</b></span><span>KOSPI <b>${pts[i].bm.toFixed(2)} (${pct(pts[i].bm-100,2)})</b></span><span>고점 대비 <b>${pct((pts[i].pf/peak-1)*100)}</b></span>`;
+  return `<span><b>${pts[i].d.replace(/-/g,'.')}</b>${pts[i].src==='actual'?' 실제 기록':pts[i].src==='calc'?' 역산':''}</span><span>포트폴리오 <b class="${pts[i].pf>=100?'up':'down'}">${pts[i].pf.toFixed(2)} (${pct(pts[i].pf-100,2)})</b></span><span>${V4.bmName()} <b>${pts[i].bm.toFixed(2)} (${pct(pts[i].bm-100,2)})</b></span><span>고점 대비 <b>${pct((pts[i].pf/peak-1)*100)}</b></span>`;
 }
 function showEq(i){
   const v=state.view,pts=v.pts; eqIdx=i;
@@ -1376,9 +2744,9 @@ function renderHeat(){
   $('#heatSum').innerHTML=`${v.months.length}개월 중 <b>수익 ${up}개월</b> · <b>손실 ${dn}개월</b><br>최고월 <b class="up">${pct(best.r)} (${ym(best)})</b> · 최악월 <b class="${worst.r<0?'down':'up'}">${pct(worst.r)} (${ym(worst)})</b>`;
 }
 
-/* market indicators: daily candles and a live quote for each of six assets; three of them show at a time */
+/* market indicators: daily candles and a live quote for each of six assets; all six show together in the 시장 tab */
 const MKT=[{id:'kospi',label:'코스피'},{id:'nasdaq',label:'나스닥'},{id:'btc',label:'비트코인',dec:0},{id:'hsi',label:'항셍'},{id:'wti',label:'WTI'},{id:'gold',label:'금'}];
-let mktSel=['kospi','nasdaq','btc'],mktW=0,mktH=0;
+let mktSel=MKT.map(m=>m.id),mktW=0,mktH=0;
 function drawTile(id){
   const box=$('#tile-'+id+' .cv'); if(!box) return;
   // draw at the box's real size so nothing is rescaled
@@ -1423,7 +2791,7 @@ function renderSync(){
   $$('.acct, .pos').forEach(n=>{ if(k==='syncing'&&state.preset!=='empty'){n.setAttribute('inert','');n.setAttribute('aria-busy','true');} else {n.removeAttribute('inert');n.removeAttribute('aria-busy');} });
   $$('.proto [data-state]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===(k==='ok'?state.preset:k))));
 }
-function renderAll(){ const groups=fillGroups(state.view.trades); renderLead(); renderChips(); renderTable(); applyFilter(); renderAlloc(); renderHold(); renderTimeline(groups); renderFills(groups); renderMemo(); drawEquity(); renderHeat(); }
+function renderAll(){ const groups=fillGroups(state.view.trades); renderLead(); renderChips(); renderTable(); applyFilter(); renderAlloc(); renderHold(); renderTimeline(groups); renderFills(groups); renderMemo(); V4.beforeDraw(); drawEquity(); renderHeat(); V4.render(); }
 function setState(s){
   clearTimeout(state.timer);
   if(s==='syncing'||s==='error') state.sync=s;
@@ -1462,7 +2830,7 @@ wrap.addEventListener('keydown',e=>{
 const railLinks=$$('.rail-nav a'),railTargets=railLinks.map(a=>document.getElementById(a.dataset.go));
 function spy(){
   let cur=-1;
-  railTargets.forEach((t,i)=>{ if(t&&!railLinks[i].hidden&&t.getBoundingClientRect().top<=140/Z()) cur=i; });
+  railTargets.forEach((t,i)=>{ if(t&&!railLinks[i].hidden&&!t.closest('[hidden]')&&(t.id==='fills'||t.id==='mkt'||t.getBoundingClientRect().top<=140/Z()||document.documentElement.getBoundingClientRect().bottom<=innerHeight+16)) cur=i; });
   railLinks.forEach((a,i)=>{ if(i===cur) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
 }
 addEventListener('scroll',spy,{passive:true});
@@ -1474,20 +2842,20 @@ new ResizeObserver(()=>{ const t=$('.mkt-body'),w=t.clientWidth,h=t.clientHeight
 function setMode(m){ document.body.dataset.mode=m; $$('.seg [data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===m))); }
 let lastScope=null,storeSeen='';
 function applyLinked(){
-  const d=linked&&linked.disclosure, show=d?d.show:{}, on=k=>!d||!!show[k];
+  const d=linked&&linked.disclosure, show=d?d.show:{}, on=k=>!d||(k in show?!!show[k]:V4.NEW.includes(k));
   if(d&&d.scope!==lastScope){ lastScope=d.scope; setMode(d.scope); }
   $('#mkt').hidden=!on('mkt'); $('#strat').hidden=!on('memo'); $('#fills').hidden=!on('trades'); $('#curve').hidden=!on('eq'); $('#mon').hidden=!on('eq');
   // sections the disclosure settings switch off leave the rail as well; positions and allocation are always shown
-  const RAIL={mkt:'mkt',strat:'memo',fills:'trades',curve:'eq'};
+  const RAIL={mkt:'mkt',strat:'memo',fills:'trades',curve:'eq',review:'review'};
   railLinks.forEach(a=>{ a.hidden=!!(RAIL[a.dataset.go]&&!on(RAIL[a.dataset.go])); });
-  document.body.classList.toggle('emergency',!!(d&&d.emergency)); $('#offnote').hidden=!(d&&d.emergency);
+  document.body.classList.toggle('emergency',!!(d&&d.emergency)); V4.apply(on); $('#offnote').hidden=!(d&&d.emergency);
 }
 // the record shown follows the newest of the three places it can come from (see pickLinked below)
 function refreshLinked(){
   const raw=rawStore(); if(raw===storeSeen) return false;
   pickLinked(); return true;
 }
-function reload(){ if(!linked&&lastScope!==null){ lastScope=null; setMode('pct'); } state.view=build(state.preset); renderAll(); applyLinked(); spy(); }
+function reload(){ if(!linked&&lastScope!==null){ lastScope=null; setMode('pct'); } state.view=build(state.preset); renderAll(); renderSync(); applyLinked(); spy(); }
 addEventListener('storage',e=>{ if(e.key===STORE_KEY||e.key===null){ refreshLinked(); reload(); } });
 addEventListener('focus',()=>{ if(refreshLinked()) reload(); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&refreshLinked()) reload(); });
@@ -1506,6 +2874,8 @@ async function start(){
 // the hosted page's part calls this when it has opened a newer published record: the record shown is picked again
 window.JETTI_SET_PUBLISHED=rec=>{ published=rec; pickLinked(); reload(); };
 renderPick(); renderTiles();
+// wire v4 before awaiting the gate so window.JETTI_SET_PUBLISHED(rec) also renders the v4 blocks
+V4.init({state,FMP,$,$$,pct,sgn,esc,fx,dot,linked:()=>linked,TODAY,draw:drawEquity,drawTiles:()=>MKT.forEach(m=>drawTile(m.id)),soldOf,soldHTML,fillGroups,jumpToDay});
 start();
 $('#mktPick').addEventListener('click',e=>{
   const b=e.target.closest('[data-pick]'); if(!b) return;
