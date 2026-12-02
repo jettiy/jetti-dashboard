@@ -19,6 +19,7 @@
 // usage: node refresh-market.js        (takes no arguments; the project folder is the one this script sits in)
 const fs = require('fs');
 const path = require('path');
+const { spawn } = require('child_process');
 const { collect, compact, publicOf, heldOf, CURVE_FROM } = require('./market-build.js');
 const { collectKIS, applyKIS } = require('./kis-market.js');
 const { seal, sealWith, keyIn, envelopeOf, openWith } = require('./seal.js');
@@ -81,6 +82,40 @@ function write(file, text) { fs.mkdirSync(path.dirname(file), { recursive: true 
     + '// Written by tools/refresh-market.js; it opens only with the code, as position-dashboard-record-v3.js does.\n'
     + 'window.JETTI_HELD=' + JSON.stringify(sealed) + ';\n');
 
+  // Build hosted v4 data (public facts + sealed held facts) when tools/v4-hosted.js sits beside this script.
+  // Best-effort with a 240s AbortController timeout: any failure or timeout logs one line and keeps the two core files intact.
+  let v4Status = 'skipped';
+  const V4_HOSTED = path.join(__dirname, 'v4-hosted.js');
+  if (fs.existsSync(V4_HOSTED)) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 240000);
+    if (timer.unref) timer.unref();
+    try {
+      const args = ON_GITHUB ? [V4_HOSTED] : [V4_HOSTED, '--site', 'site', '--out', 'site'];
+      await new Promise((resolve, reject) => {
+        const child = spawn(process.execPath, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], signal: ctrl.signal });
+        let stderr = '';
+        child.stdout.resume();
+        child.stderr.on('data', (d) => { stderr += d.toString('utf8'); });
+        const onAbort = () => { const killTimer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (e) {} }, 3000); if (killTimer.unref) killTimer.unref(); };
+        ctrl.signal.addEventListener('abort', onAbort, { once: true });
+        child.on('error', (err) => { ctrl.signal.removeEventListener('abort', onAbort); reject(err); });
+        child.on('close', (code, sig) => {
+          ctrl.signal.removeEventListener('abort', onAbort);
+          if (code === 0) resolve();
+          else reject(new Error(stderr.trim().split(/\r?\n/)[0] || (sig ? 'killed by ' + sig : 'exit ' + code)));
+        });
+      });
+      v4Status = 'ok';
+    } catch (e) {
+      const reason = ctrl.signal.aborted ? 'timed out after 240s' : ((e && e.message) || String(e)).split(/\r?\n/)[0];
+      console.error('v4-hosted failed (core market files kept): ' + reason);
+      v4Status = 'failed: ' + reason;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   const last = (id) => m.candles[id].rows[m.candles[id].rows.length - 1];
   const priceOf = (f) => (m.quotes[f.symbol] ? `${f.symbol} ${m.quotes[f.symbol].price} (전일 ${m.quotes[f.symbol].prevClose})` : null);
   const out = {
@@ -93,7 +128,7 @@ function write(file, text) { fs.mkdirSync(path.dirname(file), { recursive: true 
     notFollowed: m.feeds.filter((f) => !f.symbol || !m.quotes[f.symbol]).map((f) => f.key || f.code),
     usdkrw: m.quotes.USDKRW.price, sources: by, kisError: kisError || undefined,
     kisWhy: kis && Object.keys(kis.why || {}).length ? kis.why : undefined,
-    site: { data: fs.statSync(SITE_DATA).size, held: sealed ? 'sealed' : 'not sealed' },
+    site: { data: fs.statSync(SITE_DATA).size, held: sealed ? 'sealed' : 'not sealed', v4: v4Status },
   };
   // one line per run on this PC, for the once-a-day check to read; on GitHub the line is the run's own
   if (!ON_GITHUB) { fs.mkdirSync(path.dirname(LOG), { recursive: true }); fs.appendFileSync(LOG, JSON.stringify(out) + '\n'); }
