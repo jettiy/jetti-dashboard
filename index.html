@@ -148,6 +148,8 @@ body[data-mode="krw"] .pct-only{display:none!important}
 .price .big{display:flex;align-items:baseline;gap:var(--s-12);margin-top:var(--s-4);font-size:var(--fs-43);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
 .price .big .pct-only{font-size:var(--fs-30);letter-spacing:-.01em}
 .price .chg{display:flex;align-items:center;gap:var(--s-10);margin-top:var(--s-10)}
+/* the day's move is named, so that the tag under the total is not read for a valuation that went below zero */
+.price .chg .chg-l{font-size:var(--fs-12);letter-spacing:.01em;color:var(--muted);white-space:nowrap}
 .stats{display:flex;gap:var(--s-24)}
 .stats dt{font-size:var(--fs-12);letter-spacing:.01em;color:var(--muted);white-space:nowrap}
 .stats dd{margin-top:var(--s-4)}
@@ -765,7 +767,7 @@ body.gated>:not(.gate){visibility:hidden}
         <div class="price">
           <p class="l">총 평가액</p>
           <p class="big"><span class="v krw" id="leadBig"></span><span class="pct-only">비공개</span></p>
-          <p class="chg"><span class="tag" id="dayTag"></span><span class="krw v" id="dayAmt"></span></p>
+          <p class="chg"><span class="chg-l">전일 대비</span><span class="tag" id="dayTag"></span><span class="krw v" id="dayAmt"></span></p>
         </div>
         <dl class="stats">
           <div><dt>현금 비중</dt><dd><span class="v" id="cashPct"></span><span class="sub krw v" id="cashAmt"></span></dd></div>
