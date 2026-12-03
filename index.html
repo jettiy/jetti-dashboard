@@ -831,7 +831,7 @@ body.gated>:not(.gate){visibility:hidden}
           </section>
 
           <section class="panel donut hold locked" id="hold" aria-labelledby="holdH" data-view="pie">
-            <div class="panel-h"><h2 id="holdH">종목 비중</h2><span class="hint">보유 종목별 · 현금 제외 · 계좌 전체 기준</span></div>
+            <div class="panel-h"><h2 id="holdH">종목 비중</h2><span class="hint">보유 종목별 · 현금 포함 · 계좌 전체 기준</span></div>
             <div class="pie" id="holdPie" role="img"></div>
             <ul class="legend" id="holdLegend"></ul>
           </section>
@@ -2511,10 +2511,12 @@ function wireDonut(el){
 const alloc=$('#alloc'), hold=$('#hold');
 const setHL=wireDonut(alloc), setHoldHL=wireDonut(hold);
 // pie: slices from twelve o'clock with 1.5px of background between them; --tx/--ty is the pop-out direction.
-// With two or more slices, a transparent hub covers the point where they all meet.
-function pieSVG(items, fillOf){
+// With two or more slices, a transparent hub covers the point where they all meet. Each pie carries the cash hatch under
+// a name of its own: a pattern that stands first in the document but sits in a pie that is hidden is not painted, and a
+// slice that points at it comes out a flat grey (2026-12-04)
+function pieSVG(items, fillOf, hatch='cashHatch'){
   const C=72,R=63,gap=items.length>1?1.5/R*180/Math.PI:0,P=a=>`${(C+R*Math.cos(a*Math.PI/180)).toFixed(2)},${(C+R*Math.sin(a*Math.PI/180)).toFixed(2)}`;
-  let a=-90,s='<svg viewBox="0 0 144 144" width="144" height="144" aria-hidden="true" focusable="false"><defs><pattern id="cashHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--panel3)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--slate)" stroke-width="1.2"/></pattern></defs>';
+  let a=-90,s=`<svg viewBox="0 0 144 144" width="144" height="144" aria-hidden="true" focusable="false"><defs><pattern id="${hatch}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--panel3)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--slate)" stroke-width="1.2"/></pattern></defs>`;
   items.forEach((g,i)=>{
     const a1=a+g.w/100*360,mid=(a+a1)/2*Math.PI/180;
     s+=g.w>=99.999
@@ -2535,12 +2537,16 @@ function renderAlloc(){
   $('#legend').innerHTML=v.groups.filter(g=>g.list.length||g.w>0).map(g=>`<li data-key="${g.key}"><i class="sw ${SW[g.key]}" aria-hidden="true"></i><span>${g.label}</span><span class="v pc">${g.w.toFixed(1)}%</span><span class="v krw">${amtText(g.amt)}</span></li>`).join('');
   setHL(null);
 }
-// holdings: one slice per position, largest first. Cash is left out: this pie is about the positions themselves.
+// holdings: one slice per position, largest first, and cash after them — hatched as the allocation pie hatches it, so
+// the circle is the whole account and what was an empty wedge is seen for what it holds
 function renderHold(){
   const v=state.view, items=[...v.positions].filter(p=>p.w>0).sort((a,b)=>b.w-a.w), color=i=>HOLD_FILL[i%HOLD_FILL.length];
-  $('#holdPie').innerHTML=items.length?pieSVG(items.map((p,i)=>({key:String(i),w:p.w})),(g,i)=>color(i)):'';
-  $('#holdPie').setAttribute('aria-label','종목 비중: '+items.map(p=>`${p.name} ${p.w.toFixed(1)}%`).join(', '));
-  $('#holdLegend').innerHTML=items.map((p,i)=>`<li data-key="${i}"><i class="sw" style="--c:${color(i)}" aria-hidden="true"></i><span>${esc(p.name)}</span><span class="v pc">${p.w.toFixed(1)}%</span><span class="v ${p.pl>0?'up':p.pl<0?'down':''}">${p.pl!=null?pct(p.pl):'—'}</span></li>`).join('');
+  // cash is drawn where there is some: weights that add up to a full 100 leave none (read to a tenth, so that a sum
+  // that comes to 100 less a floating point's last bit does not draw a slice of nothing)
+  const cashW=Math.round(v.cashW*10)/10, cash=cashW>0?{key:'cash',w:cashW}:null;
+  $('#holdPie').innerHTML=items.length?pieSVG(items.map((p,i)=>({key:String(i),w:p.w})).concat(cash?[cash]:[]),(g,i)=>g.key==='cash'?'url(#holdHatch)':color(i),'holdHatch'):'';
+  $('#holdPie').setAttribute('aria-label','종목 비중: '+items.map(p=>`${p.name} ${p.w.toFixed(1)}%`).concat(cash?[`현금 ${cash.w.toFixed(1)}%`]:[]).join(', '));
+  $('#holdLegend').innerHTML=items.map((p,i)=>`<li data-key="${i}"><i class="sw" style="--c:${color(i)}" aria-hidden="true"></i><span>${esc(p.name)}</span><span class="v pc">${p.w.toFixed(1)}%</span><span class="v ${p.pl>0?'up':p.pl<0?'down':''}">${p.pl!=null?pct(p.pl):'—'}</span></li>`).join('')+(cash?`<li data-key="cash"><i class="sw c5" aria-hidden="true"></i><span>현금</span><span class="v pc">${cash.w.toFixed(1)}%</span></li>`:'');
   setHoldHL(null);
 }
 
