@@ -2025,8 +2025,12 @@ function decorateFills(){
   ensurePop($('#fills'));
   decorateRows($('#flGrid'));
 }
+// the width the popup may take up. Below 900 it is read as the page's own width (the root's clientWidth), not the
+// window's: a phone's browser widens the width it reports for its window (innerWidth) to cover whatever stands past the
+// screen's edge, and a popup sized from that came out wider than the screen (2026-12-10, the operator's phone)
+const viewW=()=>{ const iw=innerWidth/Z(); return iw>=900?iw:(document.documentElement.clientWidth||iw); };
 // the popup's width: 520 where the screen has it, and on a narrow screen the screen less a margin at each side
-const popW=()=>{ const vw=innerWidth/Z(); return Math.min(520,vw-(vw>=900?68:16)-16); };
+const popW=()=>{ const vw=viewW(); return Math.min(520,vw-(vw>=900?68:16)-16); };
 // `w` is the popup's width. Where it is the full 520 the chart is drawn at 520 and the stylesheet fits it to the popup;
 // where the screen is narrower the chart is drawn at the width it will be shown at, so that its figures keep their size
 function chartHTML(c,li,w){
@@ -2047,16 +2051,25 @@ function chartHTML(c,li,w){
   if(yLo-yc0<lh) yc=Math.max(yHi+lh,yLo-lh);
   else if(yc0-yHi<lh) yc=Math.min(yLo-lh,yHi+lh);
   s+=`<line class="v4-fp-tick" x1="${padL-7}" x2="${padL-2}" y1="${f(yc0)}" y2="${f(yc0)}"/>`;
-  s+=`<text class="ax halo" x="${padL-10}" y="${f(yHi)}" text-anchor="end" dominant-baseline="central">${esc(hiT)}</text>`;
-  s+=`<text class="ax halo" x="${padL-10}" y="${f(yLo)}" text-anchor="end" dominant-baseline="central">${esc(loT)}</text>`;
-  s+=`<text class="ax halo v4-fp-last" x="${padL-10}" y="${f(yc)}" text-anchor="end" dominant-baseline="central">${esc(clT)}</text>`;
+  // the three stand in the gutter at the left, clear of the candles, and carry no outline: one is of no use there, and
+  // where a browser repaints an outline in white (seen on a phone, 2026-12-10) it turned white lettering into a white blob
+  s+=`<text class="ax" x="${padL-10}" y="${f(yHi)}" text-anchor="end" dominant-baseline="central">${esc(hiT)}</text>`;
+  s+=`<text class="ax" x="${padL-10}" y="${f(yLo)}" text-anchor="end" dominant-baseline="central">${esc(loT)}</text>`;
+  s+=`<text class="ax v4-fp-last" x="${padL-10}" y="${f(yc)}" text-anchor="end" dominant-baseline="central">${esc(clT)}</text>`;
   let di=bars.findIndex(b=>b[0]===c.date); if(di<0) di=n-1;
   const dx=padL+di*step+step/2, dy=y(c.price), lab=`${when} · ${c.step} ${side} ${pxText}`;
-  const lw=tw(lab,fs);
-  const toLeft=dx+12+lw>W-padR;
-  let lx=toLeft?Math.max(padL+2,dx-12):Math.min(dx+12,W-padR-lw), ly=dy-11;
-  if(ly<padT+fs/2) ly=dy+fs/2+5;
-  s+=`<circle class="v4-fp-dot" cx="${f(dx)}" cy="${f(dy)}" r="3.5"/><text class="lab halo" x="${f(lx)}" y="${f(ly)}" text-anchor="${toLeft?'end':'start'}" dominant-baseline="central">${esc(lab)}</text></svg></div>`;
+  // the fill's own label lies over the candles. Where the plot is wide it is written there as it always was (at 520 it
+  // covers about a third); on a narrow screen it would cover most of the plot, so there the mark alone stays — the
+  // popup's head says the same
+  let tag='';
+  if(pw>=350){
+    const lw=tw(lab,fs);
+    const toLeft=dx+12+lw>W-padR;
+    let lx=toLeft?Math.max(padL+2,dx-12):Math.min(dx+12,W-padR-lw), ly=dy-11;
+    if(ly<padT+fs/2) ly=dy+fs/2+5;
+    tag=`<text class="lab halo" x="${f(lx)}" y="${f(ly)}" text-anchor="${toLeft?'end':'start'}" dominant-baseline="central">${esc(lab)}</text>`;
+  }
+  s+=`<circle class="v4-fp-dot" cx="${f(dx)}" cy="${f(dy)}" r="3.5"/>${tag}</svg></div>`;
   return `<p class="v4-pop-h"><span>${esc(c.name)} · ${esc(c.step)} ${side} ${esc(pxText)}</span><span class="hint">${when} 체결 · 일봉 ${n}개</span></p>${s}
     <div class="axis"><span class="v">${ymdDot(bars[0][0])}</span><span>일봉</span><span class="v">${ymdDot(last[0])}</span></div>
     <p class="sr-only">체결일까지 1년 일봉 ${ymdDot(bars[0][0])}부터 ${ymdDot(last[0])}까지 ${n}개. 최저 ${fx(lo)}, 최고 ${fx(hi)}, 마지막 종가 ${fx(last[4])}, 체결가 ${fx(c.price)}.</p>`;
@@ -2065,7 +2078,7 @@ function place(li,pop){
   const box=li.closest('.panel'); if(!box) return;
   const z=Z(), br=box.getBoundingClientRect(), r=li.getBoundingClientRect();
   const anc=(li.querySelector('.v4-ico')||li.querySelector('.t .st')||li.querySelector('.t')).getBoundingClientRect();
-  const vw=innerWidth/z, vh=innerHeight/z, rail=vw>=900?68:16;
+  const vw=viewW(), vh=innerHeight/z, rail=vw>=900?68:16;
   const bLeft=br.left/z, bTop=br.top/z;
   pop.style.width=popW()+'px';
   const pw=pop.offsetWidth, ph=pop.offsetHeight;
@@ -2074,6 +2087,11 @@ function place(li,pop){
   x=Math.max(x,rail-bLeft);
   const room=72;
   let vy=r.top/z-12;
+  // on a narrow screen the popup is as wide as the screen and would lie over its own row: there it is set under the row,
+  // and above it where there is no room under (the row stays in sight, and so does which row the popup is about)
+  if(vw<900){ const top=r.top/z,bot=r.bottom/z;
+    if(bot+10+ph<=vh-16) vy=bot+10; else if(top-10-ph>=room) vy=top-10-ph;
+  }
   if(vy+ph>vh-16) vy=vh-16-ph;
   if(vy<room) vy=room;
   pop.style.left=x.toFixed(0)+'px'; pop.style.top=(vy-bTop).toFixed(0)+'px';
@@ -2089,6 +2107,9 @@ function openChart(li){
   if(!chartCache.has(key)) chartCache.set(key,chartHTML(c,li,w));
   pop.innerHTML=chartCache.get(key);
   openRow=li; li.classList.add('v4-open'); li.setAttribute('aria-expanded','true'); li.setAttribute('aria-describedby',POP_ID);
+  // the width is set before the popup is shown. Shown first, it stood at the stylesheet's 520px for a moment — wider than
+  // a phone's screen — and the browser widened its window to cover that before the width was read for it
+  pop.style.width=w+'px';
   pop.hidden=false; place(li,pop);
 }
 function closeChart(){
