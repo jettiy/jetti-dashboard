@@ -158,10 +158,17 @@ body[data-mode="krw"] .pct-only{display:none!important}
 .stats .sub b{font-weight:600;color:var(--ink)}
 .stats .sub b.up{color:var(--up)} .stats .sub b.down{color:var(--down)}
 
-/* fill timeline: one dot per day with a fill */
+/* fill timeline: one dot per day with a fill. The days share one row while each has --tl-min of room; below that they flow
+   into rows of equal cells, as even as the width allows (fitTimeline in app.js counts), so that no day is left off the edge.
+   Until 2026-12-10 a cell took 76px at least and the strip scrolled sideways: 13 days need 1,084px, more than a window of
+   1,200 has for them (1,048px), and the newest days stood cut off */
 .tl-wrap{min-width:0;overflow-x:auto;padding:var(--s-14) var(--s-24) 0}
-.timeline{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr);gap:var(--s-8);min-width:min-content;padding-bottom:var(--s-4)}
-.timeline::before{content:"";position:absolute;left:var(--s-14);right:var(--s-14);top:13px;height:1px;background:var(--line2)}
+.timeline{--tl-min:44px;position:relative;display:grid;grid-template-columns:repeat(var(--tl-k,1),minmax(0,1fr));column-gap:var(--s-8);row-gap:var(--s-16);padding-bottom:var(--s-4)}
+/* the line under the dots, drawn cell by cell so that every row has one; on a single row the pieces join into the line
+   from the first dot to the last that the strip used to draw as a whole */
+.timeline li::before{content:"";position:absolute;top:13px;left:calc(var(--s-8) / -2);right:calc(var(--s-8) / -2);height:1px;background:var(--line2)}
+.timeline li:first-child::before{left:var(--s-14)}
+.timeline li:last-child::before{right:var(--s-14)}
 .timeline li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-6)}
 .tl-dot{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--r-pill);background:transparent;cursor:pointer}
 .tl-dot i{width:10px;height:10px;border-radius:50%;background:var(--ink2);transition:transform var(--dur) var(--ease),background var(--dur) var(--ease)}
@@ -194,6 +201,7 @@ body[data-mode="krw"] .pct-only{display:none!important}
 
 /* positions */
 .chips{display:flex;flex-wrap:wrap;gap:var(--s-4)}
+#pos .chips{margin-left:auto}
 .tbl-wrap{overflow-x:auto}
 .pos-tbl{width:100%;border-collapse:collapse}
 .pos-tbl th,.pos-tbl td{padding:var(--s-10);text-align:left;vertical-align:middle}
@@ -242,8 +250,6 @@ tr.closed .wt .v,tr.closed .avg .v,tr.closed .pl .v,tr.closed .amt .v{color:var(
 .grid>.pos{grid-column:1;grid-row:1}
 .grid>.col{grid-column:2;grid-row:1/3}
 .grid>#fills{grid-column:1;grid-row:2}
-/* the scaled layout is laid out at 1200px, where the right column is the narrower one, so the table keeps its width */
-:root.desk .grid{grid-template-columns:minmax(0,1fr) 320px}
 .col{display:grid;gap:var(--s-16);min-width:0}
 .alloc .bar-alloc{display:flex;gap:var(--s-2);height:12px;margin:var(--s-16) var(--s-20) 0;border-radius:var(--r-pill);background:var(--panel3);overflow:hidden}
 .alloc .part{display:block;height:100%;min-width:4px;border:0;margin:0;background:var(--c);cursor:pointer;transition:opacity var(--dur) var(--ease)}
@@ -300,18 +306,20 @@ tr.closed .wt .v,tr.closed .avg .v,tr.closed .pl .v,tr.closed .amt .v{color:var(
 
 /* return curve and monthly table */
 .grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--s-16);align-items:stretch}
-/* the monthly grid needs twelve readable columns: below 1300px the two panels split the width evenly. Range syntax,
-   which the build leaves unscoped, so it also holds while the desktop layout is scaled */
+/* the monthly grid needs twelve readable columns: below 1300px the two panels split the width evenly */
 @media (width <= 1299px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .chart{position:relative;margin:var(--s-16) var(--s-20) 0;padding:0;cursor:crosshair}
-/* the line reads the chart's days, so its figures keep the chart's size on a scaled page */
+/* the line reads the chart's days, so its figures keep the chart's size.
+   --tz was the factor chart text grew by while the page was scaled down to a narrow screen. The page is laid out at its
+   own size at every width now (2026-12-10): nothing sets it, it reads 1, and it is to be taken out with the rest of that
+   scaling (Z and TZ in app.js) */
 .readout{display:flex;flex-wrap:wrap;gap:var(--s-4) var(--s-16);min-height:calc(24px * var(--tz,1));font-size:calc(var(--fs-12) * var(--tz,1));color:var(--muted)}
 .readout b{font-weight:600;color:var(--ink)}
 .canvas{height:250px;margin-top:var(--s-8)}
 .canvas svg{display:block;width:100%;height:100%}
 .grid-l{stroke:var(--line);stroke-width:1}
 .base{stroke:var(--line2);stroke-width:1}
-/* chart text grows with --tz while the page is scaled down, so the figures keep close to their size on screen */
+/* chart text keeps close to its size on screen */
 .ax{fill:var(--muted);font-size:calc(13px * var(--tz,1));font-weight:500;font-family:var(--font-display);font-variant-numeric:tabular-nums}
 .end{font-size:calc(13px * var(--tz,1));font-weight:600;font-family:var(--font-display);font-variant-numeric:tabular-nums}
 .end.pf{fill:var(--amber)} .end.bm{fill:var(--muted)}
@@ -357,67 +365,102 @@ text.end{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin
 body.emergency .panel.locked::after{content:"운용자가 전체를 비공개로 전환했습니다";position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:var(--s-40) var(--s-20);border-radius:inherit;background:var(--panel);color:var(--muted);font-weight:600;text-align:center}
 
 @media (max-width:1279px){
-  :root:not(.desk) .grid{grid-template-columns:minmax(0,1fr) 320px}
-  :root:not(.desk) .mkt-body{grid-template-columns:repeat(3,minmax(0,1fr))}
-  :root:not(.desk) .pick{grid-column:1/-1;padding:var(--s-14) 0 0;border-left:0;border-top:1px solid var(--line)}
-  :root:not(.desk) .pick-btns{flex-direction:row}
+  .grid{grid-template-columns:minmax(0,1fr) 320px}
+  .mkt-body{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pick{grid-column:1/-1;padding:var(--s-14) 0 0;border-left:0;border-top:1px solid var(--line)}
+  .pick-btns{flex-direction:row}
 }
 @media (max-width:1199px){
   /* the positions table needs its width: below this the blocks stack in page order */
-  :root:not(.desk) .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
-  :root:not(.desk) .grid>.pos,:root:not(.desk) .grid>.col,:root:not(.desk) .grid>#fills{grid-column:auto;grid-row:auto}
+  .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .grid>.pos,.grid>.col,.grid>#fills{grid-column:auto;grid-row:auto}
 }
 @media (max-width:1099px){
-  :root:not(.desk) .grid,:root:not(.desk) .grid2{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) .acct{grid-template-columns:minmax(0,1fr) auto}
-  :root:not(.desk) .stats{grid-column:1/-1;flex-wrap:wrap;gap:var(--s-16) var(--s-24)}
+  .grid,.grid2{grid-template-columns:minmax(0,1fr)}
+  .acct{grid-template-columns:minmax(0,1fr) auto}
+  .stats{grid-column:1/-1;flex-wrap:wrap;gap:var(--s-16) var(--s-24)}
 }
 @media (max-width:899px){
-  :root:not(.desk) .app{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) .rail{flex-direction:row;align-items:center;justify-content:space-between;height:auto;padding:var(--s-8) var(--s-24);border-right:0;border-bottom:1px solid var(--line)}
-  :root:not(.desk) .rail-nav{flex-direction:row;gap:var(--s-2)}
-  :root:not(.desk) .rail-nav a span{display:none}
-  :root:not(.desk) .top{position:static}
-  :root:not(.desk){scroll-padding-top:76px}
-  :root:not(.desk) .mkt-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app{grid-template-columns:minmax(0,1fr)}
+  /* the rail is a row above the page and scrolls away with it; the three tabs are what stays */
+  .rail{position:static;flex-direction:row;align-items:center;justify-content:space-between;height:auto;padding:var(--s-8) var(--s-24);border-right:0;border-bottom:1px solid var(--line)}
+  .rail-nav{flex-direction:row;gap:var(--s-2)}
+  .rail-nav a span{display:none}
+  .top{position:static}
+  /* the page is one long column here: the tabs stay at the top of the screen, so that the other two views are a tap away from anywhere */
+  .v4-tabs{position:sticky;top:0;z-index:9;background:var(--bg)}
+  .v4-tab{min-height:44px}
+  html{scroll-padding-top:60px}
+  .mkt-body{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* tablet portrait and phones: each position becomes a card with labelled values */
+/* tablet portrait and phones: each position becomes a card — its name, its status and its weight across the card, the
+   figures under them in cells that carry their own names, four in a row where the card is wide enough (two from 700 down) */
 @media (max-width:819px){
-  :root:not(.desk) .pos-tbl thead{display:none}
-  :root:not(.desk) .pos-tbl,:root:not(.desk) .pos-tbl tbody,:root:not(.desk) .pos-tbl tr,:root:not(.desk) .pos-tbl td{display:block;width:100%}
-  :root:not(.desk) .pos-tbl tbody tr.p{padding:var(--s-12) var(--s-16);border-bottom:1px solid var(--line)}
-  :root:not(.desk) .pos-tbl td{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--s-8);padding:var(--s-6) 0}
-  :root:not(.desk) .pos-tbl td[data-l]::before{content:attr(data-l);font-size:var(--fs-12);color:var(--muted)}
-  :root:not(.desk) .pos-tbl td.nm{display:block;padding-bottom:var(--s-8)}
-  /* weight: label and figure share a row, the bar runs under both */
-  :root:not(.desk) .pos-tbl td.wt{grid-template-columns:minmax(0,1fr) auto}
-  :root:not(.desk) .pos-tbl td.wt::before{grid-column:1;grid-row:1}
-  :root:not(.desk) .pos-tbl td.wt .v{grid-column:2;grid-row:1}
-  :root:not(.desk) .pos-tbl td.wt .bar{grid-column:1/-1;grid-row:2;margin-top:var(--s-6)}
-  /* the account figure under a profit or loss stays under the figure, on the right */
-  :root:not(.desk) .pos-tbl td .cellsub{grid-column:2}
-  :root:not(.desk) .pos-tbl td.st{display:block}
-  :root:not(.desk) .pos-tbl tfoot .hint{white-space:nowrap}
-  :root:not(.desk) .pos-tbl tfoot tr{display:flex;align-items:center;justify-content:space-between;gap:var(--s-10);padding:var(--s-10) var(--s-16)}
-  :root:not(.desk) .pos-tbl tfoot td:empty{display:none}
-  :root:not(.desk) .pos-tbl tfoot th,:root:not(.desk) .pos-tbl tfoot td{padding:0;border:0;background:transparent}
+  .pos-tbl thead{display:none}
+  .pos-tbl,.pos-tbl tbody,.pos-tbl tfoot,.pos-tbl tr,.pos-tbl th,.pos-tbl td{display:block;width:100%}
+  .pos-tbl tbody tr.p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:baseline;gap:var(--s-10) var(--s-16);padding:var(--s-14) var(--s-16);border-bottom:1px solid var(--line)}
+  .pos-tbl td{padding:0;text-align:left}
+  .pos-tbl tbody td.r,.pos-tbl tfoot td.r{text-align:left}
+  .pos-tbl td.nm,.pos-tbl td.st,.pos-tbl td.wt,.pos-tbl td.amt{grid-column:1/-1}
+  .pos-tbl .nm .name{font-size:var(--fs-17)}
+  /* what a closed name has no more of, and the cash row's empty places, are left out rather than shown as dashes */
+  .pos-tbl tr.closed td.wt,.pos-tbl tr.closed td.pl,.pos-tbl tr[data-status="cash"] td.avg,.pos-tbl tr[data-status="cash"] td.cur,.pos-tbl tr[data-status="cash"] td.pl,.pos-tbl tr[data-status="cash"] td.real{display:none}
+  /* each figure's name before it, small; the figure at the reading size */
+  .pos-tbl td[data-l]::before{content:attr(data-l);margin-right:var(--s-6);font-family:var(--font-sans);font-size:var(--fs-12);font-weight:400;letter-spacing:.01em;color:var(--muted)}
+  .pos-tbl td:not(.st) .v{font-size:var(--fs-17)}
+  /* weight: the name and the figure share a row, the bar runs under both */
+  .pos-tbl td.wt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+  .pos-tbl td.wt::before{grid-column:1;grid-row:1}
+  .pos-tbl td.wt .v{grid-column:2;grid-row:1;margin-top:0}
+  .pos-tbl td.wt .bar{grid-column:1/-1;grid-row:2;margin-top:var(--s-6)}
+  .pos-tbl .grp th{padding:var(--s-8) var(--s-16)}
+  .pos-tbl .v4x>td{padding:var(--s-12) var(--s-16) var(--s-14)}
+  /* the account's two sides, as the header gives them, each figure under its own name */
+  .pos-tbl tfoot{border-top:1px solid var(--line2)}
+  .pos-tbl tfoot tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:baseline;gap:var(--s-10) var(--s-16);padding:var(--s-12) var(--s-16)}
+  .pos-tbl tfoot th{grid-column:1/-1;padding:0;border:0;font-size:var(--fs-14);font-weight:600;color:var(--ink);background:transparent}
+  .pos-tbl tfoot th .hint{display:block;margin:0}
+  .pos-tbl tfoot td{grid-column:auto;padding:0;border:0;background:transparent}
+  .pos-tbl tfoot td.wt{display:block}
+  .pos-tbl tfoot td.wt .v{display:inline;margin-top:0}
+  .pos-tbl tfoot td:empty{display:none}
+}
+@media (max-width:699px){
+  .pos-tbl tbody tr.p,.pos-tbl tfoot tr{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:759px){
-  :root:not(.desk) body{font-size:var(--fs-14)}
-  :root:not(.desk) .proto{padding:var(--s-10) var(--s-16)}
-  :root:not(.desk) .proto-states{margin-left:0}
-  :root:not(.desk) .rail{padding:var(--s-8) var(--s-12)}
-  :root:not(.desk) .work{padding:0 var(--s-16) var(--s-24)}
-  :root:not(.desk) .tl-wrap{padding-left:var(--s-16);padding-right:var(--s-16)}
-  :root:not(.desk) .brand span{display:block;margin-left:0}
-  :root:not(.desk) .acct{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) .mkt-body{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) .st-lg{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) .disc dl{grid-template-columns:minmax(0,1fr)}
+  body{font-size:var(--fs-14)}
+  .proto{padding:var(--s-10) var(--s-16)}
+  .proto-states{margin-left:0}
+  .rail{padding:var(--s-8) var(--s-12)}
+  .work{padding:0 var(--s-16) var(--s-24)}
+  .tl-wrap{padding-left:var(--s-16);padding-right:var(--s-16)}
+  /* the brand on one line, the name and then what the page is, as on the desktop */
+  .brand span{display:inline;margin-left:var(--s-8)}
+  .top{gap:var(--s-8)}
+  .acct{grid-template-columns:minmax(0,1fr);padding:var(--s-20)}
+  /* the account's three figures, one under the other: each name at the left, its figure and what is under it at the right */
+  .stats{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .stats>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:var(--s-16);margin-top:var(--s-10);padding-top:var(--s-10);border-top:1px solid var(--line)}
+  .stats>div:first-child{margin-top:0;padding-top:0;border-top:0}
+  .stats dt,.stats dd{grid-row:1}
+  .stats dd{grid-column:2;margin-top:0;text-align:right}
+  /* a day's dot gives a fingertip its due */
+  .tl-dot{width:36px;height:36px;margin-top:-4px}
+  .mkt-body{grid-template-columns:minmax(0,1fr)}
+  .st-lg{grid-template-columns:minmax(0,1fr)}
+  .disc dl{grid-template-columns:minmax(0,1fr)}
   /* a fill row lets its profit and loss drop under the name rather than squeeze it */
-  :root:not(.desk) .fl-g li{grid-template-columns:40px minmax(0,1fr) auto}
-  :root:not(.desk) .fl-g .pl{grid-column:2/4}
-  :root:not(.desk) .canvas{height:220px}
+  .fl-g li{grid-template-columns:36px minmax(0,1fr) auto;gap:var(--s-8) var(--s-12)}
+  .fl-g .pl{grid-column:2/4}
+  .canvas{height:220px}
+  /* controls at a finger's size */
+  .pill,.pill.sm,.seg .pill,.v4-bench .pill{min-height:36px}
+  .v4-tl-zoom .pill{min-width:36px}
+  .v4-fl{padding:var(--s-6) 0}
+  /* the status chips spread across the panel, a row of their own */
+  #pos .chips{width:100%;margin-left:0}
+  #pos .chips .pill{flex:1 1 auto}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 
@@ -499,7 +542,7 @@ body.emergency .panel.locked::after{content:"운용자가 전체를 비공개로
 /* 월별 수익률 (right column): one line above the table — the year at the left, the colour spectrum at the right — and the
    4×3 quarterly table under it, from 1Q. The panel is a column, so that when it takes the height left by the taller
    column the table's cells grow with it (the head line keeps its own height)
-   Whole-pixel cells: the table is 318px (278px on the scaled layout), less the 30px quarter column and five 4px spacings,
+   Whole-pixel cells: the table is 318px, less the 30px quarter column and five 4px spacings,
    in three, is not whole. app.js measures the table once drawn and sets the columns in whole pixels — the
    first two month columns rounded down, the third with what is left. (CSS round() cannot do it here: inside a table
    column's width a percentage is not resolved until layout, and the rounding is lost.) */
@@ -645,47 +688,66 @@ body.emergency #v4MonthBar{display:none}
 .v4-fp-tick{stroke:var(--ink);stroke-width:1.5}
 .v4-fp-last{fill:var(--ink)}
 
-/* narrow screens, when the page reflows rather than scales (the build scopes this to that case). The columns stack, one
-   under the other: nothing to line up, so both last panels keep the height of their content */
+/* narrow screens, below 1200px. The columns stack, one under the other: nothing to line up, so both last panels keep
+   the height of their content */
 @media (max-width:1199px){
-  :root:not(.desk) .v4-grid>#strat{grid-column:auto}
-  :root:not(.desk) .v4-grid>#strat,:root:not(.desk) .v4-grid>.col,:root:not(.desk) .v4-grid>#pos.v4-grow{align-self:start;grid-row:auto}
-  :root:not(.desk) .v4-grid>.col>.v4-grow{flex:none}
+  .v4-grid>#strat{grid-column:auto}
+  .v4-grid>#strat,.v4-grid>.col,.v4-grid>#pos.v4-grow{align-self:start;grid-row:auto}
+  .v4-grid>.col>.v4-grow{flex:none}
 }
 @media (max-width:1100px){
-  :root:not(.desk) .v4-macro-l{grid-template-columns:repeat(2,minmax(0,1fr))}
-  :root:not(.desk) .v4-macro-l>li:nth-child(3){border-left:0}
-  :root:not(.desk) #v4Mkt .mkt-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v4-macro-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v4-macro-l>li:nth-child(3){border-left:0}
+  #v4Mkt .mkt-body{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* the page's rail is a row below 900px in the reflow. Its seven links — the page's six and 종목별 기여 — are 320px side by
-   side, and stood past a 320 or 360px screen (the review of round 3): they wrap now, at the mark's right. The head's sync
-   line is the same case: three pieces that cannot break inside, 340px in a row, and the work area — centred, so sized by
-   its content — was 372px wide with it; the pieces wrap onto rows */
+/* the page's rail is a row below 900 that scrolls away with the page, its seven links — the page's six and 종목별 기여 — at the
+   mark's right. They stood past a 320 or 360px screen (the review of round 3): they wrap there until, under 480, the mark
+   gives up its place and the links have the row to themselves (below). The head's sync line is the same case: three pieces
+   that cannot break inside, 340px in a row, so the pieces wrap onto rows */
 @media (max-width:899px){
-  :root:not(.desk) .rail-nav{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
-  :root:not(.desk) .top .sync{flex-wrap:wrap}
+  .rail-nav{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+  .top .sync{flex-wrap:wrap}
 }
-/* … and under 760 the comparison pills — six in a row of 378px below the curve — wrap too */
+/* … and under 760: the market tiles one across on a shorter chart; the comparison pills — six that stood in a row of 378px
+   below the curve — a grid of three by two, none left over; the curve's legend beside its title and its note under both;
+   and the drawdown's caption, which has no free place on a chart this narrow and so lies over the lines, given the panel's
+   own colour for a ground (app.js marks it) */
 @media (max-width:759px){
-  :root:not(.desk) #v4Mkt .mkt-body{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) .v4-macro-l{grid-template-columns:minmax(0,1fr)}
-  :root:not(.desk) .v4-macro-l>li{border-left:0;border-top:1px solid var(--line)}
-  :root:not(.desk) .v4-macro-l>li:first-child{border-top:0}
-  :root:not(.desk) #v4Bench{flex-wrap:wrap}
+  #v4Mkt .mkt-body{grid-template-columns:minmax(0,1fr);padding:var(--s-12)}
+  #v4Mkt .tile{padding:var(--s-14)}
+  #v4Mkt .tile .cv{height:160px}
+  .v4-macro-l{grid-template-columns:minmax(0,1fr)}
+  .v4-macro-l>li{border-left:0;border-top:1px solid var(--line)}
+  .v4-macro-l>li:first-child{border-top:0}
+  #curve .legend2{order:1}
+  #curve .panel-h>.hint{order:2}
+  #v4Bench{order:3;display:grid;flex-wrap:nowrap;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);width:100%;margin-top:var(--s-4);border-radius:var(--r-2)}
+  .v4-cap-over{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round;stroke-dasharray:none}
+  .rail-nav{flex-wrap:nowrap;justify-content:space-between}
+}
+/* phones: the rail's seven links fill one row without the mark, whose place the brand takes right under it; on the
+   narrowest screens the links give up four pixels each to stay in that row */
+@media (max-width:479px){
+  .rail .mark{display:none}
+}
+@media (max-width:339px){
+  .rail-nav a{width:40px;height:40px}
+  /* the legend does not fit beside the title here: it stands under it, from the left */
+  #curve .legend2{margin-left:0}
 }
 /* /v4 */
 
 
-/* The hosted page only: the gate that asks for the member's code before the published record is shown.
-   The page keeps its desktop layout scaled down on narrow screens; the gate undoes that scale, so that on a phone it
-   is the one thing that keeps its true size */
-.gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:calc(16px / var(--z,1));background:var(--bg)}
+/* The hosted page only: the gate that asks for the member's code before the published record is shown */
+.gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:var(--s-16);background:var(--bg)}
 .gate[hidden]{display:none}
 body.gated{overflow:hidden}
 /* while the gate stands, the page behind it is out of sight: the gate covers it, and nothing of it is to be read or
    reached before the code is given */
 body.gated>:not(.gate){visibility:hidden}
-.gate-box{zoom:calc(1 / var(--z,1));width:min(420px,100%);padding:var(--s-32);border:1px solid var(--line2);border-radius:var(--r-2);background:var(--panel);color:var(--amber)}
+/* min-width, so that on the narrowest screen the box keeps to the screen and it is the field that gives way, not the box's
+   right side to the field's own least width */
+.gate-box{min-width:0;width:min(420px,100%);padding:var(--s-32);border:1px solid var(--line2);border-radius:var(--r-2);background:var(--panel);color:var(--amber)}
 .gate-box h2{margin-top:var(--s-16);color:var(--ink);font-size:var(--fs-25);font-weight:600;letter-spacing:-.01em}
 .gate-box p{margin-top:var(--s-8);color:var(--muted);font-size:var(--fs-14);line-height:1.6}
 .gate-row{display:flex;gap:var(--s-8);margin-top:var(--s-20)}
@@ -696,28 +758,11 @@ body.gated>:not(.gate){visibility:hidden}
 .gate-box .gate-err{min-height:1.6em;margin-top:var(--s-8);color:var(--down)}
 /* not a mistake of the member's but the operator's change of code: said in the ordinary text colour */
 .gate-box .gate-err.note{color:var(--ink2)}
+/* on a phone the box stands toward the top of the screen: the keyboard takes the lower half once the field is tapped, and
+   a box centred in the screen would have its field under it */
+@media (max-width:759px){.gate{place-items:start center;padding-top:12vh}}
 
 </style>
-<script>
-// Narrow screens keep the two-column desktop layout instead of reflowing: the page is laid out at that layout's
-// smallest width and scaled down to the viewport, the way a desktop page shows on a phone. The rules that reflow the
-// page for narrow widths stand down while this is on; the build scopes them to :root:not(.desk).
-(function(){
-  var root=document.documentElement,MIN=1200;
-  function fit(){
-    var w=root.clientWidth,z=Math.min(1,w/MIN),on=z<1;
-    root.classList.toggle('desk',on);
-    root.style.zoom=on?z:'';
-    // the scale itself, for anything on the hosted page that must keep its true size (see the gate in site.css)
-    root.style.setProperty('--z',on?z:'');
-    // chart figures grow back by the same factor (up to 1.35 times) so they stay legible on screen
-    root.style.setProperty('--tz',on?Math.min(1.35,1/z):'');
-    // vh is not scaled by zoom, so the sticky rail's full height is given in scaled units
-    root.style.setProperty('--vh',on?(window.innerHeight/z)+'px':'');
-  }
-  fit();addEventListener('resize',fit);
-})();
-</script>
 </head>
 <body data-mode="pct">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -799,7 +844,7 @@ body.gated>:not(.gate){visibility:hidden}
           <div class="panel-h">
             <h2 id="posH">보유 포지션</h2><span class="hint">비중은 계좌 전체 기준 · 미국 종목의 현재가는 현지 종가 · 손익의 작은 글은 계좌 기준</span>
             <span class="v4-st-lg" id="v4StLegend" role="note" aria-label="상태 표기"><span class="v4-st-it"><span class="badge">유지</span><span>계획 차수 체결·보유</span></span><span class="v4-st-it"><span class="badge closed">청산</span><span>전량 매도 정리</span></span></span>
-            <div class="chips" id="chips" role="group" aria-label="상태별 보기" style="margin-left:auto"></div>
+            <div class="chips" id="chips" role="group" aria-label="상태별 보기"></div>
           </div>
           <div class="tbl-wrap" id="tblWrap"><table class="pos-tbl" id="posTbl"></table></div>
           <p class="note" id="noRes" hidden style="margin-top:var(--s-12)">해당 상태의 종목이 없습니다.</p>
@@ -1052,7 +1097,9 @@ const num=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFracti
 const dot=d=>d.slice(5).replace('-','.');
 const ymdDot=d=>d.replace(/-/g,'.');
 const way=n=>n>0?'up':n<0?'down':'';
-// the page's zoom while it keeps its desktop layout scaled to fit, and how much chart text grows to hold its size
+// Z and TZ come from the time the page kept its desktop layout scaled down to a narrow screen: the page's zoom, and how
+// much chart text grew by to hold its size. The page is laid out at its own size at every width now (2026-12-10), so both
+// read 1 and the divisions by them change nothing; they are to be taken out with the rest of that scaling
 const Z=()=>+getComputedStyle(document.documentElement).zoom||1;
 const TZ=()=>+getComputedStyle(document.documentElement).getPropertyValue('--tz')||1;
 const YEAR=()=>{ const F=facts(); return F&&F.today?F.today.slice(0,4):P&&P.TODAY?P.TODAY.slice(0,4):'2026'; };
@@ -1186,8 +1233,7 @@ function renderHeatV4(){
    Down: when the panel takes the height left by the taller column (fitColumns) the table would grow by a fraction of a
    pixel a row, and a figure that stands between pixels is drawn soft — so the rows are given whole pixels, as many as
    fit, and the cells' paddings whole ones; what does not fill a row (under 4px) stays under the table.
-   All of it only where the page stands at its own size: scaled to fit, there are no whole pixels to begin on (the
-   columns still are) */
+   All of it only where the page stands at its own size, which is at every width now; `whole` says so (Z) */
 const HEAT_ROW=51;   // a row at its content: 8 + 14 (the month) + 2 + 19 (the figure) + 8
 function fitHeat(){
   const host=$('#mon .heat-wrap'); if(!host) return;
@@ -1274,13 +1320,16 @@ function showView(name){
 }
 function wireTabs(){
   const list=$('.v4-tabs'); if(!list) return;
-  list.addEventListener('click',e=>{ const b=e.target.closest('[role="tab"]'); if(b&&!b.hidden) showView(b.dataset.view); });
+  // From the tabs as they stand stuck at the top of a narrow screen (style.css), a view opens from its beginning: the page
+  // is one long column there, and to leave the scroll where it was would land deep inside the view chosen
+  const choose=(b)=>{ showView(b.dataset.view); if(list.getBoundingClientRect().top<=0) scrollTo({top:0}); };
+  list.addEventListener('click',e=>{ const b=e.target.closest('[role="tab"]'); if(b&&!b.hidden) choose(b); });
   list.addEventListener('keydown',e=>{
     const b=e.target.closest('[role="tab"]'); if(!b) return;
     const tabs=$$('[role="tab"]',list).filter(t=>!t.hidden), i=tabs.indexOf(b); if(i<0) return;
     let j=i;
     if(e.key==='ArrowRight') j=(i+1)%tabs.length; else if(e.key==='ArrowLeft') j=(i-1+tabs.length)%tabs.length; else if(e.key==='Home') j=0; else if(e.key==='End') j=tabs.length-1; else return;
-    e.preventDefault(); tabs[j].focus(); showView(tabs[j].dataset.view);
+    e.preventDefault(); tabs[j].focus(); choose(tabs[j]);
   });
   // capture phase: switch view (and month for timeline dots) BEFORE the page's own anchor/scroll listeners run
   document.addEventListener('click',e=>{
@@ -1434,7 +1483,7 @@ function afterDraw(geo){
   const wrapG=document.createElementNS(ns,'g');
   wrapG.setAttribute('class','v4-eq-pts');
   const dayStep=(geo.W-geo.padL-geo.padR)/Math.max(1,pts.length-1);
-  // keep a comfortable touch target even on 390px scaled view without colliding with adjacent trading days
+  // keep a comfortable touch target even at 390px without colliding with adjacent trading days
   const hitR=Math.max(11,Math.min(24,Math.floor(dayStep*.46),Math.round(14/Z())));
   const X=i=>geo.padL+i*dayStep;
   const Y=t=>geo.padT+(geo.hi-t)/(geo.hi-geo.lo)*(geo.H-geo.padT-geo.padB);
@@ -1489,13 +1538,18 @@ function wireEqPoints(){
   const wrap=$('#eqWrap'), det=$('#v4EqDet');
   if(wrap){
     const ptOf=e=>e.target&&e.target.closest?e.target.closest('.v4-eq-pt'):null;
+    // a tap where the dots stand closer than the circles drawn about them (a phone's chart): of the dots within a
+    // fingertip's reach of the tap, the one nearest it is taken, and not the one whose circle was drawn last. A mouse
+    // keeps to the circles: on a wide chart they do not meet
+    const tap=e=>!!(e.pointerType&&e.pointerType!=='mouse');
+    const nearest=e=>{ const r=$('#eqBox').getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; let best=null,d=15; $$('#eqBox .v4-eq-pt').forEach(g=>{ const dx=Math.abs(+g.dataset.eqX-x); if(dx<d&&Math.abs(+g.dataset.eqY-y)<=15){ d=dx; best=g; } }); return best; };
     wrap.addEventListener('pointerover',e=>{ const pt=ptOf(e); if(pt) showEqTip(pt); });
     wrap.addEventListener('pointerout',e=>{ const pt=ptOf(e); if(pt&&(!e.relatedTarget||!pt.contains(e.relatedTarget))) hideEqTip(); });
     wrap.addEventListener('focusin',e=>{ const pt=ptOf(e); if(pt) showEqTip(pt); });
     wrap.addEventListener('focusout',e=>{ const pt=ptOf(e); if(pt) hideEqTip(); });
     // capture phase runs before the bubble pointerdown listener on #eqWrap
     wrap.addEventListener('pointerdown',e=>{ if(ptOf(e)) e.stopPropagation(); },true);
-    wrap.addEventListener('click',e=>{ const pt=ptOf(e); if(!pt) return; e.stopPropagation(); openEqDet(pt.dataset.eqDay,false); });
+    wrap.addEventListener('click',e=>{ const pt=tap(e)?nearest(e):ptOf(e); if(!pt) return; e.stopPropagation(); openEqDet(pt.dataset.eqDay,false); });
     wrap.addEventListener('keydown',e=>{
       const pt=ptOf(e); if(!pt) return;
       if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); openEqDet(pt.dataset.eqDay,true); }
@@ -1960,7 +2014,10 @@ function decorateRows(root){
     const c=chartOf(li); if(!c) return;
     li.classList.add('v4-has-chart'); li.tabIndex=0;
     li.setAttribute('role','button'); li.setAttribute('aria-expanded','false'); li.setAttribute('aria-controls',POP_ID);
-    li.querySelector('.t .st').insertAdjacentHTML('afterend',CANDLE+'<span class="sr-only"> — 체결일 기준 1년 일봉 차트 보기</span>');
+    // the candle inside the step's own element, which is kept whole: on a narrow screen a long name wraps, and the candle
+    // goes with "1차" to the next line rather than standing there alone
+    li.querySelector('.t .st').insertAdjacentHTML('beforeend',CANDLE);
+    li.querySelector('.t .st').insertAdjacentHTML('afterend','<span class="sr-only"> — 체결일 기준 1년 일봉 차트 보기</span>');
   });
 }
 function decorateFills(){
@@ -1968,14 +2025,19 @@ function decorateFills(){
   ensurePop($('#fills'));
   decorateRows($('#flGrid'));
 }
-function chartHTML(c,li){
+// the popup's width: 520 where the screen has it, and on a narrow screen the screen less a margin at each side
+const popW=()=>{ const vw=innerWidth/Z(); return Math.min(520,vw-(vw>=900?68:16)-16); };
+// `w` is the popup's width. Where it is the full 520 the chart is drawn at 520 and the stylesheet fits it to the popup;
+// where the screen is narrower the chart is drawn at the width it will be shown at, so that its figures keep their size
+function chartHTML(c,li,w){
   const fx=fxOf(c.ccy||'KRW');
   const px=li.querySelector('.px'), pxText=px?px.textContent.trim():fx(c.price), side=c.side==='sell'?'매도':'매수', when=c.date?dot(c.date):'';
   const bars=c.bars, n=bars.length, last=bars[n-1];
   const lo=Math.min(c.price,...bars.map(b=>b[3])), hi=Math.max(c.price,...bars.map(b=>b[2]));
   const hiT=`최고 ${fx(hi)}`, loT=`최저 ${fx(lo)}`, clT=`종가 ${fx(last[4])}`;
   const tz=TZ(), fs=13*tz;
-  const W=520, H=210, padL=Math.ceil(Math.max(96*tz,Math.max(tw(hiT,fs),tw(loT,fs),tw(clT,fs))+20)), padR=10, padT=16, padB=6, pw=W-padL-padR, ph=H-padT-padB, pad=(hi-lo)*.06||1;
+  // the popup's own: 16px at each side and its 1px border
+  const W=w>=520?520:w-34, H=210, padL=Math.ceil(Math.max(96*tz,Math.max(tw(hiT,fs),tw(loT,fs),tw(clT,fs))+20)), padR=10, padT=16, padB=6, pw=W-padL-padR, ph=H-padT-padB, pad=(hi-lo)*.06||1;
   const y=v=>padT+(hi+pad-v)/(hi-lo+2*pad)*ph, step=pw/n, bw=Math.min(10,Math.max(1,step*.6)), f=x=>x.toFixed(2);
   let s=`<div class="cv"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`;
   s+=`<line class="mkt-cv" x1="${padL}" x2="${W-padR}" y1="${f(y(c.price))}" y2="${f(y(c.price))}"/>`;
@@ -2005,7 +2067,7 @@ function place(li,pop){
   const anc=(li.querySelector('.v4-ico')||li.querySelector('.t .st')||li.querySelector('.t')).getBoundingClientRect();
   const vw=innerWidth/z, vh=innerHeight/z, rail=vw>=900?68:16;
   const bLeft=br.left/z, bTop=br.top/z;
-  pop.style.width=Math.min(520,vw-rail-16)+'px';
+  pop.style.width=popW()+'px';
   const pw=pop.offsetWidth, ph=pop.offsetHeight;
   let x=anc.right/z-bLeft+18;
   x=Math.min(x,vw-16-bLeft-pw);
@@ -2022,8 +2084,10 @@ function openChart(li){
   if(openRow===li) return;
   closeChart();
   const pop=ensurePop(li.closest('.panel')); if(!pop) return;
-  if(!chartCache.has(c.key)) chartCache.set(c.key,chartHTML(c,li));
-  pop.innerHTML=chartCache.get(c.key);
+  // the drawing follows the width it is shown at, so a popup opened at another width is not reused
+  const w=popW(), key=c.key+'|'+w;
+  if(!chartCache.has(key)) chartCache.set(key,chartHTML(c,li,w));
+  pop.innerHTML=chartCache.get(key);
   openRow=li; li.classList.add('v4-open'); li.setAttribute('aria-expanded','true'); li.setAttribute('aria-describedby',POP_ID);
   pop.hidden=false; place(li,pop);
 }
@@ -2115,11 +2179,12 @@ const won=n=>'\u20A9'+int(n);
 const man=n=>int(n)+'만원';
 const amtText=a=>a!=null?man(a):'—';
 const d2=p=>p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-// While the page keeps its desktop layout scaled to fit a narrow screen, getBoundingClientRect counts in screen
-// pixels while clientWidth, clientHeight and the charts' own units stay in page pixels. Screen-pixel measurements are
-// converted back with this before anything is drawn.
+// Z comes from the time the page kept its desktop layout scaled to fit a narrow screen: getBoundingClientRect then
+// counted in screen pixels while clientWidth, clientHeight and the charts' own units stayed in page pixels, and
+// screen-pixel measurements were converted back with it before anything was drawn. The page is laid out at its own size
+// at every width now (2026-12-10): Z reads 1 and the divisions by it change nothing.
 const Z=()=>+getComputedStyle(document.documentElement).zoom||1;
-// how much chart text is enlarged to hold its size on screen while the page is scaled
+// how much chart text was enlarged to hold its size on screen while the page was scaled; reads 1 now (see Z)
 const TZ=()=>+getComputedStyle(document.documentElement).getPropertyValue('--tz')||1;
 // won prices are integers, dollars get $, other currencies get their code after the number
 const fx=(p,ccy)=>ccy==='USD'?'$'+d2(p):ccy?d2(p)+' '+ccy:int(p);
@@ -2473,8 +2538,10 @@ function renderTable(){
     body+='</tbody>';
   }
   // the footer carries both sides of the return for the whole account, as the header splits it
+  // the footer carries both sides of the return for the whole account, as the header splits it. Where the table becomes
+  // cards, each figure is read by the name its cell carries (style.css)
   const real=[...v.positions,...v.closed].reduce((a,x)=>a+x.real,0)*v.scale, evalv=v.positions.reduce((a,x)=>a+x.acct,0)*v.scale;
-  const foot=`<tfoot><tr><th scope="row">합계<span class="hint" style="margin-left:var(--s-8)">종목 ${v.positions.length}${v.closed.length?` · 청산 ${v.closed.length}`:''} · 현금</span></th><td class="wt"><span class="v" style="width:auto">100.0%</span></td><td></td><td></td><td class="r v ${sign(evalv)}">${pct(evalv)}</td><td class="r v ${sign(real)}">${pct(real)}</td><td></td><td class="r krw v">${v.total>0?won(v.total*1e4):'미입력'}</td></tr></tfoot>`;
+  const foot=`<tfoot><tr><th scope="row">합계<span class="hint" style="margin-left:var(--s-8)">종목 ${v.positions.length}${v.closed.length?` · 청산 ${v.closed.length}`:''} · 현금</span></th><td class="wt" data-l="보유 비중"><span class="v" style="width:auto">100.0%</span></td><td></td><td></td><td class="r v ${sign(evalv)}" data-l="평가손익">${pct(evalv)}</td><td class="r v ${sign(real)}" data-l="매도손익">${pct(real)}</td><td></td><td class="r krw v" data-l="평가금액">${v.total>0?won(v.total*1e4):'미입력'}</td></tr></tfoot>`;
   tbl.innerHTML=head+body+foot;
 }
 function renderChips(){
@@ -2562,6 +2629,19 @@ function renderTimeline(groups){
   $('#timeline').innerHTML=chrono.length?chrono.map((g,i)=>{ const n=g.list.length, lab=g.key?`${g.key.slice(0,2)}월 ${g.key.slice(3)}일`:'날짜 미입력';
     return `<li${g.key?'':' class="undated"'}><button type="button" class="tl-dot" data-g="${g.key}" aria-label="${lab} 체결 ${n}건 보기"${i===chrono.length-1?' aria-current="true"':''}><i aria-hidden="true"></i></button><span class="tl-date v">${g.key||'미입력'}</span><span class="tl-n">${n}건</span></li>`; }).join('')
     :'<li class="tl-none hint">첫 체결이 공개되면 날짜별로 표시됩니다</li>';
+  fitTimeline();
+}
+// The strip's days share one row while each has at least --tl-min of room (a dot, its date and its count); below that they
+// flow into rows of equal cells, split as evenly as the width allows, so that no day stands cut off at the edge or behind
+// a sideways scroll. The cells a row holds follow the width, so this runs again whenever the strip is sized anew
+function fitTimeline(){
+  const wrap=$('.tl-wrap'), tl=$('#timeline'); if(!wrap||!tl) return;
+  const n=tl.children.length, ws=getComputedStyle(wrap);
+  const w=wrap.clientWidth-parseFloat(ws.paddingLeft)-parseFloat(ws.paddingRight);
+  if(n<2||!(w>0)) return;
+  const ts=getComputedStyle(tl), gap=parseFloat(ts.columnGap)||0, min=parseFloat(ts.getPropertyValue('--tl-min'))||44;
+  const most=Math.max(1,Math.floor((w+gap)/(min+gap)));
+  tl.style.setProperty('--tl-k',String(n<=most?n:Math.ceil(n/Math.ceil(n/most))));
 }
 // a log row's sell, where it moved a weight: the sell of that name and step among the positions held and cleared. It
 // says what share of the position went, what it returned on what it sold, and what it brought the account
@@ -2626,8 +2706,8 @@ function drawEquity(){
   // screen pixels (see Z)
   eqRaw=box.clientWidth;
   const W=Math.max(280,box.clientWidth),H=Math.max(200,box.clientHeight);
-  // Chart text is 13px on a full-size page and grows, up to 1.35 times, while the page is scaled down, so the figures
-  // stay as legible as the layout allows; the same factor reaches the text styles as the variable --tz.
+  // Chart text is 13px. TZ was the factor it grew by, up to 1.35 times, while the page was scaled down; it reads 1 now,
+  // and the same factor reaches the text styles as the variable --tz
   const fs=13*TZ();
   const vals=pts.flatMap(p=>[p.pf,p.bm]);
   let lo=Math.min(...vals),hi=Math.max(...vals); const span=Math.max(hi-lo,1); lo-=span*.18; hi+=span*.18;
@@ -2691,10 +2771,16 @@ function drawEquity(){
     const gap=8,over=ay-8-lh-th;
     // under a stretch that reaches the plot's right edge, the closing figures stand where the lines end
     const rows=x=>{const [lo,hi]=lineYs(x-3,x+capW+3),low=x+capW+3>ex-5?Math.max(hi,ey+th,bmY+th,eb+th):hi;return [ty+22,over,low+gap+th,lo-gap-lh-th];};
-    let cx,cy;
+    let cx,cy,noRoom=false;
     for(const x of [Math.min(tx+10,W-8-capW),tx-10-capW,W-8-capW,padL+8]){ for(const y of rows(x)){ if(free(x,y)){cx=x;cy=y;break;} } if(cx!==undefined) break; }
-    if(cx===undefined){cx=Math.min(Math.max(tx+10,padL+8),W-8-capW);cy=Math.min(Math.max(ty+22,padT+th+3),H-padB/2-2*th-6-lh);}
-    cap=`<text class="mkl down" x="${f(cx)}" y="${f(cy)}" dominant-baseline="central">${cap1}</text><text class="mks down" x="${f(cx)}" y="${f(cy+lh)}" dominant-baseline="central">${cap2}</text>`;
+    if(cx===undefined){
+      // no free place: by the trough. On a chart as narrow as a phone's the caption is nearly as wide as the plot, so it
+      // is marked for the ground the stylesheet gives it there, and kept short of the closing figures where it can be
+      const narrow=W-padL-padR<480;
+      cx=Math.min(Math.max(tx+10,padL+8),narrow?Math.max(padL+8,ex-5-capW):W-8-capW); cy=Math.min(Math.max(ty+22,padT+th+3),H-padB/2-2*th-6-lh); noRoom=true;
+    }
+    const ground=noRoom?' v4-cap-over':'';
+    cap=`<text class="mkl down${ground}" x="${f(cx)}" y="${f(cy)}" dominant-baseline="central">${cap1}</text><text class="mks down${ground}" x="${f(cx)}" y="${f(cy+lh)}" dominant-baseline="central">${cap2}</text>`;
   }
   s+=`<path class="bm" d="${path(pts.map(p=>p.bm))}"/><path class="pf" d="${path(pts.map(p=>p.pf))}"/>`;
   s+=`<circle class="dotp" cx="${f(ex)}" cy="${f(ey)}" r="3.5"/><circle class="dotb" cx="${f(ex)}" cy="${f(eb)}" r="3"/>`;
@@ -2844,6 +2930,7 @@ function spy(){
 addEventListener('scroll',spy,{passive:true});
 addEventListener('resize',spy);
 new ResizeObserver(()=>{ const w=$('#eqBox').clientWidth; if(w&&w!==eqRaw&&state.view&&state.view.pts.length>1) drawEquity(); }).observe($('#eqBox'));
+new ResizeObserver(()=>fitTimeline()).observe($('.tl-wrap'));
 new ResizeObserver(()=>{ const t=$('.mkt-body'),w=t.clientWidth,h=t.clientHeight; if(w&&h&&(w!==mktW||h!==mktH)){ mktW=w; mktH=h; MKT.forEach(m=>drawTile(m.id)); } }).observe($('.mkt-body'));
 
 /* link to the admin mockup: follow its saved record and re-read it whenever that tab saves */
