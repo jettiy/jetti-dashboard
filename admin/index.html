@@ -357,6 +357,88 @@ body[data-scene="api"] .scene-api,body[data-scene="pos"] .scene-pos,body[data-sc
 .chk-pill.bad{border-color:var(--up);color:var(--up)}
 .chk-pill.info{border-color:var(--down);color:var(--down)}
 .chart-hint{font-size:var(--fs-12);line-height:1.5;color:var(--muted)}
+/* Operations, comparison and the member disclosure draft */
+body[data-scene="home"] .scene-home{display:block}
+body[data-scene="home"] #barTitle{display:none}
+.ops-title,.ops-alert,.ops-pair,.trade-options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.ops-title{margin-bottom:18px}
+.ops-title h2{font-size:var(--fs-25);letter-spacing:-.04em}
+.ops-title .hint{margin-top:2px}
+.ops-alert{padding:16px 20px;border:1px solid #604622;background:#241e15;color:var(--amber);border-radius:var(--r-2);margin-bottom:16px}
+.ops-alert.ready{border-color:#28463c;background:#12221d;color:#88d8ba}
+.ops-alert h2{font-size:var(--fs-14)}
+.ops-alert p,.ops-explain,.ops-foot{font-size:12px;margin-top:5px;color:var(--ink2);overflow-wrap:anywhere}
+.ops-explain{line-height:1.75;margin:12px 0}
+.ops-foot{padding:13px 20px;border-top:1px solid var(--line);margin:0;color:var(--muted)}
+.ops-grid{display:grid;gap:16px;grid-template-columns:1.08fr 1fr;align-items:start}
+.ops-grid>.panel+.panel{margin:0}
+.ops-pair{padding:13px 20px;gap:6px 14px;overflow-wrap:anywhere}
+.ops-pair+.ops-pair{border-top:1px solid var(--line)}
+.ops-pair>span{display:inline-flex;align-items:center;gap:9px;color:var(--ink2)}
+.ops-pair svg{flex:none}
+.ops-pair.ok svg{color:#88d8ba}
+.ops-pair.waiting svg,.ops-warn{color:var(--amber)}
+.ops-pair b{font-size:14px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+.ops-pair small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+#opsCopies,#trImpact,#opsMember,#memoView{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#opsCopies>div,#trImpact>div,#memoView>section{padding:14px 16px;background:var(--panel2);border-radius:var(--r-1);min-width:0;overflow-wrap:anywhere}
+#opsCopies span,#trImpact span,#memoView section span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+#opsCopies p{font-size:12px;color:var(--ink2);margin-top:5px}
+#opsComparison{margin-bottom:16px}
+#opsStats .n small{font-size:14px;margin-left:5px;font-family:var(--font-sans);font-weight:500;color:var(--ink2)}
+#opsMember .ops-pair,#draftPreview .ops-pair{padding:8px 0;align-items:baseline}
+#opsMember .ops-pair{border-top:none;padding:4px 0;display:grid;gap:4px}
+#opsMember .ops-pair>span{font-size:12px;color:var(--muted)}
+#trImpact{grid-template-columns:repeat(4,minmax(0,1fr));font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px}
+#trImpact:not(:has(div)){display:block;color:var(--amber)}
+#trImpact b{color:var(--ink)}
+.trade-options label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.trade-options input{accent-color:var(--amber);width:17px;height:17px}
+.bar #linkNote{white-space:normal}
+#memoView{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+#memoView section p{margin-top:12px;white-space:pre-wrap}
+#memoView section h3{font-size:14px;color:var(--ink)}
+.ops-title .actions,.ops-alert .actions,.trade-options .actions{margin:0}
+.ops-alert .btn,.ops-alert .btn:hover{border-color:currentColor}
+.ops-alert .btn:disabled{opacity:.45}
+#trForm .field,.panel-b,.field,.panel-h,.panel-b .actions,.panel-b input,.form .wide,.bar .st{min-width:0}
+#logTbl td:last-child{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:1120px){
+  .shell{--rail:164px}
+  .rail{align-items:stretch;padding:20px 10px;overflow:auto}
+  .rail .mark{margin:0 8px}
+  .rail .nav a,.rail .foot a{display:flex;justify-content:flex-start;align-items:center;gap:10px;width:100%;padding:0 12px;font-size:13px}
+  .rail .nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+  .rail .nav a span,.rail .foot a span{position:static;opacity:1;translate:none;color:inherit;background:transparent;padding:0}
+}
+@media(max-width:960px){
+  #trImpact,#opsMember{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ops-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:759px){
+  #opsCopies,#memoView{grid-template-columns:minmax(0,1fr)}
+  .ops-alert,.ops-pair{padding:14px}
+  .ops-title h2{font-size:20px}
+  .ops-title .btn,.ops-alert .btn,.trade-options label,.trade-options .btn{min-height:40px}
+  .rail .nav a{padding:0 8px;gap:5px;min-height:40px}
+  .rail .mark,.rail .foot{display:none}
+  #opsStats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #opsStats>div{padding:12px 10px}
+  #opsStats>div+div{border-top:0;border-left:1px solid var(--line)}
+  #opsStats .n{font-size:20px}
+  #opsStats .n small{font-size:12px}
+  .ops-pair,.ops-pair b{font-size:13px}
+  #trImpact{gap:8px}
+  #trImpact>div{padding:10px}
+  .bar .st{margin-left:0}
+  .field :is(input,select,textarea){font-size:16px}
+}
+@media(max-width:420px){
+  #opsMember{grid-template-columns:1fr}
+  #opsMember .ops-pair{display:flex}
+  .code-now,.code-new{flex-wrap:wrap}
+  .code-now input,.code-new input{flex-basis:100%}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* The hosted administrator page only: the gate that asks for the administrator's password before anything of the record
@@ -390,12 +472,13 @@ body.gated{overflow:hidden}
     <aside class="rail">
       <a class="mark" href="#view" aria-label="여의도제티 관리자 대시보드"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><rect x="2" y="10" width="3" height="6" rx="1"/><rect x="7.5" y="6" width="3" height="10" rx="1"/><rect x="13" y="2" width="3" height="14" rx="1"/></svg></a>
       <nav class="nav" id="nav" aria-label="관리 메뉴">
-        <a href="#view" data-scene="api" aria-current="page"><span>연결 · 발행</span></a>
+        <a href="#view" data-scene="home" aria-current="page"><span>운영 현황</span></a>
         <a href="#view" data-scene="pos"><span>포지션</span></a>
         <a href="#view" data-scene="trades"><span>매매 로그</span></a>
         <a href="#view" data-scene="memo"><span>전략 메모</span></a>
         <a href="#view" data-scene="disclosure"><span>공개 설정</span></a>
-        <a href="#view" data-scene="logs"><span>동기화 기록</span></a>
+        <a href="#view" data-scene="logs"><span>발행 기록</span></a>
+        <a href="#view" data-scene="api"><span>연결 · 발행</span></a>
       </nav>
       <div class="foot">
                 <a href="https://jettiy.github.io/jetti-dashboard/" target="_blank" rel="noopener"><span>멤버 대시보드 열기</span></a>
@@ -406,12 +489,34 @@ body.gated{overflow:hidden}
       <header class="bar">
         <p class="brand">여의도제티<span>관리자</span></p>
         <h1 id="barTitle">연결 · 발행</h1>
-        <span class="hint" id="linkNote">사이트 관리자 · 저장하면 2분 안에 멤버 대시보드에 반영</span>
+        <span class="hint" id="linkNote" role="status">회원 기록 확인 중</span>
         <div class="st" id="barChips"></div>
         <div class="bar-risk" id="barRisk" aria-label="포트폴리오 리스크 요약"></div>
       </header>
 
       <main class="view" id="view">
+        <section class="scene scene-home" aria-label="운영 현황">
+          <div class="ops-title"><div><h2>운영 현황</h2><p id="opsAsOf" class="hint"></p></div>
+            <div class="actions"><button type="button" class="btn" id="opsRefresh">상태 확인</button><button type="button" class="btn primary" id="opsAdd">체결 등록</button></div>
+          </div>
+          <section id="opsAlert" class="ops-alert" aria-live="polite">
+            <div><h2 id="opsHeadline">기록 대조 중</h2><p id="opsDetail"></p></div>
+            <div class="actions"><button type="button" id="opsDiff" class="btn sm" aria-expanded="false" aria-controls="opsComparison">사본 비교</button><button type="button" class="btn sm" data-open="api">연결 설정</button></div>
+          </section>
+          <section id="opsComparison" class="panel" hidden>
+            <div class="panel-h"><h2>사본 비교</h2><span class="hint">봉인 시각과 공통 기록을 대조합니다. 관리자 수량과 메모는 별도로 보존합니다.</span></div>
+            <div class="panel-b"><div id="opsCopies"></div><p id="opsDifference" class="ops-explain"></p>
+              <div class="actions"><button type="button" class="btn primary" hidden id="opsAccept">회원 기록을 편집 기준으로 확인</button><button type="button" class="btn" id="opsReload">최신 기록 다시 열기</button></div>
+            </div>
+          </section>
+          <section id="opsStats" class="strip" aria-label="현재 편집 기준"></section>
+          <p id="opsPrivacy" class="ops-explain ops-warn" hidden>공개 시세의 출처 목록에 포지션과 일치하는 종목 코드가 있습니다. 공개 시세 생성 방식을 점검하세요.</p>
+          <div class="ops-grid">
+            <section class="panel"><div class="panel-h"><h2>회원 사이트 반영</h2><button type="button" class="btn sm ml" data-open="logs">발행 기록</button></div><ol id="opsSteps"></ol><p class="ops-foot" id="opsHint"></p></section>
+            <section class="panel"><div class="panel-h"><h2>최근 체결</h2><span class="hint" id="opsLast"></span><button type="button" class="btn sm ml" data-open="trades">전체 보기</button></div><div id="opsRecent"></div></section>
+          </div>
+          <section class="panel mt"><div class="panel-h"><h2>회원 화면 요약</h2><span class="hint">현재 배포본</span><button type="button" class="btn sm ml" data-open="disclosure">공개 미리보기</button></div><div class="panel-b" id="opsMember"></div></section>
+        </section>
         <section class="scene scene-api" aria-labelledby="apiH">
           <h2 class="sr-only" id="apiH">연결 · 발행</h2>
           <div class="strip" id="apiStrip"></div>
@@ -449,7 +554,7 @@ body.gated{overflow:hidden}
                   <div class="actions"><span class="msg" id="codeMsg" role="status"></span></div>
                   <div class="field mt"><label>발행 폴더</label>
                     <div class="actions"><button type="button" class="btn" id="pubFolder">폴더 연결</button><button type="button" class="btn" id="pubAllow" hidden>쓰기 허용</button><button type="button" class="btn" id="pubNow">지금 발행</button><span class="msg" id="pubMsg" role="status"></span></div>
-                    <p class="hint wide" id="pubPath">연결할 폴더는 C:\Users\USER\Desktop\trader\site 입니다. 연결하면 이 PC에서 저장할 때마다 기록 파일이 쓰이고, 2분 안에 사이트에 올라갑니다. 이 화면에서 추가한 종목은 GitHub의 다음 시세 갱신부터 따라갑니다.</p></div>
+                    <p class="hint wide" id="pubPath">이 PC의 trader 폴더 안에서 site를 선택하세요. 연결만으로 발행되지 않습니다. 기록을 저장한 후 운영 현황에서 회원 사이트 반영 여부를 확인하세요.</p></div>
                   <div class="actions"><button type="button" class="btn" id="lockOut">이 기기에서 잠그기</button><span class="hint">다음에 열 때 비밀번호를 다시 묻습니다.</span></div>
                   </div>
                 </div>
@@ -523,7 +628,9 @@ body.gated{overflow:hidden}
               <div class="field" data-f="price"><label for="tPrice">체결가</label><input id="tPrice" class="v" inputmode="decimal"><p class="err">체결가를 입력하세요</p></div>
               <div class="field" data-f="qty"><label for="tQty">수량 · 선택</label><input id="tQty" class="v" inputmode="numeric"><p class="err">1 이상의 수량을 입력하세요</p></div>
               <div class="field" data-f="w"><label for="tW" id="tWLab">매수 비중 (%) · 선택</label><input id="tW" class="v" inputmode="decimal" placeholder="예: 18.9" autocomplete="off" aria-describedby="tWHint"><p class="err">0보다 큰 숫자를 입력하세요 (매도 비율은 100 이하)</p><p class="hint wide" id="tWHint"></p></div>
-              <p class="hint wide chart-hint">체결을 기록하면 다음 시세 갱신 뒤 그 날의 1년 일봉 스냅샷이 회원 페이지의 체결 기록에 붙습니다.</p>
+              <div class="wide trade-options"><label><input type="checkbox" id="trOnly"> 로그만 기록 · 비중과 현금 유지</label><div id="trQuick" class="actions" hidden><button type="button" class="btn sm" data-share="25">25%</button><button type="button" class="btn sm" data-share="50">50%</button><button type="button" class="btn sm" data-share="75">75%</button><button type="button" class="btn sm" data-share="100">전량</button></div></div>
+              <div id="trImpact" class="wide" role="status"></div>
+              <p class="hint wide chart-hint">체결 기록이 발행된 뒤 일봉과 매매 표식이 갱신됩니다. 같은 날짜의 분할 체결은 차수를 구분하세요.</p>
               <div class="actions wide"><button type="button" class="btn primary" id="trSave">기록에 추가</button><button type="button" class="btn" id="trCancel">취소</button></div>
             </form>
             <div class="tbl-wrap"><table class="tbl" id="trTbl"></table></div>
@@ -601,10 +708,12 @@ body.gated{overflow:hidden}
                   <fieldset class="fs dis-tab"><legend>체결 기록 탭</legend>
                     <label class="choice"><input type="checkbox" name="show" value="trades" checked><span><b>체결 기록 · 체결 일봉 · 종목별 매매</b><span class="hint">월별 체결 목록, 각 체결의 1년 일봉 스냅샷, 종목별 매매 차트와 곡선 체결 포인트를 함께 보입니다.</span></span></label>
                   </fieldset>
-                  <div class="actions"><button type="button" class="btn primary" id="disSave">저장</button><button type="button" class="btn" id="disReset">되돌리기</button><span class="msg" id="disMsg" role="status"></span></div>
+                  <div class="actions"><button type="button" class="btn primary" id="disSave">공개 범위 적용</button><button type="button" class="btn" id="disReset">되돌리기</button><span class="msg" id="disMsg" role="status"></span></div>
                 </div>
               </section>
               <section class="panel">
+                <div class="panel-h"><h2>공개 미리보기</h2><span id="draftCount" class="hint"></span></div>
+                <div class="panel-b" id="draftPreview" aria-live="polite"></div>
                 <div class="panel-h"><h2>고정 규칙</h2></div>
                 <ul class="rules pad">
                   <li>체결된 매매만 공개하고 미체결 주문은 공개하지 않습니다.</li>
@@ -626,7 +735,7 @@ body.gated{overflow:hidden}
 
         <section class="scene scene-logs" aria-labelledby="logH">
           <div class="panel">
-            <div class="panel-h"><h2 id="logH">동기화 기록</h2><span class="hint" id="logSum"></span><div class="chips" id="logChips" role="group" aria-label="결과별 보기"></div></div>
+            <div class="panel-h"><h2 id="logH">발행 기록</h2><span class="hint" id="logSum"></span><div class="chips" id="logChips" role="group" aria-label="결과별 보기"></div><button type="button" data-open="home" class="btn sm ml">운영 현황</button></div>
             <div class="tbl-wrap"><table class="tbl" id="logTbl"></table></div>
           </div>
         </section>
@@ -644,7 +753,7 @@ body.gated{overflow:hidden}
       <div class="field mt"><label for="fSearch">종목 검색</label><input id="fSearch" placeholder="종목명 또는 코드" autocomplete="off"><div class="res" id="res"></div>
         <button type="button" class="own-open" id="ownOpen" aria-expanded="false" aria-controls="ownRow">목록에 없는 종목 · 코드로 직접 넣기</button>
         <div class="own" id="ownRow" hidden>
-          <div class="own-fields"><input id="fOwnName" placeholder="종목 이름 · 비워 두면 코드가 이름이 됩니다" autocomplete="off" aria-label="종목 이름"><input id="fOwnCode" class="v" placeholder="코드 (예: YINN)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="종목 코드"><button type="button" class="btn" id="ownPick">이 종목으로 진행</button></div>
+          <div class="own-fields"><input id="fOwnName" placeholder="종목 이름 · 비워 두면 코드가 이름이 됩니다" autocomplete="off" aria-label="종목 이름"><input id="fOwnCode" class="v" placeholder="영문·숫자 코드" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="종목 코드"><button type="button" class="btn" id="ownPick">이 종목으로 진행</button></div>
           <p class="err" id="ownErr" role="alert"></p>
           <p class="hint">위에서 고른 자산군·시장에 있는 종목의 코드입니다. 현재가는 처음 한 번 직접 넣고, 그 뒤의 시세는 갱신 때 저절로 읽힙니다.</p>
         </div></div>
@@ -665,25 +774,6 @@ body.gated{overflow:hidden}
   </div>
 </div>
 
-<!-- 매도: what a sell took off a position held — which position, what share of it, at what price, on what day. What it will
-     do is shown as it is typed; recorded, it is a sell row of the 매매 로그 and does to the position what such a row does
-     (app.js, recordSell) -->
-<div class="modal" id="sellModal" hidden>
-  <div class="box sm-box" role="dialog" aria-modal="true" aria-labelledby="sellH">
-    <div class="box-h"><h2 id="sellH">매도</h2><button type="button" class="btn sm" id="sellClose">닫기</button></div>
-    <form class="form" id="sellForm" novalidate>
-      <div class="field wide"><label for="sPos">종목 · 보유 비중</label><select id="sPos"></select></div>
-      <div class="field wide" data-f="share"><label for="sShare">매도 비율 (%) · 보유분 기준</label><input id="sShare" class="v" inputmode="decimal" placeholder="예: 30 · 100은 전량" autocomplete="off" aria-describedby="sShareHint"><p class="err">0보다 큰 비율을 입력하세요 (100 이하)</p>
-        <div class="chips" id="sQuick" role="group" aria-label="매도 비율 바로 넣기" style="margin-left:0"><button type="button" class="btn" data-s="25">25%</button><button type="button" class="btn" data-s="50">50%</button><button type="button" class="btn" data-s="75">75%</button><button type="button" class="btn" data-s="100">전량</button></div></div>
-      <div class="field" data-f="price"><label for="sPrice" id="sPriceLab">체결가</label><input id="sPrice" class="v" inputmode="decimal" autocomplete="off"><p class="err">체결가를 입력하세요</p></div>
-      <div class="field" data-f="date"><label for="sDate">체결일</label><input id="sDate" type="date"><p class="err">체결일을 입력하세요</p></div>
-      <div class="picked wide" id="sPicked"></div>
-      <p class="hint wide chart-hint">체결을 기록하면 다음 시세 갱신 뒤 그 날의 1년 일봉 스냅샷이 회원 페이지의 체결 기록에 붙습니다.</p>
-    </form>
-    <div class="box-f"><span class="hint" id="sellMsg" role="status"></span><button type="button" class="btn" id="sellCancel">취소</button><button type="button" class="btn primary" id="sellSave">매도 기록</button></div>
-  </div>
-</div>
-
 <div class="modal" id="confirm" hidden>
     <div class="box sm-box" role="alertdialog" aria-modal="true" aria-labelledby="cfH" aria-describedby="cfP">
       <div class="box-h"><h2 id="cfH">확인</h2></div>
@@ -700,7 +790,7 @@ body.gated{overflow:hidden}
 (() => {
 'use strict';
 
-const UNDATED_DAY='2026-11-19'; // Anthropic's first fill has no date on record: read as its first quoted day
+const UNDATED_DAY='2026-11-19'; // Fallback for legacy entries without a recorded day.
 
 
 // the dates of a position's fills and of its sells, read off the log's rows of that name: a row's step number dates the
@@ -791,6 +881,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 // the two forms of the page (build-admin.js): the local archive, and the administrator's page on the site — told by
 // the body's data-hosted attribute, which carries no value
 const HOSTED='hosted' in document.body.dataset;
+const PRACTICE=false;
 const int=n=>Math.round(n).toLocaleString('en-US');
 const sgn=(n,d=1)=>{const r=Math.round(n*10**d)/10**d;return (r>0?'+':r<0?MINUS:'')+Math.abs(r).toFixed(d);};
 const pct=(n,d)=>sgn(n,d)+'%';
@@ -804,6 +895,7 @@ const RATE={usd:1342.6,cny:198,hkd:183,jpy:9.5};
 
 const S='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
 const ICON={
+  home:S+'<path d="M2 7.5 8 2l6 5.5V14H9.7V9.5H6.3V14H2Z"/></svg>',
   link:S+'<path d="M6.5 9.5 9.5 6.5"/><path d="M7.5 4.5 9 3a2.8 2.8 0 0 1 4 4L11.5 8.5"/><path d="M8.5 11.5 7 13a2.8 2.8 0 0 1-4-4L4.5 7.5"/></svg>',
   rows:S+'<path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8"/><path d="M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01"/></svg>',
   swap:S+'<path d="M4 6h8.5M10.5 3.5 13 6l-2.5 2.5M12 10.5H3.5M5.5 8 3 10.5 5.5 13"/></svg>',
@@ -816,8 +908,8 @@ const ICON={
   dot:S+'<circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg>'
 };
 
-const TITLES={api:'연결 · 발행',pos:'포지션',trades:'매매 로그',memo:'전략 메모',disclosure:'공개 설정',logs:'동기화 기록'};
-const NAVI={api:'link',pos:'rows',trades:'swap',memo:'note',disclosure:'eye',logs:'clock'};
+const TITLES={home:'운영 현황',api:'연결 · 발행',pos:'포지션',trades:'매매 로그',memo:'전략 메모',disclosure:'공개 설정',logs:'발행 기록'};
+const NAVI={home:'home',api:'link',pos:'rows',trades:'swap',memo:'note',disclosure:'eye',logs:'clock'};
 const CLS={kr:'국내주식',etf:'ETF',fut:'선물',ov:'해외주식'};
 const ST={hold:'유지',build:'구축 중',trim:'감량 중',watch:'관찰',closed:'청산'};
 const MKT={ov:['미국','중국','홍콩','일본'],fut:['국내 지수선물','국내 주식선물','해외선물']};
@@ -829,25 +921,11 @@ let LOGS=[];
 
 // Sample instrument list for the search step: names and codes are real instruments, prices are samples.
 const I=(n,c,cls,m,px,cur)=>({n,c,cls,m,px,rate:cur?RATE[cur]:0,ccy:cur?cur.toUpperCase():''});
-const INST=[
-  I('삼성전자','005930','kr','코스피',78300),I('SK하이닉스','000660','kr','코스피',231500),I('삼성바이오로직스','207940','kr','코스피',748000),
-  I('기아','000270','kr','코스피',104000),I('NAVER','035420','kr','코스피',213000),I('LG에너지솔루션','373220','kr','코스피',330000),
-  I('HMM','011200','kr','코스피',24150),I('현대차','005380','kr','코스피',268500),I('카카오','035720','kr','코스피',62400),
-  I('셀트리온','068270','kr','코스닥',182300),I('에코프로비엠','247540','kr','코스닥',1875000),
-  I('KODEX 코스닥150레버리지','233740','etf','코스피',3930),I('KODEX 200','069500','etf','코스피',42150),I('KODEX 골드선물(H)','305080','etf','코스피',17250),I('TIGER 미국나스닥100','133690','etf','코스피',58200),
-  I('KODEX 인버스','114800','etf','코스피',6120),I('TIGER 500 S&P500','153130','etf','코스피',23400),
-  I('코스피200 선물 26년 12월','101ZS000','fut','국내 지수선물',351.05),
-  I('나스닥100 선물 12월','NQZ6','fut','해외선물',24315,'usd'),I('WTI 원유 선물 12월','CLZ6','fut','해외선물',61.84,'usd'),I('금 선물 12월','GCZ6','fut','해외선물',4312.6,'usd'),
-  I('알리바바','BABA','ov','미국',86.04,'usd'),I('TQQQ','TQQQ','ov','미국',49.10,'usd'),I('넷이즈','NTES','ov','미국',103.20,'usd'),I('앱러빈','APP','ov','미국',373.92,'usd'),I('엔트로픽','ANT','ov','미국',87.64,'usd'),
-  I('애플','AAPL','ov','미국',234.56,'usd'),I('마이크로소프트','MSFT','ov','미국',412.30,'usd'),I('엔비디아','NVDA','ov','미국',141.70,'usd'),I('테슬라','TSLA','ov','미국',388.12,'usd'),
-  I('구이저우 마오타이','600519','ov','중국',1482.00,'cny'),I('CATL','300750','ov','중국',275.40,'cny'),I('BYD','002594','ov','중국',98.60,'cny'),
-  I('텐센트','00700','ov','홍콩',412.80,'hkd'),I('알리바바그룹','9988','ov','홍콩',118.40,'hkd'),I('메이투안','3690','ov','홍콩',168.20,'hkd'),I('샤오미','1810','ov','홍콩',31.45,'hkd'),
-  I('도요타','7203','ov','일본',2845,'jpy'),I('소니그룹','6758','ov','일본',3120,'jpy')
-];
+const INST=[];
 
 
 // `acct` is false until the account number is saved; the key itself is on file and was verified.
-const st={scene:'api',api:'ok',acct:false,acctNo:'',env:'real',editing:false,posFilter:'all',editId:null,pick:null,cls:'kr',mkt:'',own:false,logFilter:'all',emergency:false,mode:'edit',last:'11.24 14:37',next:'14:42',check:'idle',px:'idle'};
+const st={scene:'home',api:'ok',acct:false,acctNo:'',env:'real',editing:false,posFilter:'all',editId:null,pick:null,cls:'kr',mkt:'',own:false,logFilter:'all',emergency:false,mode:'edit',last:'11.24 14:37',next:'14:42',check:'idle',px:'idle'};
 let lastFocus=null,onYes=null;
 // Account total in won (0 = not entered yet), and the untouched record that "기록 초기화" returns to.
 // HISTORY holds the account totals the admin records each day; the member page turns them into the return curve.
@@ -918,7 +996,7 @@ const avgOf=p=>{ const m=moneyOf(p); return m?m.reduce((a,b)=>a+b,0)/m.reduce((a
 const sellOf=s=>s&&typeof s==='object'?s:{px:+s||0,w:0,share:null};
 const sellList=p=>(Array.isArray(p.sells)?p.sells:[]).map(sellOf);
 // the dates of a position's fills and sells by step, off the log's rows; a sell with no date is today
-const rowDate=(name,side,step)=>{ const t=TRADES.find(x=>x.name===name&&x.side===side&&x.step===step); return t&&/^\d{2}\.\d{2}$/.test(t.d)?'2026-'+t.d.replace('.','-'):''; };
+const rowDate=(name,side,step)=>{const t=TRADES.find(x=>x.name===name&&x.side===side&&x.step===step);return t?tradeDay(t):'';};
 // a sell's place in a position's sells: by the step number it was entered with, where it has one — the rows before it
 // may have been corrected or deleted — and by its place otherwise, as older records have it
 const stepNo=s=>parseInt(s,10)||1;
@@ -973,7 +1051,7 @@ function renderPos(){
   if(!chips.some(o=>o.k===st.posFilter)) st.posFilter='all';
   // the list by weight, the largest first, as the member page's table lists them; the record keeps its own order
   const list=POS.filter(p=>st.posFilter==='all'||srcOf(p)===st.posFilter).sort((a,b)=>(+b.w||0)-(+a.w||0)), sw=sumW(), cashW=100-sw;
-  $('#posCount').textContent=`${POS.length}건 · 멤버 화면과 같은 수치`;
+  $('#posCount').textContent=`${POS.length}건 · 현재 편집 기준`;
   $('#sumAmt').textContent=sw.toFixed(1)+'%'+wonText(sw);
   $('#cashAmt').textContent=(cashW<0?MINUS:'')+Math.abs(cashW).toFixed(1)+'%'+wonText(cashW);
   $('#cashAmt').classList.toggle('bad',cashW<0);
@@ -1006,7 +1084,7 @@ function openConfirm(title,text,fn){ $('#cfH').textContent=title; $('#cfP').text
 // percent of the account: both together say how much of the position each tranche is
 function renderFills(){ const n=+$('#fPlan').value; $('#fills').innerHTML=Array.from({length:n},(_,i)=>`<div class="field"><label for="fill${i+1}">${i+1}차 체결가</label><div class="pair"><input id="fill${i+1}" class="v" inputmode="decimal" placeholder="미체결" aria-label="${i+1}차 체결가"><input id="fillw${i+1}" class="v" inputmode="decimal" placeholder="비중 %" aria-label="${i+1}차 매수 비중"></div></div>`).join(''); }
 // The search knows the sample list alone — some forty well-known names and codes — so most of what is traded is not to be
-// found by it (2026-12-01: YINN). An instrument off the list is put in by its code instead: the class and market picked
+// found by it. An instrument off the list is put in by its code instead: the class and market picked
 // above place it, and its currency follows the market; the refresh follows any code they place. Its price is typed once,
 // with the position, and read by the refresh from then on
 const OWN_CCY={미국:'usd',중국:'cny',홍콩:'hkd',일본:'jpy','해외선물':'usd'};
@@ -1019,12 +1097,19 @@ function ownOpenNow(){
 function renderOwn(){ $('#ownRow').hidden=!st.own; $('#ownOpen').setAttribute('aria-expanded',String(!!st.own)); }
 function ownPick(){
   const code=$('#fOwnCode').value.trim().toUpperCase(), name=$('#fOwnName').value.trim()||code, err=$('#ownErr');
-  if(!/^[A-Z0-9]{1,10}$/.test(code)){ err.textContent='코드는 영문과 숫자만, 10자 이내로 넣으세요 (예: YINN, 233740).'; $('#fOwnCode').focus(); return; }
+  if(!/^[A-Z0-9]{1,10}$/.test(code)){ err.textContent='코드는 영문과 숫자만, 10자 이내로 넣으세요.'; $('#fOwnCode').focus(); return; }
   const cur=OWN_CCY[st.mkt]||'';
   st.pick={n:name,c:code,cls:st.cls,m:st.mkt,ccy:cur?cur.toUpperCase():'',rate:cur?RATE[cur]:0,px:null,own:true};
   err.textContent=''; $('#fCur').value=''; $$('#posForm .field').forEach(f=>f.classList.remove('bad')); renderModal(); $('#fCur').focus();
 }
 function renderRes(){
+  if(HOSTED){
+    INST.length=0;
+    for(const p of allPositions()){
+      if(!p.code||INST.some(i=>i.c===p.code))continue;
+      INST.push({n:p.name,c:String(p.code),cls:p.cls,m:p.mkt,px:curOf(p),ccy:p.ccy,rate:p.rate});
+    }
+  }
   const q=$('#fSearch').value.trim().toLowerCase(), list=INST.filter(i=>i.cls===st.cls&&(!MKT[st.cls]||i.m===st.mkt)&&(!q||i.n.toLowerCase().includes(q)||i.c.toLowerCase().includes(q)));
   $('#res').innerHTML=list.length?list.slice(0,8).map(i=>`<button type="button" data-c="${i.c}" aria-pressed="${!!st.pick&&st.pick.c===i.c}"><span><b>${esc(i.n)}</b></span><span class="v">${i.c}</span><span>${i.m}</span></button>`).join('')+(list.length>8?`<p class="none">검색어를 더 구체적으로 입력하세요 (상위 8건만 보여 줍니다)</p>`:''):'<p class="none">목록에 없는 종목입니다. 아래에서 코드로 직접 넣으세요.</p>';
   // nothing found: the way in opens by itself, with what was typed as the code where it can be one
@@ -1067,6 +1152,15 @@ function savePos(){
   if(known&&known!==fills.length){ say('차수별 비중은 체결된 차수에 모두 넣거나 모두 비워 두세요.'); return; }
   const base={name:st.pick.n,code:st.pick.c,cls:st.pick.cls,mkt:st.pick.m||'코스피',w,q:q>0?q:null,cur,prev:prev>0?prev:undefined,st:stv,steps:plan,fills,mw:known?fills.map((_,i)=>ws[i]):undefined,sector:$('#fSector').value.trim()||null,memo:$('#fMemo').value.trim()};
   const money={ccy:st.pick.ccy||undefined,rate:st.pick.rate||undefined};
+  if(old&&TRADES.some(t=>t.name===old.name)&&(base.name!==old.name||base.code!==old.code||stable(base.fills)!==stable(old.fills)||stable(base.mw)!==stable(old.mw))){
+    say('체결이 연결된 종목입니다. 종목과 단가 변경은 매매 로그의 정정을 이용하세요.');return;
+  }
+  if(!old&&POS.some(p=>p.name===base.name||p.code===base.code)){say('보유 중인 종목입니다. 추가 매수는 체결 등록을 이용하세요.');return;}
+  if(!old&&CLOSED.some(p=>p.name===base.name)){
+    const name=base.name;let n=2;
+    while(allPositions().some(p=>p.name===name+' ('+n+'회차)'))n++;
+    base.name=name+' ('+n+'회차)';
+  }
   // a position's sells stay with it through an edit here
   if(old) Object.assign(old,base,money,{sells:stv==='trim'?(old.sells||[cur]):old.sells});
   else POS.push({id:Date.now(),src:'manual',...money,...base,sells:stv==='trim'?[cur]:undefined});
@@ -1078,176 +1172,261 @@ function savePos(){
 let fillChartKeys=null;
 const rowPx=t=>parseFloat(String(t.px).replace(/[$,]/g,''));
 function renderTrades(){
-  $('#tPos').innerHTML=POS.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.code})</option>`).join('');
+  if($('#trForm').hidden)$('#tPos').replaceChildren();
   // a log row's sell, where it moved a weight: that sell among its position's (the member page's soldOf), with its return on what it sold and what it brought the account
   const scale=accountScale(), sold=(t)=>{ const p=[...POS,...CLOSED].find(x=>x.name===t.name); if(!p||t.side!=='sell') return null; const all=soldOf(p), s=all&&all.sells.find(x=>x.step===t.step); return s?{ret:s.ret,real:s.pl}:null; };
   const hasCharts=fillChartKeys instanceof Set;
   const heads=['체결일','종목','구분','차수','체결가','수량','비중 · 비율','매도손익','등록 경로',...(hasCharts?['일봉']:[]),'작업'];
   $('#trTbl').innerHTML='<caption class="sr-only">매매 로그</caption><thead><tr>'+heads.map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+TRADES.map((t,i)=>{ const r=sold(t);
     const ck=`${String(t.name||'').trim()}|${t.side==='sell'?'sell':'buy'}|${String(t.step||'').trim()}`;
-    const chartCell=hasCharts?`<td>${fillChartKeys.has(ck)?'<span class="tag ok">일봉 준비됨</span>':'<span class="tag">갱신 뒤 생성</span>'}</td>`:'';
-    return `<tr><td class="v">${t.d}</td><td class="nm"><b>${esc(t.name)}</b></td><td><span class="tag ${t.side==='buy'?'buy':'sell'}">${t.side==='buy'?'매수':'매도'}</span></td><td class="v">${t.step}</td><td class="r v">${t.px}</td><td class="r v">${t.q||''}</td><td class="r v">${t.side==='buy'?(t.w>0?t.w+'%':''):(t.share>0?t.share+'%':'')}</td><td class="r v ${soldClass(r)}">${r?soldHTML(r,scale):'—'}</td><td>${t.src==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td>${chartCell}<td><div class="ops"><button type="button" class="btn sm" data-tedit="${i}">수정</button><button type="button" class="btn sm" data-tdel="${i}">삭제</button></div></td></tr>`; }).join('')+'</tbody>';
+    const chartCell=hasCharts?`<td>${(HOSTED?chartState([t])?.count:fillChartKeys.has(ck))?'<span class="tag ok">일봉 준비됨</span>':'<span class="tag">갱신 뒤 생성</span>'}</td>`:'';
+    return `<tr><td class="v">${esc(tradeDay(t)?.replaceAll("-",".")||t.d)}</td><td class="nm"><b>${esc(t.name)}</b></td><td><span class="tag ${t.side==='buy'?'buy':'sell'}">${t.side==='buy'?'매수':'매도'}</span></td><td class="v">${esc(t.step)}</td><td class="r v">${esc(t.px)}</td><td class="r v">${esc(t.q||'')}</td><td class="r v">${t.side==='buy'?(t.w>0?t.w+'%':''):(t.share>0?t.share+'%':'')}</td><td class="r v ${soldClass(r)}">${r?soldHTML(r,scale):'—'}</td><td>${t.src==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td>${chartCell}<td><div class="ops"><button type="button" class="btn sm" data-tedit="${i}">수정</button><button type="button" class="btn sm" data-tdel="${i}">취소</button></div></td></tr>`; }).join('')+'</tbody>';
 }
-// the log is the fills' record: a position's 매수 rows here decide its fill prices, so a correction made here moves the
-// 평균 단가 and the member page's return curve with it. 매도 rows and names outside the position list stay log-only,
-// unless the row carries a share or a weight (see applyTrade), and a 구축 중 position whose last step is filled here
-// becomes 유지. Each tranche's money — the row's `w`, where it has one — goes with its price
-function syncFills(name,list){
-  const p=(list||POS).find(x=>x.name===name); if(!p) return;
-  const rows=TRADES.filter(t=>t.name===name&&t.side==='buy').map(t=>({n:parseInt(t.step,10)||0,px:rowPx(t),w:+t.w||0})).filter(r=>r.n>0&&r.px>0).sort((a,b)=>a.n-b.n);
-  if(!rows.length) return;
-  // what the position kept for a tranche of that step; a tranche with neither takes the average of the others
-  const kept=Array.isArray(p.mw)?p.mw:[], money=rows.map(r=>r.w>0?r.w:+kept[r.n-1]||0);
-  p.mw=money.some(x=>x>0)?money.map(x=>x>0?x:money.filter(y=>y>0).reduce((a,b)=>a+b,0)/money.filter(y=>y>0).length):undefined;
-  p.fills=rows.map(r=>r.px); p.steps=Math.max(p.steps||0,rows.length);
-  if(p.st==='build'&&p.fills.length>=p.steps) p.st='hold';
-}
-// A row's weight reaches its position. A buy's `w` is account percent bought: its tranche joins the fills with its money,
-// and the position's weight grows by it. A sell's `share` is percent of the position sold: the weight it lets go of is
-// cash from then on, and the sell is kept with the position; sold in full, the position leaves the held list for the
-// cleared one. Both are taken back by undoTrade when the row is corrected or deleted. The lists are parameters so that
-// a save can be tried on a copy first (tradeEffect)
-const heldIn=(l,name)=>l.pos.find(x=>x.name===name)||l.closed.find(x=>x.name===name);
+// The private journal lives only in the administrator's keep block. Each position
+// starts from its own pre-edit basis; replay never depends on row order in the UI.
+const clone=v=>JSON.parse(JSON.stringify(v));
 const cashOf=l=>tenths(100-l.pos.reduce((a,p)=>a+(+p.w||0),0));
-const cashW=()=>cashOf({pos:POS,closed:CLOSED});
-function applyTrade(row,l){
-  const p=heldIn(l,row.name);
-  if(row.side==='buy'){
-    if(l.pos.includes(p)){
-      // where the position keeps no money per tranche yet, the weight so far is spread evenly over what it holds
-      if(row.w>0&&!Array.isArray(p.mw)) p.mw=p.fills.map(()=>(+p.w||0)/p.fills.length);
-      if(row.w>0) p.w=tenths((+p.w||0)+row.w);
-      syncFills(row.name,l.pos);
-    }
-    return;
-  }
-  if(row.side==='sell'&&row.share>0&&l.pos.includes(p)){
-    const before=+p.w||0, letGo=row.share>=100?before:tenths(before*row.share/100);
-    p.sells=[...sellList(p),{px:rowPx(row),w:letGo,share:row.share/100,step:stepNo(row.step)}];
-    if(row.share>=100){ p.w=0; p.st='closed'; l.pos.splice(l.pos.indexOf(p),1); l.closed.push(p); }
-    else p.w=tenths(before-letGo);
-  }
-}
-function undoTrade(row,l){
-  const p=heldIn(l,row.name); if(!p) return;
-  if(row.side==='buy'&&l.pos.includes(p)){
-    if(row.w>0) p.w=Math.max(0,tenths((+p.w||0)-row.w));
-    syncFills(row.name,l.pos);
-  }
-  if(row.side==='sell'&&row.share>0){
-    const list=sellList(p), i=sellIndex(p,row.step), s=list[i];
-    // a sell still on record that took the rest of the position took this share too: the position stays cleared, and
-    // that sell carries the weight. Otherwise the weight comes back to the position — out of the cleared list, if it was
-    // in it
-    const rest=list.some((x,k)=>k!==i&&x.share>=1);
-    if(s&&s.w>0){
-      list.splice(i,1); p.sells=list;
-      if(rest&&s.share<1){ const last=list.find(x=>x.share>=1); last.w=tenths(last.w+s.w); }
-      else { p.w=tenths((+p.w||0)+s.w);
-        if(!l.pos.includes(p)){ l.closed.splice(l.closed.indexOf(p),1); p.st='hold'; l.pos.push(p); } }
+const cashW=()=>cashOf({pos:POS});
+const tradeDay=t=>t.day||(/^\d\d\.\d\d$/.test(t.d)?'2026-'+t.d.replace('.','-'):'');
+const publicTrade=({d,side,name,step,px,day,uid,positionId})=>({d,side,name,step,px,day,uid,positionId});
+const coreKey=t=>JSON.stringify([t.name,t.side,t.step,t.d,t.px]);
+const allPositions=()=>[...POS,...CLOSED];
+const basis=p=>clone({fills:p.fills,mw:p.mw,w:p.w,sells:p.sells||[],st:p.st,steps:p.steps});
+const signature=(p,rows)=>JSON.stringify([p.name,p.code,basis(p),rows.map(coreKey).sort()]);
+let journal={},tradeEdit=-1,priceOnly=false;
+function restoreJournal(keep){
+  journal=clone(keep?.journal||{});
+  for(const p of allPositions()){
+    const j=journal[p.id], rows=TRADES.filter(t=>t.name===p.name);
+    if(!j||j.signature!==signature(p,rows))continue;
+    for(const row of rows){
+      const match=j.rows.filter(x=>coreKey(x)===coreKey(row)&&(!row.uid||row.uid===x.uid));
+      if(match.length===1)Object.assign(row,match[0]);
     }
   }
 }
-// what saving the row would leave: cash, and whether it sells a position in full or buys with a weight — the two the
-// operator is asked about first when they are more than the record can hold. `was` is the row the form is correcting, if
-// any; the 매도 window, which records a new sell, has none
-function tradeEffect(row,was){
-  const copy={pos:JSON.parse(JSON.stringify(POS)),closed:JSON.parse(JSON.stringify(CLOSED))};
-  if(was===undefined) was=tradeEdit>=0?TRADES[tradeEdit]:null;
-  if(was) undoTrade(was,copy);
-  applyTrade(row,copy);
-  return { cash:cashOf(copy), full:row.side==='sell'&&row.share>=100&&POS.some(x=>x.name===row.name), buys:row.side==='buy'&&row.w>0&&POS.some(x=>x.name===row.name), cleared:row.side==='sell'&&row.share>0&&CLOSED.some(x=>x.name===row.name) };
+function replay(p,j){
+  const out={...p,...clone(j.base),mw:j.base.mw?.slice(),sells:clone(j.base.sells||[])};
+  const events=j.rows.slice().sort((a,b)=>tradeDay(a).localeCompare(tradeDay(b))||a.seq-b.seq);
+  for(const row of events){
+    if(row.only)continue;
+    if(out.st==='closed')throw Error('이후 체결이 남아 있어 중간에 전량 청산할 수 없습니다.');
+    if(row.side==='buy'){
+      if(out.fills.length&&!out.mw){
+        if(out.sells.length)throw Error('기존 매수 차수별 비중을 먼저 확인하세요.');
+        const total=out.fills.reduce((a,b)=>a+Number(b),0);
+        out.mw=out.fills.map(x=>out.w*x/total);
+      }
+      (out.mw||=[]).push(row.w);out.fills.push(rowPx(row));out.w=tenths(+out.w+row.w);
+      out.steps=Math.max(out.steps||0,out.fills.length);
+      if(out.st==='build'&&out.fills.length>=out.steps)out.st='hold';
+    }else{
+      const weight=row.share===100?+out.w:tenths(+out.w*row.share/100);
+      if(!(weight>0)||(!out.fills.length)||weight>=out.w&&row.share!==100)throw Error('잔여 비중과 매도 비율을 확인하세요. 최소 단위는 0.1%p입니다.');
+      out.sells.push({px:rowPx(row),w:weight,share:row.share/100,step:stepNo(row.step)});
+      out.w=tenths(+out.w-weight);
+      if(row.share===100)out.st='closed';
+    }
+  }
+  if(!out.fills.length||!(out.w>0)&&out.st!=='closed')throw Error('최초 매수까지 취소하려면 포지션과 남은 체결을 먼저 대조하세요.');
+  return out;
 }
-// the form serves adding and editing alike; tradeEdit is the row being edited, -1 while adding
-let tradeEdit=-1;
-// the weight field reads differently for a buy and a sell, and says what it will do to the position picked
-function syncTradeFields(){
-  const sell=$('#tSide').value==='sell', known=POS.some(x=>x.id===+$('#tPos').value);
-  $('#tWLab').textContent=sell?'매도 비율 (%) · 선택':'매수 비중 (%) · 선택';
-  $('#tW').placeholder=sell?'예: 30 · 100은 전량':'예: 18.9';
-  $('#tWHint').textContent=!known?'보유 목록에 없는 종목이라 이 행은 로그만 남습니다. 비중은 포지션에 종목을 추가한 뒤 정하세요.'
-    :sell?'보유분의 몇 %를 팔았는지 (100은 전량). 넣으면 비중이 그만큼 줄고 현금이 늘며, 매도손익(수익률과 계좌)이 계산됩니다. 비워 두면 로그만 남습니다.'
-    :'계좌의 몇 %를 샀는지. 넣으면 이 종목의 비중이 그만큼 늘고 현금이 줄어듭니다. 비워 두면 로그만 남습니다.';
+// A legacy position is editable only when the entire history reproduces it.
+// A missing percentage, ambiguous step or manual adjustment cannot be guessed.
+function fromLegacy(p,rows){
+  const mw=moneyOf(p),sold=sellList(p);
+  const fail=()=>{throw Error('이전 체결의 비중 또는 회차를 확정할 수 없습니다. 원본과 대조하기 전에는 정정·삭제가 보류됩니다.');};
+  if(!mw||rows.length!==mw.length+sold.length||new Set(rows.map(t=>t.side+t.step)).size!==rows.length)fail();
+  const base={...basis(p),w:0,fills:[],mw:[],sells:[],st:p.st==='closed'?'hold':p.st};
+  const events=rows.slice().reverse().map((t,i)=>{
+    const n=stepNo(t.step),row={...t,positionId:p.id,uid:t.uid||'legacy-'+p.id+'-'+t.side+'-'+n,seq:i+1,day:tradeDay(t)};
+    if(!row.day||t.only)fail();
+    if(t.side==='buy'){
+      if(!mw[n-1]||+p.fills[n-1]!==rowPx(t))fail();row.w=mw[n-1];
+    }else{
+      const s=sold.find((x,k)=>+(x.step??(k+1))===n);
+      if(!s||!(s.share>0&&s.share<=1)||+s.px!==rowPx(t))fail();row.share=s.share*100;
+    }
+    return row;
+  });
+  const j={base,rows:events},test=replay(p,j);
+  if(+test.w!==+p.w||test.fills.some((v,i)=>v!==+p.fills[i])||test.sells.some((v,i)=>v.w!==+sold[i]?.w||v.px!==+sold[i]?.px))fail();
+  return j;
 }
-function openTrade(i){
-  tradeEdit=i; const t=TRADES[i]; $('#trForm').hidden=false;
-  $('#tDate').value=/^\d{2}\.\d{2}$/.test(t.d)?'2026-'+t.d.replace('.','-'):'';
-  const p=POS.find(x=>x.name===t.name);
-  $('#tPos').innerHTML=POS.map(x=>`<option value="${x.id}">${esc(x.name)} (${x.code})</option>`).join('')+(p?'':`<option value="__own" data-name="${esc(t.name)}" selected>${esc(t.name)} · 보유 목록 밖</option>`);
-  if(p) $('#tPos').value=String(p.id);
-  $('#tSide').value=t.side; $('#tStep').value=parseInt(t.step,10)||1;
-  $('#tPrice').value=String(t.px).replace(/[$,]/g,''); $('#tQty').value=t.q||'';
-  $('#tW').value=t.side==='sell'?(t.share!=null?String(t.share):''):(t.w>0?String(t.w):'');
-  syncTradeFields(); $('#trSave').textContent='수정 저장'; $('#tPrice').focus();
+function legacyPricePlan(old,px){
+  const matches=allPositions().filter(p=>p.name===old.name);
+  const p=matches[0],rows=TRADES.filter(t=>t.name===old.name);
+  const unknown=()=>{throw Error('원본과 일치하는 단가나 차수를 확인할 수 없어 정정이 보류됩니다.');};
+  if(matches.length!==1||journal[p.id]||rows.filter(t=>t.side===old.side&&t.step===old.step).length!==1)unknown();
+  const result=clone(p),n=stepNo(old.step),value=rowPx({px});
+  if(old.side==='buy'){
+    if(+result.fills[n-1]!==rowPx(old))unknown();
+    result.fills[n-1]=value;
+  }else{
+    const hits=sellList(result).map((s,i)=>+(s.step??(i+1))===n?i:-1).filter(i=>i>=0);
+    const idx=hits[0];
+    if(hits.length!==1||sellOf(result.sells[idx]).px!==rowPx(old))unknown();
+    if(typeof result.sells[idx]==='object')result.sells[idx].px=value;else result.sells[idx]=value;
+  }
+  const next={...old,px},trades=TRADES.map(t=>t===old?next:t);
+  return {p,result,trades,cash:cashW(),before:signature(p,rows),old,next};
 }
-function closeTradeForm(){ $('#trForm').hidden=true; tradeEdit=-1; $('#trSave').textContent='기록에 추가'; }
-
-/* 매도: the 포지션 scene's window. A sell is recorded as a sell row of the 매매 로그, and what it does to the position,
-   its weight and the cash is that row's own doing (applyTrade) — sold in full, the position leaves for the cleared list —
-   so the two ways of writing a sell leave the same record; then the site, like any save */
-// the number a new sell of that name takes: one past the sells of that name in the log, as trade-add.js counts it
-const nextSellStep=name=>(TRADES.filter(t=>t.name===name&&t.side==='sell').length+1)+'차';
-// what the window states, read as often as it changes: the position picked, the share of it, the price and the day; `ok`
-// where together they are a sell
-function sellInputs(){
-  const p=POS.find(x=>x.id===+$('#sPos').value), share=parseFloat($('#sShare').value), priceIn=parseFloat($('#sPrice').value), dv=$('#sDate').value;
-  const bad={ share:!p||!(share>0&&share<=100), price:!p||!(priceIn>0), date:!/^\d{4}-\d{2}-\d{2}$/.test(dv) };
-  return { p, share, priceIn, dv, bad, ok:!!p&&!bad.share&&!bad.price&&!bad.date };
+function planTrade(next,old){
+  const row=old||next;
+  const matches=allPositions().filter(p=>p.name===row.name);
+  if(matches.length!==1)throw Error('해당 포지션 회차를 식별할 수 없습니다.');
+  const p=matches[0],rows=TRADES.filter(t=>t.name===p.name),before=signature(p,rows);
+  if(row.positionId!=null&&+row.positionId!==+p.id)throw Error('체결과 보유 회차가 다릅니다.');
+  let j=journal[p.id]&&clone(journal[p.id]);
+  const known=old&&j?.rows.find(x=>x.uid===old.uid&&coreKey(x)===coreKey(old));
+  if(j&&j.signature!==before)throw Error('수동 조정 또는 다른 체결 이력이 있습니다. 비중을 대조한 뒤 정정하세요.');
+  if(old&&!known)j=fromLegacy(p,rows);
+  if(!j)j={base:basis(p),rows:[]};
+  const index=old?j.rows.findIndex(x=>coreKey(x)===coreKey(old)):-1;
+  if(old&&index<0)throw Error('정정할 체결의 원본을 찾지 못했습니다.');
+  const previous=j.rows[index];
+  if(old)j.rows.splice(index,1);
+  if(next){
+    if(rows.some(t=>t!==old&&t.side===next.side&&t.step===next.step))throw Error('이미 사용한 차수입니다. 분할 체결은 다음 차수를 선택하세요.');
+    if(!old&&!next.only&&next.side==='buy'&&stepNo(next.step)!==p.fills.length+1)throw Error('매수 차수는 실제 매수 내역의 다음 차수로 입력하세요.');
+    const start=rows.filter(t=>!j.rows.some(x=>coreKey(x)===coreKey(t))&&t!==old).map(tradeDay).sort().at(-1);
+    if(start&&next.day<start)throw Error('기존 기록보다 이전 날짜입니다. 기존 체결 순서를 먼저 확인하세요.');
+    const seq=previous?.seq||1+Math.max(0,...j.rows.map(t=>t.seq));
+    j.rows.push({...next,uid:previous?.uid||next.uid,positionId:p.id,seq});
+  }
+  const result=replay(p,j);
+  let trades=TRADES.filter(t=>t!==old);
+  if(next)trades=[j.rows.at(-1),...trades];
+  trades=trades.map(t=>j.rows.find(x=>coreKey(x)===coreKey(t))||t);
+  // Buy dates are looked up by consecutive tranche number on the member page.
+  const buys=trades.filter(t=>t.name===p.name&&t.side==='buy'&&!t.only).sort((a,b)=>tradeDay(a).localeCompare(tradeDay(b))||stepNo(a.step)-stepNo(b.step));
+  if(buys.length===result.fills.length){
+    buys.forEach((t,i)=>{
+      if(t.step===(i+1)+'차')return;
+      if(!j.rows.includes(t))throw Error('기존 매수 차수를 먼저 대조하세요.');
+      t.step=(i+1)+'차';
+    });
+  }
+  if(new Set(trades.filter(t=>t.name===p.name).map(t=>t.side+t.step)).size!==trades.filter(t=>t.name===p.name).length)throw Error('체결 차수가 중복됩니다.');
+  j.signature=signature(result,trades.filter(t=>t.name===p.name));
+  const cash=tenths(cashW()+Number(p.w)-Number(result.w));
+  return {p,j,result,trades,cash,before,old,next};
 }
-// the sell as a row of the log, as the log's own form writes one; null where the window does not state one — and with
-// `mark`, the fields that fall short are said so, for a save
-function sellRow(mark){
-  const i=sellInputs();
-  if(mark) [['share','sShare'],['price','sPrice'],['date','sDate']].forEach(([k,id])=>$('#'+id).closest('.field').classList.toggle('bad',!!i.bad[k]));
-  if(!i.ok) return null;
-  return { d:i.dv.slice(5).replace('-','.'), side:'sell', name:i.p.name, step:nextSellStep(i.p.name), px:price(i.p.ccy,i.priceIn), q:'', src:'manual', w:'', share:i.share };
+function impactText(plan){
+  const {p,result:r,cash}=plan;
+  const values=[['종목 비중',p.w+'%',r.w+'%'],['현금',cashW()+'%',cash+'%'],['평균 단가',price(p.ccy,avgOf(p)),price(r.ccy,avgOf(r))],['상태',ST[p.st]||'보유',ST[r.st]||'보유']];
+  if(plan.next?.side==='sell'&&!plan.next.only){
+    const detail=soldOf(r,plan.trades)?.sells.find(s=>s.step===plan.next.step);
+    if(detail){
+      const held=allPositions().map(x=>x.id===p.id?r:x);
+      const scale=accountScale(held.filter(x=>x.st!=='closed'),held.filter(x=>x.st==='closed'),plan.trades);
+      if(detail.ret!=null)values.push(['해당 매도 수익률','—',pct(detail.ret,2)]);
+      if(scale)values.push(['계좌 기여','—',pct(detail.pl*scale,2)+'p']);
+    }
+  }
+  return values;
 }
-// what the window states, said under its fields: the position as it stands, and — once it is a sell — the weight that
-// goes, the cash after it, and what it would bring by the reckoning the member page makes of it: a copy of the record with
-// the sell applied, read with the block both pages share
-function syncSellFields(){
-  const i=sellInputs(), box=$('#sPicked');
-  $$('#sQuick .btn').forEach(b=>b.setAttribute('aria-pressed',String(i.p&&parseFloat($('#sShare').value)===+b.dataset.s)));
-  if(!i.p){ box.hidden=true; return; }
-  const w=+i.p.w||0, cur=curOf(i.p), head=`<span>평균 단가 <b>${price(i.p.ccy,avgOf(i.p))}</b></span><span>현재가 ${cur>0?price(i.p.ccy,cur):'—'}</span><span>${nextSellStep(i.p.name)} 매도</span>`;
-  box.hidden=false;
-  if(!i.ok){ box.innerHTML=`<b>${esc(i.p.name)}</b><span>보유 ${w.toFixed(1)}%</span>${head}`; return; }
-  const row=sellRow(), copy={pos:JSON.parse(JSON.stringify(POS)),closed:JSON.parse(JSON.stringify(CLOSED))}, trades=[row,...TRADES];
-  applyTrade(row,copy);
-  const after=heldIn(copy,row.name), scale=accountScale(copy.pos,copy.closed,trades), s=soldOf(after,trades).sells.find(x=>x.step===row.step);
-  box.innerHTML=`<b>${esc(row.name)}</b><span>보유 ${w.toFixed(1)}%</span>${head}`
-    +`<span>팔리는 비중 <b>${(w-(+after.w||0)).toFixed(1)}%</b>${row.share>=100?' · 전량 · 청산 종목으로':''}</span>`
-    +`<span>현금 ${cashW().toFixed(1)}% → <b>${cashOf(copy).toFixed(1)}%</b></span>`
-    +(s&&s.ret!=null?`<span class="${soldClass({ret:s.ret})}">예상 수익률 ${pct(s.ret)}${scale?` · 계좠 ${pct(s.pl*scale)}`:''}</span>`:'');
+function commitTrade(plan){
+  const {p,result,j,trades,before}=plan;
+  if(!allPositions().includes(p)||signature(p,TRADES.filter(t=>t.name===p.name))!==before||!canEdit())return;
+  const hold=result.st!=='closed';
+  if(hold!==POS.includes(p)){
+    const list=hold?CLOSED:POS;list.splice(list.indexOf(p),1);(hold?POS:CLOSED).push(p);
+  }
+  Object.assign(p,result);TRADES=trades;if(j)journal[p.id]=j;
+  closeTradeForm();renderTrades();renderPos();saveStore();
+  $('#trDone').textContent=$('#posDone').textContent=p.name+' · '+(plan.old?(plan.next?'정정':'취소'):'체결')+' · 비중 '+p.w+'% · 현금 '+cashW()+'%';
 }
-// a latest price as the price field takes it: plain digits, to be written over
-const priceInput=v=>v>0?String(v):'';
-// the window opened from the 포지션 scene: the positions held to choose from, today's date, the share left to the
-// operator, and the latest price of the first put in to be corrected
-function openSell(){
-  if(!POS.length){ $('#posDone').textContent='보유 종목이 없어 매도할 것이 없습니다.'; return; }
-  $('#sPos').innerHTML=POS.map(p=>`<option value="${p.id}">${esc(p.name)} (${esc(p.code)})</option>`).join('');
-  $('#sPos').value=String(POS[0].id); $('#sDate').value=kstNow().slice(0,10).replace(/\./g,'-');
-  $('#sShare').value=''; $$('#sellForm .field.bad').forEach(f=>f.classList.remove('bad')); $('#sellMsg').textContent='';
-  $('#sPrice').value=priceInput(curOf(POS[0])); syncSellFields();
-  openLayer($('#sellModal'),'#sPos');
+function confirmTrade(plan){
+  const dup=plan.next&&TRADES.some(x=>x!==plan.old&&x.name===plan.next.name&&x.side===plan.next.side&&tradeDay(x)===plan.next.day&&rowPx(x)===rowPx(plan.next));
+  const title=!plan.next?'체결을 취소할까요?':dup?'같은 날 같은 가격의 체결이 있습니다.':plan.cash<0?'현금 비중이 음수가 됩니다.':plan.result.st==='closed'?'전량 매도로 기록할까요?':plan.old?'체결을 정정할까요?':'로그에만 기록할까요?';
+  if(!dup&&!plan.old&&plan.cash>=0&&plan.result.st!=='closed'&&!plan.next.only)return commitTrade(plan);
+  openConfirm(title,plan.p.name+' · '+impactText(plan).map(([k,a,b])=>k+' '+a+' → '+b).join(' · ')+(dup?' 별도 분할 체결인 경우에만 확인하세요.':''),()=>commitTrade(plan));
 }
-// the sell recorded: the row joins the log as its newest and does to the position what a log row does — its weight comes
-// off, the cash grows, and sold in full it leaves for the cleared list; then the site, like any save. A position sold in
-// full is asked about first
-function recordSell(row){
-  const name=row.name, was=+((heldIn({pos:POS,closed:CLOSED},name)||{}).w)||0, effect=tradeEffect(row,null);
-  const commit=()=>{
-    TRADES.unshift(row); applyTrade(row,{pos:POS,closed:CLOSED});
-    closeLayer($('#sellModal')); renderTrades(); renderPos(); saveStore();
-    const now=+((heldIn({pos:POS,closed:CLOSED},name)||{}).w)||0;
-    $('#posDone').textContent=effect.full?`${name} ${row.step} 전량 매도를 기록했습니다 · 비중 ${was.toFixed(1)}% → 0% · 청산 종목으로 · 현금 ${effect.cash.toFixed(1)}%`
-      :`${name} ${row.step} ${row.share}% 매도를 기록했습니다 · 비중 ${was.toFixed(1)}% → ${now.toFixed(1)}% · 현금 ${effect.cash.toFixed(1)}%`;
-  };
-  if(effect.full) openConfirm('전량 매도로 기록할까요?',`${name}이(가) 보유 종목에서 청산 종목으로 옮겨가고 비중이 ${was.toFixed(1)}%에서 0%이 됩니다. 현금은 ${cashW().toFixed(1)}%에서 ${effect.cash.toFixed(1)}%로 늘어납니다.`,commit);
-  else commit();
+function deleteTrade(row){
+  try{confirmTrade(planTrade(null,row));}
+  catch(e){openConfirm('기록 확인 필요',e.message,()=>{});}
 }
-function saveSell(){ const row=sellRow(true); if(row) recordSell(row); else $('#sellMsg').textContent='비율·체결가·체결일을 확인하세요.'; }
+function nextStep(p,side){
+  return 1+Math.max(0,...TRADES.filter(t=>t.name===p.name&&t.side===side).map(t=>stepNo(t.step)),side==='buy'?p.fills.length:0);
+}
+function openTrade(index=-1,side='buy'){
+  if(!canEdit())return;
+  const old=TRADES[index],p=old?allPositions().find(x=>x.name===old.name):POS[0];
+  if(!p){$('#trDone').textContent='먼저 포지션에서 종목을 등록하세요.';return;}
+  tradeEdit=index;go('trades');$('#trForm').hidden=false;
+  $('#tPos').innerHTML=(old?[p]:POS).map(x=>`<option value="${+x.id}">${esc(x.name)} (${esc(x.code)})</option>`).join('');
+  $('#tPos').value=String(p.id);$('#tPos').disabled=$('#tSide').disabled=!!old;
+  $('#tSide').value=old?.side||side;$('#tStep').value=old?stepNo(old.step):nextStep(p,side);
+  $('#tDate').value=old?tradeDay(old):kstDayOf(Date.now());
+  $('#tPrice').value=old?rowPx(old):'';$('#tQty').value=old?.q||'';
+  let metadata=old;priceOnly=false;
+  if(old&&!old.only&&!(old.w>0||old.share>0)){
+    try{metadata=fromLegacy(p,TRADES.filter(t=>t.name===p.name)).rows.find(t=>coreKey(t)===coreKey(old));}
+    catch{priceOnly=true;}
+  }
+  for(const id of ['#tDate','#tQty','#tStep','#trOnly'])$(id).disabled=priceOnly;
+  $('#trOnly').checked=!!metadata?.only;$('#tW').value=metadata?.share||metadata?.w||'';
+  $('#trSave').textContent=priceOnly?'단가만 정정':old?'정정 저장':'체결 저장';$('#trDone').textContent='';
+  updateTrade();$('#tPrice').focus();
+}
+function closeTradeForm(){$('#trForm').hidden=true;tradeEdit=-1;}
+function tradeInput(){
+  const side=$('#tSide').value,day=$('#tDate').value,step=Number($('#tStep').value);
+  const p=allPositions().find(x=>x.id===+$('#tPos').value),old=TRADES[tradeEdit];
+  const px=Number($('#tPrice').value.replaceAll(',','')),value=Number($('#tW').value),only=$('#trOnly').checked,q=$('#tQty').value.trim();
+  if(!p||!day||day>kstDayOf(Date.now())||!Number.isSafeInteger(step)||step<1)throw Error('체결일·종목·차수를 확인하세요. 미래 날짜는 저장할 수 없습니다.');
+  if(!(px>0&&Number.isFinite(px))||q&&!(+q>0&&Number.isSafeInteger(+q)))throw Error('체결가를 입력하고 수량을 확인하세요.');
+  if(priceOnly){
+    const formatted=price(p.ccy,px);
+    if(rowPx({px:formatted})!==px)throw Error('원화는 정수, 외화는 소수 둘째 자리까지 입력하세요.');
+    return legacyPricePlan(old,formatted);
+  }
+  if(!only&&(!(value>0&&Number.isFinite(value))||value>100||side==='buy'&&tenths(value)!==value))throw Error('매수 비중은 0.1%p 단위, 매도 비율은 100% 이하로 입력하세요. 비중을 바꾸지 않으려면 로그만 기록을 선택하세요.');
+  const row={day,d:day.slice(5).replace('-','.'),positionId:p.id,uid:old?.uid||crypto.randomUUID(),name:p.name,side,step:step+'차',px:price(p.ccy,px),q,src:old?.src||'manual',only};
+  if(!(rowPx(row)>0)||rowPx(row)!==px)throw Error('원화는 정수, 외화는 소수 둘째 자리까지 입력하세요.');
+  if(!only)row[side==='sell'?'share':'w']=value;
+  return planTrade(row,old);
+}
+function updateTrade(){
+  const sell=$('#tSide').value==='sell',only=$('#trOnly').checked;
+  $('#tWLab').textContent=sell?'매도 비율 · 보유분 기준 (%)':'매수 비중 · 계좌 기준 (%)';
+  $('#tW').disabled=only||priceOnly;$('#tW').placeholder=priceOnly?'과거 비중 미확인':sell?'전량은 100':'예시 5.0';
+  $('#trQuick').hidden=!sell||only||priceOnly;
+  $('#tWHint').textContent=priceOnly?'차수별 매수 비중이 없어 단가만 정정할 수 있습니다. 비중 변경·취소는 보류됩니다.':only?'체결 로그만 추가합니다.':sell?'보유분에서 매도한 비율입니다.':'계좌 전체에서 새로 매수한 비중입니다.';
+  const el=$('#trImpact');$('#trSave').disabled=true;
+  try{
+    const plan=tradeInput();
+    el.innerHTML=impactText(plan).map(([k,a,b])=>`<div><span>${k}</span>${esc(a)} → <b>${esc(b)}</b></div>`).join('');
+    $('#trSave').disabled=!canEdit()||priceOnly&&plan.next.px===plan.old.px;
+  }catch(e){el.textContent=e.message;}
+}
+$('#trForm').addEventListener('input',e=>{
+  if(e.target.id==='tSide'||e.target.id==='tPos'){
+    const p=POS.find(x=>x.id===+$('#tPos').value);
+    if(p)$('#tStep').value=nextStep(p,$('#tSide').value);
+    $('#tW').value='';$('#tPrice').value='';
+  }
+  updateTrade();
+});
+$('#trQuick').addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(b){$('#tW').value=b.dataset.share;updateTrade();}});
+$('#trForm').addEventListener('submit',e=>e.preventDefault());
+$('#posSell').addEventListener('click',()=>openTrade(-1,'sell'));
+$('#trAdd').addEventListener('click',()=>openTrade());
+$('#opsAdd').addEventListener('click',()=>openTrade());
+$('#trCancel').addEventListener('click',closeTradeForm);
+$('#trSave').addEventListener('click',()=>{try{confirmTrade(tradeInput());}catch(e){$('#trImpact').textContent=e.message;}});
+$('#trTbl').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-tedit]'),del=e.target.closest('[data-tdel]');
+  if(ed)openTrade(+ed.dataset.tedit);
+  if(del)deleteTrade(TRADES[+del.dataset.tdel]);
+});
+$('#closedTbl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-reopen]');if(!b)return;
+  const p=CLOSED.find(x=>x.id===+b.dataset.reopen),s=p&&sellList(p).at(-1);
+  const row=s&&TRADES.find(t=>t.name===p.name&&t.side==='sell'&&stepNo(t.step)===(s.step||p.sells.length));
+  if(row)deleteTrade(row);else $('#posDone').textContent='연결된 원본 매도를 확인할 수 없습니다.';
+});
 /* 전략 메모 + 브라우저 내 문구·숫자 검증 (공개 indexHistory 기준) */
 const M_WORDING={
   strong:[['반드시','단정'],['확실한','단정'],['확실합니다','단정'],['무조건','단정'],['틀림없','단정'],[' 것입니다','단정 — "~할 가능성이 높습니다"처럼 확률로 적는 규칙']],
@@ -1381,20 +1560,104 @@ function renderMemo(){
   $$('[data-mv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mv===st.mode)));
   const chkBasis=MEMO.check&&MEMO.check.basis?' · '+MEMO.check.basis:'';
   $('#memoStamp').textContent=MEMO.stamp?'마지막 저장 '+MEMO.stamp+chkBasis:'아직 저장한 메모가 없습니다';
-  $('#memoView').innerHTML=has?`<p class="headline">${esc(MEMO.title)}</p><ol><li><i>1.</i><div><span class="k">시장 뷰</span>${esc(MEMO.view)}</div></li><li><i>2.</i><div><span class="k">배분 원칙</span>${esc(MEMO.rule)}</div></li><li><i>3.</i><div><span class="k">리스크 규칙</span>${esc(MEMO.risk)}</div></li></ol><p class="hint mt">다음 업데이트는 ${esc(MEMO.next)||'다음 [실전시황]'}에서 공개합니다.</p>`
-    :'<p class="hint">아직 저장한 메모가 없습니다. 편집에서 제목과 세 항목을 쓰고 저장하면 멤버 화면의 현재 전략에 공개됩니다.</p>';
+  if(!edit)renderMemoCompare();
 }
 
 /* 공개 설정, 동기화 기록 */
 function renderEmg(){ const e=st.emergency, n=$('#emgState'); n.textContent=e?'긴급 비공개 상태입니다. 멤버 화면의 수치가 모두 가려집니다.':'현재 정상 공개 중입니다.'; n.classList.toggle('bad',e); }
 function renderLogs(){
-  const f=st.logFilter, all=LOGS.length, ok=LOGS.filter(l=>l.s==='ok').length;
-  $('#logSum').textContent=`${all}건 · 성공 ${ok} · 실패 ${all-ok}`;
-  $('#logChips').hidden=!all;
-  $('#logChips').innerHTML=[['all','모두'],['ok','성공'],['fail','실패']].map(([k,n])=>`<button type="button" class="btn" data-lf="${k}" aria-pressed="${f===k}">${n}</button>`).join('');
-  const list=LOGS.filter(l=>f==='all'||l.s===f), none=all?'해당하는 기록이 없습니다.':'아직 동기화 기록이 없습니다. 한투 API를 등록하고 첫 동기화가 끝나면 여기에 쌓입니다.';
-  $('#logTbl').innerHTML='<caption class="sr-only">한투 API 동기화 기록</caption><thead><tr>'+['시각 (KST)','결과','소요','가져온 항목','계좌 평가액','메시지'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+(list.length?list.map(l=>`<tr><td class="v">${l.t}</td><td><span class="tag ${l.s}">${l.s==='ok'?'성공':'실패'}</span></td><td class="v">${l.dur}</td><td class="r v">${l.n}</td><td class="r v">${l.amt}</td><td class="hint">${esc(l.msg)||'—'}</td></tr>`).join(''):'<tr><td class="empty-td" colspan="6">'+none+'</td></tr>')+'</tbody>';
+  const arr=LOGS.filter(l=>st.logFilter==='all'||l.s===st.logFilter);
+  $('#logSum').textContent='이 브라우저 · 최근 '+LOGS.length+'건';
+  $('#logChips').innerHTML=[['all','전체'],['ok','확인'],['fail','점검 필요']].map(([k,v])=>`<button type="button" class="btn" data-lf="${k}" aria-pressed="${st.logFilter===k}">${v}</button>`).join('');
+  $('#logTbl').innerHTML='<thead><tr><th>시각 (KST)</th><th>결과</th><th>확인 내용</th></tr></thead><tbody>'+(arr.map(l=>`<tr><td class="v">${esc(l.t)}</td><td><span class="tag ${l.s==='ok'?'ok':'fail'}">${l.s==='ok'?'확인':'점검 필요'}</span></td><td>${esc(l.msg||'')}</td></tr>`).join('')||'<tr><td colspan="3">아직 확인한 기록이 없습니다.</td></tr>')+'</tbody>';
 }
+function summary(r,d){
+  if(!r)return '<p class="hint">회원 배포본을 확인하지 못했습니다.</p>';
+  d=d||r.disclosure||savedDis;
+  if(d.emergency)return '<p class="ops-warn">긴급 비공개 · 회원 화면의 계좌 정보가 가려집니다.</p>';
+  const sh=d.show||{},list=r.positions||[],rows=r.trades||[],last=rows.map(tradeDay).sort().at(-1);
+  const lines=[['보유 포지션',list.length+'종목 · '+(d.scope==='krw'&&r.total?'금액 포함':'비중 표시')]];
+  if(sh.trades&&last)lines.push(['최근 체결',last.slice(5).replace('-','.')+' · '+rows.filter(x=>tradeDay(x)===last).length+'건']);
+  if(sh.trades)lines.push(['체결 기록·차트',rows.length+'건']);
+  if(sh.memo&&r.memo?.title)lines.push(['현재 전략',r.memo.title]);
+  if(sh.eq)lines.push(['수익 곡선',r.history?.actual?.length?'실측 기록 포함':'체결 역산']);
+  if(sh.eq&&sh.review)lines.push(['종목별 기여','공개']);
+  if(sh.mkt)lines.push(['시장 지표',sh.macro?'거시 지표 포함':'공개']);
+  if(sh.filings)lines.push(['실적 공시','공개']);
+  return lines.map(([k,v])=>`<div class="ops-pair"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+}
+function renderDraftPreview(){
+  const draft=readDisForm(),changed=SHOW_KEYS.filter(k=>draft.show[k]!==savedDis.show[k]).length+Number(draft.scope!==savedDis.scope);
+  $('#draftCount').textContent=changed?changed+'개 변경 · 미적용':'확정 설정과 동일';
+  $('#draftPreview').innerHTML=summary(snapshot(),{...draft,emergency:st.emergency})+'<p class="ops-explain">공개 범위 적용을 눌러야 회원 화면에 반영됩니다. 다른 메뉴를 저장해도 이 초안은 유지됩니다.</p>';
+}
+function renderMemoCompare(){
+  const card=(heading,m)=>`<section><h3>${heading}</h3>${m?['title','view','rule','risk','next'].map((k,i)=>`<p><span>${['제목','시장 뷰','배분 원칙','리스크 규칙','다음 업데이트'][i]}</span>${esc(m[k]||'—')}</p>`).join(''):'<p>현재 공개된 내용이 없습니다.</p>'}</section>`;
+  const r=ops.network;
+  $('#memoView').innerHTML=card('회원 사이트',r?.disclosure?.show?.memo&&!r.disclosure.emergency?r.memo:null)+card('작성 중인 초안',readMemoForm());
+}
+function changes(a,b){
+  if(!a||!b)return '두 사본을 모두 열어야 비교할 수 있습니다.';
+  const v=r=>new Map([...r.positions,...(r.closed||[])].map(p=>[p.id,p])),x=v(a),y=v(b);
+  const marks=[];
+  for(const [id,p] of y)if(!x.has(id))marks.push('추가 '+p.name);else if(stable(p)!==stable(x.get(id)))marks.push('변경 '+p.name);
+  for(const [id,p] of x)if(!y.has(id))marks.push('누락 '+p.name);
+  const diff=(p,q)=>p.trades.filter(t=>!q.trades.some(o=>coreKey(t)===coreKey(o))).length;
+  if(diff(a,b)||diff(b,a))marks.push('체결 추가 '+diff(b,a)+'건 / 제외 '+diff(a,b)+'건');
+  for(const [k,label] of [['memo','전략 메모'],['total','총 평가액'],['history','평가 이력'],['disclosure','공개 설정']])if(stable(a[k])!==stable(b[k]))marks.push(label+' 변경');
+  return marks.join(' · ')||'공통 기록이 같습니다.';
+}
+function renderOps(){
+  const r=ops.network,f=ops.files,access=statusOf(),a=ops.receipt;
+  const audit=chartState(TRADES),match=!!r&&ops.checked&&common(ops.current)===common(r)&&!ops.unwritten&&(!a||a.ts!==ops.current?.ts||a.target===pairKey(f));
+  const align=!!audit?.all&&match;
+  $('#opsAsOf').textContent=PRACTICE?'연습용 사본 · '+stamp(r?.ts)+' KST':ops.checked?'마지막 확인 '+stamp(ops.checked)+' KST':'회원 기록 대조 전';
+  $('#opsHeadline').textContent=access.title;
+  $('#opsDetail').textContent=access.detail;
+  $('#opsAlert').classList.toggle('ready',access.ok&&!access.pending);
+  $('#opsAccept').hidden=!access.accept;
+  $('#opsStats').innerHTML=[['보유',POS.length,'종목'],['청산',CLOSED.length,'종목'],['전체 체결',TRADES.length,'건']].map(([k,n,u])=>`<div><p class="l">${k}</p><p class="n v">${n}<small>${u}</small></p></div>`).join('');
+  $('#opsCopies').innerHTML=[['관리자 파일',ops.admin?.record,f?.admin.ts],['회원 파일',r,f?.member.ts],['편집 기준',ops.current,ops.current?.ts]].map(([k,v,t])=>`<div><span>${k}</span><b class="v">${stamp(t)}</b><p>${v?'보유 '+v.positions.length+' · 청산 '+(v.closed||[]).length+' · 체결 '+v.trades.length:'미확인'}</p></div>`).join('');
+  $('#opsDifference').textContent='관리자 → 회원　'+changes(ops.admin?.record,r)+(ops.current&&r&&common(ops.current)!==common(r)?' / 편집 기준 → 회원　'+changes(ops.current,r):'');
+  const fileOK=ops.checked&&ops.disk&&(pairKey(ops.disk)===pairKey(f)||access.pending);
+  const steps=[
+    [!ops.unwritten&&storeOK&&!!ops.current,'브라우저',ops.unwritten?'저장 확인 필요':!storeOK?'저장 실패':ops.busy?'저장 중':a?.ts===ops.current?.ts?'저장됨':'편집 기준 불러옴'],
+    [fileOK,'발행 폴더',!ops.disk?'미확인':fileOK?'파일 확인':'버전 다름'],
+    [match,'회원 사이트',!ops.checked?'미확인':match?'배포본 일치':access.pending?'반영 대기':'대조 필요'],
+    [align,'체결 차트',!audit?'미확인':align?audit.count+' / '+TRADES.length+' 일치':audit.count+' / '+TRADES.length+' · 갱신 대기']
+  ];
+  if(PRACTICE){
+    steps[0]=[true,'연습 기록','창을 닫으면 초기화'];
+    steps[1]=[false,'발행 폴더','연결 차단'];
+    steps[2]=[true,'회원 사본',match?'원본과 일치':'연습 변경 있음'];
+    steps[3]=[audit?.all,'체결 차트',audit?audit.count+' / '+TRADES.length+' 일치':'미확인'];
+    $('#opsDifference').textContent='회원 사본 → 연습 기록　'+changes(r,ops.current);
+  }
+  $('#opsSteps').innerHTML=steps.map(([ok,k,v])=>`<li class="ops-pair ${ok?'ok':'waiting'}"><span>${ok?ICON.check:ICON.clock}${k}</span><b>${v}</b></li>`).join('');
+  $('#opsHint').textContent='회원 기록 '+stamp(r?.ts)+' · 차트 '+stamp(ops.facts?.ts)+(a&&!a.charts?' · 이번 저장은 체결 변경 없음':'');
+  const last=TRADES.map(tradeDay).sort().at(-1);
+  const list=last?TRADES.filter(t=>tradeDay(t)===last):[];
+  $('#opsLast').textContent=last?last.slice(5).replace('-','.')+' · '+list.length+'건':'';
+  $('#opsRecent').innerHTML=list.map(t=>`<div class="ops-pair"><div><b>${esc(t.name)}</b><small>${esc(t.step)} · ${fillChartKeys?.has(chartStamp(t))?'일봉 일치':'차트 확인 전'}</small></div><div class="v"><span class="${t.side==='buy'?'up':'down'}">${t.side==='buy'?'매수':'매도'}</span> ${esc(t.px)}</div></div>`).join('')||'<p class="ops-foot">날짜가 있는 체결이 없습니다.</p>';
+  $('#opsMember').innerHTML=summary(r);
+  const by=window.FMP?.by||{};
+  const publicSymbols=new Set([...(by.KIS||[]),...(by.FMP||[]),...(by.missed||[])].map(x=>String(x).split('.')[0]));
+  const visible=allPositions().some(p=>p.code&&publicSymbols.has(String(p.code)));
+  $('#opsPrivacy').hidden=!visible||PRACTICE;
+  if(HOSTED)$('#pubStamp').textContent=access.title;
+  renderDraftPreview();
+  if(st.mode==='view')renderMemoCompare();
+}
+function setCompare(show){$('#opsComparison').hidden=!show;$('#opsDiff').setAttribute('aria-expanded',String(show));$('#opsDiff').textContent=show?'비교 닫기':'사본 비교';}
+$('#opsDiff').addEventListener('click',()=>setCompare($('#opsComparison').hidden));
+$('#opsAccept').addEventListener('click',()=>{
+  if(!statusOf().accept)return;
+  ops.accepted=pairKey(ops.files);renderOps();renderAccess();
+});
+$('#opsReload').addEventListener('click',()=>openConfirm('최신 기록을 다시 열까요?','저장하지 않은 입력과 초안은 사라집니다. 배포 파일은 변경되지 않습니다.',()=>location.reload()));
+$('#opsRefresh').addEventListener('click',()=>verifyOps());
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.open)));
+$$('input[name=scope],input[name=show]').forEach(b=>b.addEventListener('change',renderDraftPreview));
 
 /* the record shared with the member mockup: weights and fills, memo, disclosure settings and the account total.
    Quantity is left out on purpose: the member page never shows it. */
@@ -1416,12 +1679,13 @@ let savedDis=readDisForm();
 // a list of positions as the record carries it — the held and the cleared alike, without quantity and private notes
 const recordOf=list=>list.map(({id,name,code,cls,mkt,sector,w,cur,prev,st,steps,fills,mw,sells,ccy,rate})=>({id,name,code,cls,mkt,sector,w,cur,prev,st,steps,fills,mw,sells,ccy,rate}));
 const privateOf=()=>[...POS,...CLOSED].map(({id,q,memo})=>({id,q,memo}));
+const privateSnapshot=()=>({v:2,pos:privateOf(),journal:clone(journal),memoCheck:MEMO.check||null});
 function snapshot(){
   const [md,hm]=st.last.split(' '), [mm,dd]=md.split('.').map(Number), day='일월화수목금토'[new Date(2026,mm-1,dd).getDay()];
-  const dis=readDisForm();
+  const dis=savedDis,{check,...memo}=MEMO;
   return {v:2,ts:Date.now(),asOf:[`2026.${pad(mm)}.${pad(dd)}`,day,hm],total:TOTAL,
     positions:recordOf(POS),closed:recordOf(CLOSED),
-    trades:TRADES.map(({d,side,name,step,px})=>({d,side,name,step,px})),memo:MEMO,
+    trades:TRADES.map(publicTrade),memo,
     history:{actual:HISTORY.actual.map(({d,total})=>({d,total:Math.round(+total||0)}))},
     disclosure:{scope:dis.scope,show:dis.show,emergency:st.emergency}};
 }
@@ -1440,12 +1704,12 @@ function refreshLink(s){
   $('#linkNote').textContent=storeOK?'멤버 화면과 연동됨 · 열려 있으면 저장 즉시 반영':'이 브라우저에서는 자동 연동이 되지 않습니다. 미리보기 링크로 내용을 전달합니다.';
 }
 function saveStore(){
-  const s=snapshot(), keep={v:2,pos:privateOf()};
+  const s=snapshot(),keep=privateSnapshot();
+  if(PRACTICE){ops.current=s;logEvent('연습 변경 · 외부 반영 없음');renderOps();renderAccess();return;}
+  if(HOSTED){void publish('',!POS.length&&CLOSED.length>0,{s,keep});return;}
   try{ localStorage.setItem(STORE_KEY,JSON.stringify(s)); localStorage.setItem(ADMIN_KEY,JSON.stringify(keep)); storeOK=true; }catch(e){ storeOK=false; }
   refreshLink(s);
-  // the hosted page keeps its own copy at once and writes into the folder, which reaches the site; the local page is an
-  // archive and sends nothing anywhere
-  if(HOSTED) savedHosted(s,keep);
+  renderOps();
 }
 function restore(s){
   TOTAL=+s.total||0; POS=JSON.parse(JSON.stringify(s.positions)); TRADES=JSON.parse(JSON.stringify(s.trades)); MEMO=s.memo&&s.memo.title?s.memo:{title:'',view:'',rule:'',risk:'',next:'',stamp:''};
@@ -1453,18 +1717,18 @@ function restore(s){
   CLOSED=JSON.parse(JSON.stringify(Array.isArray(s.closed)?s.closed:[]));
   HISTORY={actual:(Array.isArray(s.history&&s.history.actual)?s.history.actual:[]).map(a=>({d:a.d,total:Math.round(+a.total||0)}))};
   // quantities and private notes come back from this screen's own copy, matched by position
-  let keep={}; try{ keep=JSON.parse(localStorage.getItem(ADMIN_KEY))||{}; }catch(e){}
+  const keep=(HOSTED?bundle?.keep:stored(ADMIN_KEY))||{};
   (keep.pos||[]).forEach(k=>{ const p=[...POS,...CLOSED].find(x=>x.id===k.id); if(p){ p.q=k.q>0?k.q:null; p.memo=k.memo||''; } });
   const d=s.disclosure||{};
   applyDisForm(d);
   savedDis=readDisForm();
-  // the log is the fills' record: bring each held position's fill prices back in step with its 매수 rows here
-  POS.forEach(p=>{ if(TRADES.some(t=>t.name===p.name&&t.side==='buy')) syncFills(p.name); });
+  restoreJournal(keep);
+  if(keep.memoCheck&&MEMO.title&&!MEMO.check)MEMO.check=keep.memoCheck;
   st.emergency=!!d.emergency; $('#emg').checked=st.emergency; $('#fTotal').value=TOTAL>0?int(TOTAL):'';
 }
 
 /* wiring */
-function go(scene){ st.scene=scene; document.body.dataset.scene=scene; $$('#nav [data-scene]').forEach(b=>{ if(b.dataset.scene===scene) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); renderBar(); window.scrollTo(0,0); }
+function go(scene){ st.scene=scene; document.body.dataset.scene=scene; $$('#nav [data-scene]').forEach(b=>{ if(b.dataset.scene===scene) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); renderBar();renderOps();renderAccess(); window.scrollTo(0,0); }
 $$('#nav [data-scene]').forEach(b=>{ b.insertAdjacentHTML('afterbegin',ICON[NAVI[b.dataset.scene]]); b.addEventListener('click',e=>{ e.preventDefault(); go(b.dataset.scene); }); });
 $$('.rail .foot a[data-member]').forEach(a=>a.insertAdjacentHTML('afterbegin',ICON.out));
 
@@ -1486,11 +1750,11 @@ function folderDb(mode){ return new Promise((o,n)=>{ const r=indexedDB.open('jet
 async function recallFolder(){ if(folder) return; try{ const d=await folderDb('readonly'); folder=await d.get(); d.done(); }catch(e){ folder=null; } }
 async function keepFolder(h){ const d=await folderDb('readwrite'); await d.put(h); d.done(); }
 // whether the page may write to the folder now: 'granted', or 'prompt' until the operator allows it with a click
-async function leave(){ if(!folder) return 'none'; try{ return (await folder.queryPermission({mode:'readwrite'}))||'prompt'; }catch(e){ return 'granted'; } }
+async function leave(){ if(!folder) return 'none'; try{ return (await folder.queryPermission({mode:'readwrite'}))||'prompt'; }catch(e){ return 'prompt'; } }
 function pubState(){
   if(!PUB.code) return {n:'미설정',s:'회원 코드를 정하세요'};
   if(!folder) return {n:'폴더 미연결',s:'발행 폴더를 연결하세요'};
-  return PUB.last?{n:'발행 중',s:`마지막 ${kstOf(PUB.last)} · 사이트에 최대 5분 뒤`}:{n:'발행 대기',s:'저장하면 기록 파일을 씁니다'};
+  const access=statusOf();return {n:access.title,s:access.detail};
 }
 // a code members can read off a notice and type on a phone: letters and digits, nothing alike-looking
 function makeCode(){
@@ -1515,7 +1779,7 @@ function renderPublish(){
   $('#pubFolder').textContent=folder?'폴더 다시 연결':'폴더 연결';
   // an empty page offers the site's record: that is where the dashboard's content is
   $('#siteTake').hidden=!!POS.length; $('#siteTakeHint').hidden=!!POS.length;
-  $('#pubNow').disabled=!folder;
+  $('#pubNow').disabled=!folder||!canEdit();
   can.then(v=>{ $('#pubAllow').hidden=!(folder&&v!=='granted'); });
   if(HOSTED) renderAccess();
 }
@@ -1528,32 +1792,184 @@ async function sealed(s){
   return { record:'window.JETTI_RECORD='+JSON.stringify({v:1,n:ITER,salt:PUB.salt,ts:s.ts,iv:b64u(iv),ct:b64u(ct)})+';\n', key:JSON.stringify({v:1,n:ITER,salt:PUB.salt,key:b64u(new Uint8Array(await crypto.subtle.exportKey('raw',key))),at:new Date().toISOString()}) };
 }
 const writeInto=async(name,text)=>{ const w=await (await folder.getFileHandle(name,{create:true})).createWritable(); await w.write(text); await w.close(); };
-// the administrator's own copy of the record: what the hosted page opens on any device — with what members never see
-const bundleOf=()=>({ts:Date.now(),record:snapshot(),keep:{v:2,pos:privateOf()},pub:{code:PUB.code,salt:PUB.salt}});
-// writes the files; says why it could not, and settles false, when it cannot. `emptyOK`: the page may be empty on purpose
-async function publish(msg,emptyOK=false){
-  if(!PUB.code){ $('#pubMsg').textContent='회원 코드를 먼저 저장하세요.'; return false; }
-  if(!folder){ $('#pubMsg').textContent='발행 폴더를 먼저 연결하세요.'; return false; }
-  if(await leave()!=='granted'){ $('#pubMsg').textContent='쓰기 허용을 누른 뒤 다시 하세요.'; return false; }
-  // an empty page must not empty the site by accident (2026-11-30: a save from a page that had not taken the record in
-  // wiped the dashboard). With no position here while the site's record has some, emptying it is said out loud once;
-  // taking the site's record in is the way back
-  if(HOSTED&&!POS.length&&!emptyOK){
-    const site=await siteRecord();
-    if(site&&(site.record.positions||[]).length){
-      openConfirm('사이트의 기록을 비울까요?','이 화면에는 포지션이 없습니다. 계속하면 회원 대시보드에서도 포지션이 모두 사라집니다. 사이트에 올라진 기록을 이 화면으로 가져오려면 취소하세요.',()=>{ publish(msg,true).catch(()=>{}); });
-      return false;
-    }
+// Compare the files that were actually deployed. Never use the member tab's
+// same-browser preview as evidence that Pages has received a change.
+const OPS_LOG='jetti-deploy-events-v1',OPS_RECEIPT='jetti-deploy-receipt-v1';
+function stored(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
+const ops={started:false,network:null,admin:null,current:null,files:null,disk:null,accepted:'',permission:'none',busy:false,checking:false,problem:'',checked:0,receipt:stored(OPS_RECEIPT),facts:null,unwritten:false};
+const stamp=ts=>ts?kstOf(+new Date(ts)):'미확인';
+const version=e=>e?String(e.ts)+'.'+String(e.iv):'';
+const pairKey=f=>f?version(f.member)+'/'+version(f.admin):'';
+const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+function common(r){
+  if(!r)return '';
+  const {check,...memo}=r.memo||{};
+  return stable([r.total||0,recordOf(r.positions),recordOf(r.closed||[]),r.trades.map(coreKey),memo,r.history?.actual||[],r.disclosure]);
+}
+const chartStamp=t=>[t.name,t.side,t.step].join('|');
+function chartState(trades){
+  const charts=ops.facts?.fillCharts,lines=ops.facts?.tradeLines;
+  if(!Array.isArray(charts)||!Array.isArray(lines))return null;
+  const events=lines.flatMap(l=>['buy','sell'].flatMap(side=>(l[side+'s']||[]).map(e=>({...e,name:l.name,side,bars:l.bars}))));
+  const match=(e,t)=>e?.bars?.length&&e.date===tradeDay(t)&&+e.price===rowPx(t);
+  const ok=trades.filter(t=>charts.some(c=>c.key===chartStamp(t)&&match(c,t))&&events.some(e=>chartStamp(e)===chartStamp(t)&&match(e,t)));
+  return {ok:new Set(ok.map(chartStamp)),count:ok.length,all:ok.length===trades.length&&charts.length===trades.length&&events.length===trades.length};
+}
+function logEvent(label,result='ok'){
+  if(!HOSTED)return;
+  LOGS=[{t:kstOf(Date.now()),s:result,msg:label},...(stored(OPS_LOG)||[])].slice(0,50);
+  try{localStorage.setItem(OPS_LOG,JSON.stringify(LOGS));}catch{}
+  renderLogs();
+}
+function envelope(text,name){
+  const prefix='window.'+name+'=';
+  const line=text.trim().split(/\r?\n/).filter(x=>!x.trim().startsWith('//')).join('').trim().replace(/^window\.([A-Z0-9_]+)\s*=\s*/,'window.$1=');
+  if(!line.startsWith(prefix))throw Error('파일 형식 확인 필요');
+  const value=sealedIn(JSON.parse(line.slice(prefix.length).replace(/;$/,'')));
+  if(!value||!value.iv||!value.ts)throw Error('봉인 정보 확인 필요');
+  return value;
+}
+async function readEnvelope(file,name,directory){
+  if(directory){
+    const f=await (await directory.getFileHandle(file)).getFile();
+    return envelope(await f.text(),name);
   }
-  const files=await sealed(snapshot());
-  await writeInto(RECORD_FILE,files.record); await writeInto(KEY_FILE,files.key);
-  // the administrator's own copy, sealed with the administrator's password
-  if(adminKey) await writeInto(ADMIN_FILE,await sealAdmin(bundleOf()));
-  // and the request by which the relay on this PC publishes at once, instead of at its next turn
-  await writeInto(PUBLISH_NOW,String(Date.now()));
-  PUB.last=Date.now(); savePub(); renderApi();
-  $('#pubMsg').textContent=msg||`기록 파일을 썼습니다 · ${kstOf(PUB.last)} · 2분 안에 사이트에 반영`;
-  return true;
+  const response=await fetch(SITE_DIR+file+'?verify='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw Error('사이트 응답 확인 필요');
+  return envelope(await response.text(),name);
+}
+async function readPair(directory){
+  const [member,admin]=await Promise.all([readEnvelope(MEMBER_RECORD,'JETTI_RECORD',directory),readEnvelope(ADMIN_FILE,'JETTI_ADMIN',directory)]);
+  return {member,admin};
+}
+function statusOf(){
+  if(PRACTICE)return {ok:true,title:'로컬 연습 · 운영 사이트와 분리됨',detail:'회원 기록 사본을 사용합니다. 변경은 이 창에서만 보이며 새로고침하면 사라집니다.'};
+  if(!HOSTED)return {ok:true,title:'로컬 보관용',detail:'이 화면에서는 운영 사이트로 발행되지 않습니다.'};
+  const no=(title,detail)=>({ok:false,title,detail});
+  if(ops.busy)return no('저장 확인 중','다른 변경을 저장하기 전에 파일 기록을 마칠 때까지 기다려 주세요.');
+  if(ops.problem)return no('저장 보류',ops.problem);
+  const {network:r,files:f,disk,receipt:a}=ops;
+  if(!ops.checked||!r||!f)return no('기록 확인 중','회원 기록과 관리자 사본을 대조하고 있습니다.');
+  const key=pairKey(f),pending=a&&a.target===pairKey(disk)&&a.target!==key&&a.ancestors?.includes(key)&&+ops.current?.ts===+a.ts;
+  if(ops.permission==='granted'&&(!disk||pairKey(disk)!==key&&!pending))return no('폴더와 사이트의 버전이 다릅니다','편집을 보류합니다. 발행 중이라면 배포 후 상태를 다시 확인하세요.');
+  if(!pending&&common(ops.current)!==common(r))return no('편집 기준이 달라졌습니다','열어 둔 기록과 배포본이 다릅니다. 사본 비교에서 차이를 확인하세요.');
+  if(!pending&&ops.initial&&key!==ops.initial&&key!==a?.target)return no('다른 버전이 배포됐습니다','사본을 확인하고 최신 기록을 다시 여세요.');
+  if(!pending&&common(ops.admin?.record)!==common(r)&&ops.accepted!==key)return {...no('저장 보류 · 사본 확인 필요','관리자 '+stamp(f.admin.ts)+' / 회원 '+stamp(f.member.ts)+' · 사본 비교에서 공통 항목의 차이를 확인하세요.'),accept:!!ops.admin};
+  if(ops.permission!=='granted')return no('읽기 전용',ops.permission==='none'?'저장하려면 연결 설정에서 이 PC의 site 폴더를 연결하세요.':'연결 설정에서 폴더 쓰기를 허용하세요.');
+  return {ok:true,title:pending?'저장됨 · 회원 사이트 반영 대기':'기록 일치 · 편집 가능',detail:pending?'폴더에 쓴 최신 기록이 배포되면 자동으로 대조합니다.':'저장 직전에 폴더와 사이트의 버전을 다시 확인합니다.',pending};
+}
+function canEdit(){return !HOSTED||statusOf().ok;}
+async function verifyOps(){
+  if(PRACTICE||!HOSTED||!ops.started||ops.checking||ops.busy)return;
+  ops.checking=true;$('#opsRefresh').disabled=true;
+  try{
+    const permission=await leave(),dir=folder;
+    const [files,disk]=await Promise.all([readPair(),permission==='granted'?readPair(dir):null]);
+    const admin=await openWith(adminKey,files.admin);
+    const network=await openWith(await keyFrom(PUB.code,files.member.salt),files.member);
+    if(!network||network.ts!==files.member.ts||!admin.record)throw Error('기록 확인 필요');
+    if(ops.busy||dir!==folder)return;
+    const was=ops.receipt,oldKey=pairKey(ops.files);
+    ops.files=files;ops.admin=admin;ops.network=network;ops.disk=disk;ops.permission=permission;ops.checked=Date.now();
+    if(!ops.initial)ops.initial=pairKey(files);
+    if(!ops.unwritten)ops.problem='';
+    if(was?.target===pairKey(files)&&!was.deployed){
+      was.deployed=true;logEvent('회원 사이트 · 배포 파일 일치');
+    }
+    try{
+      const fact=await readEnvelope(FACTS_HELD,'JETTI_V4_HELD');
+      if(version(fact)!==ops.factsKey){
+        ops.facts=await openWith(await keyFrom(PUB.code,fact.salt),fact);ops.factsKey=version(fact);
+      }
+    }catch{ops.facts=null;ops.factsKey='';}
+    if(ops.busy)return;
+    const audit=chartState(TRADES);
+    fillChartKeys=audit?.ok||null;
+    if(was?.target===pairKey(files)){
+      if(was.charts&&!was.ready&&audit?.all){was.ready=true;logEvent('체결 일봉과 종목별 매매 대조 완료');}
+      try{localStorage.setItem(OPS_RECEIPT,JSON.stringify(was));}catch{}
+    }
+    if(!oldKey)logEvent('관리자·회원 사이트 사본 조회');
+    if($('#trForm').hidden)renderTrades();
+  }catch{
+    ops.problem='회원·관리자 파일 또는 폴더를 확인하지 못했습니다. 연결 설정과 네트워크를 확인한 뒤 다시 시도하세요.';
+    ops.checked=0;ops.disk=null;
+  }finally{
+    ops.checking=false;$('#opsRefresh').disabled=false;
+    renderOps();renderAccess();
+  }
+}
+function renderAccess(){
+  if(!HOSTED)return;
+  const access=statusOf(),bar=$('#roBar');
+  bar.hidden=access.ok||st.scene==='home';
+  bar.textContent=access.title+' · '+access.detail;
+  // Read-only devices can still inspect lists, preview drafts and check status.
+  const targets='#posSell,#posAdd,#posSave,#fTotal,#histAdd,#trAdd,#opsAdd,#trSave,#disSave,#emg,#pubNow,#opsAccept';
+  for(const b of $$(targets+', [data-del], [data-edit], [data-reopen], [data-tedit], [data-tdel], #memoSave')){
+    if(b.id==='opsAccept')continue;
+    if(!access.ok){if(!b.disabled)b.dataset.guard='1';b.disabled=true;}
+    else if(b.dataset.guard){b.disabled=false;delete b.dataset.guard;}
+  }
+  $('#pubNow').disabled=!access.ok;
+  if(access.ok){$('#histAdd').disabled=TOTAL<=0;$('#memoSave').disabled=!memoCheckState;}
+  $('#linkNote').textContent=access.title;
+}
+document.addEventListener('click',e=>{
+  if(!HOSTED||!e.target.closest('button')||canEdit())return;
+  if(e.target.closest('#posSell,#posAdd,#posSave,#histAdd,#trAdd,#opsAdd,#trSave,#disSave,#pubNow,#memoSave,[data-del],[data-edit],[data-tedit],[data-reopen],[data-tdel]')){
+    e.preventDefault();e.stopImmediatePropagation();renderAccess();
+  }
+},true);
+async function recheckBeforeWrite(dir,expected,base){
+  if(folder!==dir||await leave()!=='granted')throw Error('폴더 권한 변경');
+  const [disk,site]=await Promise.all([readPair(dir),readPair()]);
+  if(pairKey(disk)!==expected||![base,expected].includes(pairKey(site)))throw Error('다른 버전 감지');
+  if(folder!==dir||pairKey(disk)!==pairKey(ops.disk))throw Error('사본 변경');
+  return {disk,site};
+}
+// Serialize same-origin tabs. Compare both files again inside the lock and
+// write the member record last. The relay marker follows read-back verification.
+async function publish(msg,emptyOK=false,prepared=null){
+  if(PRACTICE)return false;
+  if(!HOSTED||!canEdit()||!PUB.code||!adminKey||!folder){$('#pubMsg').textContent='운영 현황에서 저장 가능 여부를 확인하세요.';return false;}
+  if(!POS.length&&!emptyOK&&ops.network?.positions?.length){
+    openConfirm('보유 종목이 없습니다. 계속할까요?','전량 청산과 체결 기록을 확인하세요. 취소하면 이 화면에만 변경이 남습니다.',()=>publish(msg,true,prepared));
+    return false;
+  }
+  const dir=folder,expected=pairKey(ops.disk),base=pairKey(ops.files);
+  const s=prepared?.s||snapshot(),keep=prepared?.keep||privateSnapshot();
+  const next={ts:s.ts,record:s,keep,pub:{code:PUB.code,salt:PUB.salt}};
+  ops.busy=true;renderOps();renderAccess();
+  const run=async()=>{
+    const files=await sealed(s);next.pub.salt=PUB.salt;
+    const adminText=await sealAdmin(next);
+    const {site}=await recheckBeforeWrite(dir,expected,base);
+    const write=async(name,text)=>{const w=await (await dir.getFileHandle(name,{create:true})).createWritable();try{await w.write(text);await w.close();}catch(e){try{await w.abort();}catch{}throw e;}};
+    await write(ADMIN_FILE,adminText);await write(KEY_FILE,files.key);await write(RECORD_FILE,files.record);
+    const checked=await readPair(dir);
+    if(checked.admin.ct!==envelope(adminText,'JETTI_ADMIN').ct||checked.member.ct!==envelope(files.record,'JETTI_RECORD').ct)throw Error('기록 재확인 실패');
+    const prior=ops.receipt;
+    const changes=stable(s.trades.map(coreKey))!==stable(ops.network.trades.map(coreKey));
+    const receipt={ts:s.ts,target:pairKey(checked),ancestors:[...new Set([pairKey(site),expected,...(prior?.ancestors||[])])].slice(0,12),charts:changes};
+    ops.disk=checked;ops.current=s;ops.receipt=receipt;ops.unwritten=false;ops.problem='';bundle=next;
+    try{
+      localStorage.setItem(OPS_RECEIPT,JSON.stringify(receipt));
+      localStorage.setItem(BUNDLE_KEY,JSON.stringify(next));localStorage.setItem(ADMIN_KEY,JSON.stringify(keep));
+      localStorage.setItem(STORE_KEY,JSON.stringify(s));storeOK=true;
+    }catch{storeOK=false;}
+    logEvent(storeOK?'브라우저 저장':'브라우저 저장 실패',storeOK?'ok':'fail');
+    logEvent('발행 폴더 · 파일 재확인 완료');
+    try{await write(PUBLISH_NOW,String(Date.now()));}catch{logEvent('즉시 전달 요청 실패 · 예약 발행 확인 필요','fail');}
+    PUB.last=Date.now();savePub();$('#pubMsg').textContent=msg||'파일 기록 확인 · 회원 사이트 반영 대기';
+    return true;
+  };
+  try{return await (navigator.locks?navigator.locks.request('jetti-site-write',run):run());}
+  catch{
+    ops.unwritten=true;ops.current=s;ops.problem='저장 완료를 확인하지 못했습니다. 변경은 이 화면에 남아 있습니다. 사본을 비교한 뒤 최신 기록을 다시 여세요.';
+    for(const selector of ['#trDone','#posDone','#memoMsg','#disMsg'])$(selector).textContent=ops.problem;
+    $('#pubMsg').textContent=ops.problem;logEvent('저장 보류 · 폴더 또는 사이트 버전 재확인 필요','fail');return false;
+  }finally{ops.busy=false;renderApi();renderOps();renderAccess();}
 }
 $('#pubCopy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(SITE_URL); $('#pubMsg').textContent='주소를 복사했습니다.'; }catch(e){ $('#pubUrl').select(); $('#pubMsg').textContent='주소 창을 직접 복사하세요.'; } });
 $('#pubOpen').addEventListener('click',()=>window.open(SITE_URL,'_blank','noopener'));
@@ -1579,6 +1995,7 @@ $('#codeSave').addEventListener('click',async()=>{
   let opens=false;
   if(member){ try{ await openWith(await keyFrom(code,member.salt),member); opens=true; }catch(e){} }
   const changed=!!member&&!opens;
+  if(HOSTED&&changed&&!canEdit()){$('#codeMsg').textContent='버전과 권한 확인 후 코드를 변경하세요.';return;}
   const go=async()=>{
     PUB.code=code; PUB.salt=opens?member.salt:''; PUB.since=Date.now(); savePub();
     codeEdit=false; input.value=''; input.type='password';
@@ -1590,7 +2007,8 @@ $('#codeSave').addEventListener('click',async()=>{
     // without the folder nothing reaches the site: the code is kept here until the folder is connected
     $('#codeMsg').textContent=(changed?'회원 코드를 바꿨습니다. '+(folder?'멤버 방에 새 코드를 공지하세요.':'발행 폴더를 연결해야 사이트에 반영됩니다.'):'저장했습니다. '+(folder?'멤버 방에 코드를 공지하세요.':'발행 폴더를 연결하면 사이트에 반영됩니다.'))
       +(adopted?` 사이트에 올라진 기록 ${adopted}건을 가져왔습니다.`:'');
-    if(folder) await publish(changed?'새 코드로 다시 발행했습니다 · 회원은 새 코드를 다시 입력해야 합니다':'');
+    if(folder&&changed)await publish('새 코드 파일 작성 · 배포 대기');
+    else if(HOSTED){ops.current=bundle?.record||ops.current;await verifyOps();}
   };
   if(HOSTED&&changed){ openConfirm('회원 코드를 바꿀까요?','이 코드로는 사이트의 기록이 열리지 않습니다. 저장하면 회원 코드가 바뀌고, 회원은 누구나 새 코드를 다시 입력해야 합니다. 오타라면 취소하세요.',go); return; }  await go();
 });
@@ -1600,15 +2018,15 @@ $('#pubFolder').addEventListener('click',async()=>{
     const h=await window.showDirectoryPicker({id:'jetti-site',mode:'readwrite'});
     // only the site folder itself, so that nothing is ever written elsewhere
     if(h.name!=='site'){ $('#pubMsg').textContent=`'site' 폴더를 선택하세요 (지금 선택한 폴더: ${h.name})`; return; }
-    folder=h; await keepFolder(h); $('#pubMsg').textContent='폴더를 연결했습니다. 이제 이 PC에서 수정하고 저장할 수 있습니다.'; renderApi();
-    if(PUB.code) await publish();
+    ops.disk=null;ops.permission='none';folder=h; await keepFolder(h); $('#pubMsg').textContent='폴더를 연결했습니다. 운영 현황에서 기록 대조 결과를 확인하세요.'; renderApi();
+    if(HOSTED)await verifyOps();
   }catch(e){ $('#pubMsg').textContent=e&&e.name==='AbortError'?'폴더 선택을 취소했습니다.':'폴더를 연결하지 못했습니다.'; }
 });
-$('#pubAllow').addEventListener('click',async()=>{ try{ await folder.requestPermission({mode:'readwrite'}); }catch(e){} renderApi(); });
-$('#pubNow').addEventListener('click',()=>{ if(PUB.code) return publish('지금 발행했습니다.'); $('#pubMsg').textContent='회원 코드를 먼저 저장하세요.'; });
+$('#pubAllow').addEventListener('click',async()=>{ try{ await folder.requestPermission({mode:'readwrite'}); }catch(e){} renderApi();await verifyOps(); });
+$('#pubNow').addEventListener('click',()=>{ if(PUB.code) return publish('발행 파일 확인 · 사이트 반영 대기'); $('#pubMsg').textContent='회원 코드를 먼저 저장하세요.'; });
 addEventListener('focus',()=>{ if(folder) renderPublish(); });
 // for a check that has no folder picker to click: the folder may be handed over
-window.JETTI_FOLDER=h=>{ folder=h; renderApi(); };
+window.JETTI_FOLDER=h=>{ folder=h; renderApi();if(HOSTED)verifyOps(); };
 
 /* The hosted page (https://jettiy.github.io/jetti-dashboard/admin/): the administrator's page behind a password. Nothing
    of the operator's is in the file. The record — with what members never see, the quantities and the private notes — is a
@@ -1625,13 +2043,19 @@ let adminKey=null, adminSalt='', bundle=null;
 // One of the site's files, each of which is `window.<name>=…;`, read through a script element: that works from the site
 // and from a folder on a disk alike, where a page opened as a file cannot fetch its neighbours. Settles with what the
 // file set, or null when it is not there. Never from a cache: the address carries the moment
-function siteFile(name,global){
-  return new Promise(done=>{
-    const s=document.createElement('script'); let over=false;
-    const end=v=>{ if(over) return; over=true; s.remove(); done(v); };
-    s.src=SITE_DIR+name+'?t='+Date.now(); s.onload=()=>end(window[global]||null); s.onerror=()=>end(null);
-    document.head.appendChild(s);
-  });
+async function siteFile(name,global){
+  if(HOSTED&&name==='position-dashboard-data-v3.js'&&global==='FMP'){
+    return new Promise(done=>{
+      const s=document.createElement('script');
+      const finish=value=>{s.remove();done(value);};
+      s.onload=()=>finish(window.FMP);s.onerror=()=>finish(null);
+      s.src=SITE_DIR+name+'?t='+Date.now();document.head.appendChild(s);
+    });
+  }
+  if(HOSTED){
+    try{return await readEnvelope(name,global);}catch{return null;}
+  }
+  return null;
 }
 // the envelope in a sealed file, or null when there is none
 const sealedIn=e=>e&&e.v===1&&e.ct?e:null;
@@ -1771,7 +2195,8 @@ async function adoptSite(forced){
   // a page that holds positions is not set back by an older record; an empty one takes the site's whatever the moments:
   // its emptiness is no record of the account's — it may be the copy a password set anew left (2026-12-01)
   if(!site||(!forced&&POS.length&&bundle&&(bundle.ts||0)>=(site.ts||0))) return 0;
-  bundle={ts:site.ts,record:site.record,keep:null,pub:site.pub};
+  bundle={ts:site.ts,record:site.record,keep:bundle?.keep||null,pub:site.pub};
+  ops.current=site.record;
   // the key stays the one the record is already under: same code, same salt
   PUB.salt=site.pub.salt; savePub();
   try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(bundle)); }catch(e){}
@@ -1786,6 +2211,7 @@ async function openHosted(){
   // the places the page looks prices up in exist from the first drawing on
   await placeHeld();
   const file=sealedIn(await siteFile(ADMIN_FILE,'JETTI_ADMIN'));
+  if(!file)throw Error('관리자 파일을 확인할 수 없습니다. 네트워크를 확인하고 페이지를 다시 열어 주세요.');
   let kept=null, own=null; try{ kept=JSON.parse(localStorage.getItem(PASS_KEY)||'null'); own=JSON.parse(localStorage.getItem(BUNDLE_KEY)||'null'); }catch(e){}
   let key=null, from=null;
   // a device that opened the record before opens by itself, as long as the file is under the key it kept
@@ -1820,12 +2246,16 @@ async function openHosted(){
   if(moved) history.replaceState(null,'',location.pathname+location.search);
   // the record members get counts too, opened with the member code this browser knows: a page that holds nothing of its
   // own — a new device, a browser that never saved here — starts from it, and never sits behind the site
-  const newest=[from,own,moved,legacyRecord(),await siteRecord()].filter(Boolean).sort((a,b)=>((b.ts||0)-(a.ts||0))||0)[0]||null;
+  // The administrator's sealed copy may know the member code on a new browser.
+  if(!PUB.code&&from?.pub?.code)PUB={...PUB,...from.pub};
+  const live=await siteRecord();
+  const newest=[live,from,own,moved,legacyRecord()].filter(Boolean).sort((a,b)=>((b.record?.ts||b.ts||0)-(a.record?.ts||a.ts||0)))[0]||null;
   // it is this browser's copy from here on, so that a reload before anything is saved loses nothing. The quantities and
   // private notes this browser kept go with a record that came without them: a newer one from the site, say, written from
   // this PC or on another device
-  if(newest){ const keep=newest.keep||(own&&own.keep)||null; bundle={...newest,keep};
-    try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(bundle)); if(keep) localStorage.setItem(ADMIN_KEY,JSON.stringify(keep)); }catch(e){}
+  if(newest){
+    const privateSource=[from,own,moved].filter(x=>x?.keep).sort((a,b)=>b.ts-a.ts)[0];
+    const keep=newest.keep||privateSource?.keep||null;bundle={...newest,keep};
     PUB={code:(newest.pub&&newest.pub.code)||PUB.code,salt:(newest.pub&&newest.pub.salt)||PUB.salt,last:0,since:0}; savePub(); }
   // the member key is made from the code and the salt of the record members get: the file's own, where there is one
   const member=sealedIn(await siteFile(MEMBER_RECORD,'JETTI_RECORD'));
@@ -1833,20 +2263,6 @@ async function openHosted(){
   // the prices of the held instruments, under that key
   await placeHeld();
   return newest?newest.record:null;
-}
-// a save on the hosted page: this browser's copy at once, and the folder — which reaches the site
-function savedHosted(s,keep){
-  bundle={ts:s.ts||Date.now(),record:s,keep,pub:{code:PUB.code,salt:PUB.salt}};
-  try{ localStorage.setItem(BUNDLE_KEY,JSON.stringify(bundle)); }catch(e){}
-  if(folder&&PUB.code) publish().catch(e=>{ $('#pubMsg').textContent='사이트 폴더에 쓰지 못했습니다. '+(e&&e.message?e.message:''); });
-}
-// which scenes take a change on this device: only where the folder is connected and its leave to write has been given
-async function renderAccess(){
-  const state=await leave(), editable=state==='granted', bar=$('#roBar');
-  if(!bar) return;
-  bar.hidden=editable;
-  bar.textContent=state==='none'?'읽기 전용 · 이 기기에서는 볼 수만 있습니다. 수정과 저장은 이 PC의 Chrome이나 Edge에서 아래의 "폴더 연결"로 폴더를 연결하면 됩니다.':'읽기 전용 · 저장하려면 아래에서 "쓰기 허용"을 누르세요.';
-  $$('.scene').forEach(sc=>{ if(!sc.classList.contains('scene-api')) sc.toggleAttribute('inert',!editable); });
 }
 // 가격 갱신: the refresh on GitHub, asked for from here — with a token of the operator's own from any device, or through
 // this PC, where the relay picks the request up within a minute. The page reloads by itself once the site's data is newer,
@@ -1947,7 +2363,7 @@ $('#posAdd').addEventListener('click',()=>openPos());
 $('#posTbl').addEventListener('click',e=>{
   const ed=e.target.closest('[data-edit]'), del=e.target.closest('[data-del]');
   if(ed) openPos(+ed.dataset.edit);
-  else if(del){ const p=POS.find(x=>x.id===+del.dataset.del); openConfirm('삭제할까요?',`${p.name} 포지션 기록이 멤버 화면에서 사라집니다. 되돌리려면 다시 추가해야 합니다.`,()=>{ POS.splice(POS.indexOf(p),1); renderPos(); saveStore(); $('#posDone').textContent=`${p.name} 포지션을 삭제했습니다. 멤버 화면에서도 사라집니다.`; }); }
+  else if(del){ const p=POS.find(x=>x.id===+del.dataset.del); if(TRADES.some(t=>t.name===p.name)){$('#posDone').textContent='매매 로그가 연결된 포지션입니다. 체결 정정을 먼저 확인하세요.';return;} openConfirm('삭제할까요?',`${p.name} 포지션 기록이 멤버 화면에서 사라집니다. 되돌리려면 다시 추가해야 합니다.`,()=>{ POS.splice(POS.indexOf(p),1); renderPos(); saveStore(); $('#posDone').textContent=`${p.name} 포지션을 삭제했습니다. 멤버 화면에서도 사라집니다.`; }); }
 });
 $('#posSave').addEventListener('click',savePos);
 $('#posCancel').addEventListener('click',()=>closeLayer($('#modal')));
@@ -1962,71 +2378,6 @@ $('#ownPick').addEventListener('click',ownPick);
 $('#fOwnCode').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ownPick(); } });
 $('#fOwnCode').addEventListener('input',()=>{ $('#ownErr').textContent=''; });
 $('#fPlan').addEventListener('change',()=>{ const old=Array.from($$('#fills input'),n=>n.value); renderFills(); $$('#fills input').forEach((n,i)=>{ n.value=old[i]||''; }); });
-$('#trAdd').addEventListener('click',()=>{ tradeEdit=-1; $('#trForm').hidden=false; $('#tPos').innerHTML=POS.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.code})</option>`).join(''); if(POS.length) $('#tPos').value=String(POS[0].id); $('#tDate').value=kstNow().slice(0,10).replace(/\./g,'-'); $('#tSide').value='buy'; $('#tStep').value='1'; $('#tPrice').value=''; $('#tQty').value=''; $('#tW').value=''; $$('#trForm .field.bad').forEach(f=>f.classList.remove('bad')); syncTradeFields(); $('#trSave').textContent='기록에 추가'; $('#tPrice').focus(); });
-$('#trCancel').addEventListener('click',closeTradeForm);
-$('#tSide').addEventListener('change',syncTradeFields);
-$('#tPos').addEventListener('change',syncTradeFields);
-$('#tW').addEventListener('input',()=>$('#tW').closest('.field').classList.remove('bad'));
-// rows are edited and deleted where they sit; a change reaches the position's fills, its weight and cash, and then the
-// site, like any save. A row that sold a position in full, or bought more than cash holds, asks first
-$('#trTbl').addEventListener('click',e=>{
-  const ed=e.target.closest('[data-tedit]'), del=e.target.closest('[data-tdel]');
-  if(ed) openTrade(+ed.dataset.tedit);
-  else if(del){
-    const i=+del.dataset.tdel, t=TRADES[i], p=[...POS,...CLOSED].find(x=>x.name===t.name);
-    const moved=(t.side==='sell'&&t.share>0&&p)||(t.side==='buy'&&t.w>0&&POS.includes(p));
-    openConfirm('체결 기록을 삭제할까요?',`${t.name} ${t.step} 기록이 로그에서 지워지고, 이 종목의 평균 단가와 멤버 화면 곡선에도 반영됩니다.${moved?' 이 행이 바꾼 비중과 현금도 함께 되돌아갑니다.':''}`,()=>{
-      TRADES.splice(i,1); undoTrade(t,{pos:POS,closed:CLOSED}); if(TRADES.some(x=>x.name===t.name)) syncFills(t.name);
-      closeTradeForm(); renderTrades(); renderPos(); saveStore();
-      $('#trDone').textContent=`${t.name} ${t.step} 기록을 삭제했습니다.${moved?` 현금 ${cashW().toFixed(1)}%`:''}`;
-    });
-  }
-});
-$('#trSave').addEventListener('click',()=>{
-  let ok=true;
-  const side=$('#tSide').value, priceIn=parseFloat($('#tPrice').value), qtyIn=$('#tQty').value.trim(), qty=parseFloat(qtyIn), wIn=$('#tW').value.trim(), w=parseFloat(wIn);
-  for(const [id,bad] of [['tPrice',!(priceIn>0)],['tQty',!!qtyIn&&!(qty>0)],['tW',!!wIn&&(!(w>0)||(side==='sell'&&w>100))]]){ $('#'+id).closest('.field').classList.toggle('bad',bad); if(bad) ok=false; }
-  if(!ok) return;
-  const own=$('#tPos').value==='__own', sel=$('#tPos').selectedOptions[0], name=own?sel.dataset.name:POS.find(x=>x.id===+$('#tPos').value).name;
-  const step=Math.max(1,parseInt($('#tStep').value,10)||1), dv=$('#tDate').value, d=dv?dv.split('-').slice(1).join('.'):'미입력';
-  const p=own?null:[...POS,...CLOSED].find(x=>x.name===name), row={d,side,name,step:step+'차',px:price(p?p.ccy:'',priceIn),q:qty>0?int(qty):'',src:tradeEdit>=0?(TRADES[tradeEdit].src||'manual'):'manual',w:side==='buy'&&w>0?w:'',share:side==='sell'&&w>0?w:''};
-  const was=p?+p.w||0:0, before=cashW(), effect=tradeEffect(row);
-  const commit=()=>{
-    if(tradeEdit>=0){ undoTrade(TRADES[tradeEdit],{pos:POS,closed:CLOSED}); TRADES[tradeEdit]=row; } else TRADES.unshift(row);
-    applyTrade(row,{pos:POS,closed:CLOSED});
-    closeTradeForm(); renderTrades(); renderPos(); saveStore();
-    const now=+((heldIn({pos:POS,closed:CLOSED},name)||{}).w)||0;
-    $('#trDone').textContent=effect.full?`${name} ${row.step} 전량 매도를 기록했습니다 · 비중 ${was.toFixed(1)}% → 0% · 청산 종목으로 · 현금 ${effect.cash.toFixed(1)}%`
-      :effect.buys?`${name} ${row.step} 매수를 기록했습니다 · 비중 ${was.toFixed(1)}% → ${now.toFixed(1)}% · 현금 ${effect.cash.toFixed(1)}%`
-      :effect.cleared?`${name} ${row.step} 매도 행을 저장했습니다. 이미 청산한 종목이라 비중은 바뀌지 않습니다.`
-      :effect.cash!==before?`${name} ${row.step} 매도를 기록했습니다 · 비중 ${was.toFixed(1)}% → ${now.toFixed(1)}% · 현금 ${effect.cash.toFixed(1)}%`
-      :`${name} ${row.step} 기록을 저장했습니다.`;
-  };
-  if(effect.full) openConfirm('전량 매도로 기록할까요?',`${name}이(가) 보유 종목에서 청산 종목으로 옮겨가고 비중이 ${was.toFixed(1)}%에서 0%이 됩니다. 현금은 ${cashW().toFixed(1)}%에서 ${effect.cash.toFixed(1)}%로 늘어납니다.`,commit);
-  else if(effect.buys&&effect.cash<-0.05) openConfirm('현금보다 많이 매수했는데 기록할까요?',`현금이 ${cashW().toFixed(1)}%인데 ${w}%를 매수하면 현금이 ${effect.cash.toFixed(1)}%가 됩니다. 이 매수를 치른 매도가 아직 기록에 없다면 먼저 그 매도를 기록하세요. 입금 등으로 현금이 늘었다면 그대로 진행합니다.`,commit);
-  else commit();
-});
-// the 매도 window: opened from the 포지션 scene, said as it is typed, closed by its buttons; a share put in by its
-// quick buttons; saved by its button, or by Enter from a field
-$('#posSell').addEventListener('click',openSell);
-$('#sellClose').addEventListener('click',()=>closeLayer($('#sellModal')));
-$('#sellCancel').addEventListener('click',()=>closeLayer($('#sellModal')));
-// another position picked: the latest price of that one goes in, in place of the last one's
-$('#sPos').addEventListener('change',()=>{ const i=sellInputs(); $('#sPrice').value=priceInput(i.p?curOf(i.p):0); $('#sPrice').closest('.field').classList.remove('bad'); syncSellFields(); });
-['sShare','sPrice','sDate'].forEach(id=>$('#'+id).addEventListener('input',()=>{ $('#'+id).closest('.field').classList.remove('bad'); syncSellFields(); }));
-$('#sQuick').addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(!b) return; $('#sShare').value=b.dataset.s; $('#sShare').closest('.field').classList.remove('bad'); syncSellFields(); });
-$('#sellForm').addEventListener('submit',e=>{ e.preventDefault(); saveSell(); });
-$('#sellSave').addEventListener('click',saveSell);
-// one cleared by mistake comes back: its last sell is taken back with the weight it let go of
-$('#closedTbl').addEventListener('click',e=>{
-  const b=e.target.closest('[data-reopen]'); if(!b) return;
-  const p=CLOSED.find(x=>x.id===+b.dataset.reopen), s=p&&sellList(p).slice(-1)[0]; if(!p) return;
-  openConfirm('보유 종목으로 되돌릴까요?',`${p.name}의 마지막 매도${s&&s.w>0?`(비중 ${s.w.toFixed(1)}%)`:''}를 취소해 보유 목록으로 돌립니다. 현금은 ${cashW().toFixed(1)}%에서 ${(cashW()-(s&&s.w>0?s.w:0)).toFixed(1)}%로 줄어듭니다.`,()=>{
-    undoTrade({name:p.name,side:'sell',step:((s&&s.step!=null)?s.step:sellList(p).length)+'차',share:1,px:0},{pos:POS,closed:CLOSED});
-    renderPos(); renderTrades(); saveStore();
-    $('#posDone').textContent=`${p.name}을(를) 보유 종목으로 되돌렸습니다. 비중 ${(+p.w||0).toFixed(1)}% · 현금 ${cashW().toFixed(1)}%`;
-  });
-});
 
 $$('[data-mv]').forEach(b=>b.addEventListener('click',()=>{ st.mode=b.dataset.mv; renderMemo(); }));
 ['mTitle','mView','mRule','mRisk','mNext'].forEach(id=>{ $('#'+id).addEventListener('input',()=>{ resetMemoCheck(); }); });
@@ -2036,10 +2387,11 @@ $('#memoCheck').addEventListener('click',()=>{
   $('#mTitle').closest('.field').classList.remove('bad');
   const res=runMemoCheck(cur);
   renderMemoCheck(res);
-  $('#memoSave').disabled=false;
+  $('#memoSave').disabled=!canEdit();
   $('#memoMsg').textContent=`검증을 마쳤습니다 (${res.basis}). 이제 '검증 후 저장'을 누를 수 있습니다.`;
 });
 $('#memoSave').addEventListener('click',()=>{
+  if(!canEdit())return;
   const cur=readMemoForm();
   if(!cur.title){ $('#mTitle').closest('.field').classList.add('bad'); $('#memoMsg').textContent='제목을 입력하세요.'; return; }
   $('#mTitle').closest('.field').classList.remove('bad');
@@ -2057,7 +2409,7 @@ $('#memoReset').addEventListener('click',()=>{ fillMemo(); $('#memoMsg').textCon
    the memo's words are not published — so there a draft comes through the address (#draft=…) or the browser's storage;
    opened as the file in the site folder, the page reads the one beside the archive page, two folders up. */
 const DRAFT_KEY='jetti-strategy-draft', DRAFT_FILE=HOSTED?'../../proposals/position-dashboard-memo-draft-v3.js':'position-dashboard-memo-draft-v3.js';
-const DRAFT_FILE_READABLE=!HOSTED||location.protocol==='file:';
+const DRAFT_FILE_READABLE=!PRACTICE&&(!HOSTED||location.protocol==='file:');
 const newest=(a,b)=>!a?b:!b?a:+(b.at||0)>+(a.at||0)?b:a;
 function readDraft(){
   const m=location.hash.match(/[#&]draft=([^&]+)/);
@@ -2091,8 +2443,8 @@ $('#draftUse').addEventListener('click',()=>{
 });
 addEventListener('storage',e=>{ if(e.key===DRAFT_KEY){ DRAFT=readDraft(); renderDraft(); } });
 addEventListener('focus',loadDraftFile);
-$('#disSave').addEventListener('click',()=>{ savedDis=readDisForm(); saveStore(); $('#disMsg').textContent='저장했습니다. 멤버 화면에 바로 적용됩니다.'; });
-$('#disReset').addEventListener('click',()=>{ applyDisForm(savedDis); $('#disMsg').textContent='마지막 저장 상태로 되돌렸습니다.'; });
+$('#disSave').addEventListener('click',()=>{if(!canEdit())return;savedDis=readDisForm();saveStore();renderDraftPreview();$('#disMsg').textContent='공개 범위 적용 요청 · 운영 현황에서 배포를 확인하세요.';});
+$('#disReset').addEventListener('click',()=>{applyDisForm(savedDis);renderDraftPreview();$('#disMsg').textContent='마지막 저장 상태로 되돌렸습니다.';});
 $('#fTotal').addEventListener('change',()=>{
   // an empty field means "not entered": the member page then shows weights only
   const raw=$('#fTotal').value.replace(/[^\d]/g,''), n=parseInt(raw,10), f=$('#fTotal').closest('.field');
@@ -2132,13 +2484,29 @@ fillMemo();
 function start(s){
   if(s&&s.v===2&&Array.isArray(s.positions)) restore(s);
   else savedDis=readDisForm();
-  if(!HOSTED) loadFactsHeld();
-  $$('#nav [data-scene]').forEach(b=>{ if(b.dataset.scene===st.scene) b.setAttribute('aria-current','page'); });
+  ops.current=s||null;ops.started=true;
+  if(!HOSTED)loadFactsHeld();else LOGS=stored(OPS_LOG)||[];
+  document.body.dataset.scene=st.scene;
+  $$('#nav [data-scene]').forEach(b=>{if(b.dataset.scene===st.scene)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   renderBar(); renderApi(); renderPos(); renderTrades(); renderMemo(); renderEmg(); renderLogs(); renderHist(); renderDraft(); refreshLink(snapshot());
   // the folder remembered from last time is asked for on its own: until then the page is read-only and the panel says so
-  if(HOSTED){ recallFolder().then(()=>renderApi()); loadDraftFile(); }
+  renderOps();renderAccess();
+  if(HOSTED&&!PRACTICE){
+    recallFolder().then(()=>{renderApi();return verifyOps();});
+    loadDraftFile();
+    setInterval(()=>{if(!document.hidden)verifyOps();},60000);
+    addEventListener('focus',()=>{if(Date.now()-ops.checked>15000)verifyOps();});
+    addEventListener('storage',e=>{if(e.key===OPS_RECEIPT)verifyOps();});
+  }
 }
-if(HOSTED) openHosted().then(start).catch(e=>{ const err=$('#gateErr'); if(err) err.textContent='기록을 열지 못했습니다. '+(e&&e.message?e.message:''); });
+if(HOSTED){
+  $('.shell').hidden=true;
+  (PRACTICE?openPractice():openHosted()).then(start).catch(()=>{
+    $('.shell').hidden=true;$('#gate').hidden=false;$('#gateH').textContent='기록을 열 수 없습니다';
+    $('#gateNote').textContent='연결 상태를 확인한 뒤 다시 열어 주세요.';
+    $$('.gate-row,#gateFoot').forEach(r=>r.hidden=true);
+  });
+}
 else{ let s=null; try{ s=JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){} start(s); }
 
 })();</script>
