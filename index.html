@@ -735,6 +735,106 @@ body.emergency #v4MonthBar{display:none}
   /* the legend does not fit beside the title here: it stands under it, from the left */
   #curve .legend2{margin-left:0}
 }
+
+/* Member view · latest fills and guided navigation */
+.mh-between,.mh-controls,.mh-line,.mh-flow,.mh-anchor,.mh-guide{display:flex;align-items:center;gap:var(--s-8)}
+.mh-between{justify-content:space-between;flex-wrap:wrap}
+.mh-go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mh-go:hover{background:var(--ink2);color:var(--bg)}
+.mh-controls{gap:6px;flex-wrap:wrap}
+.top .sync{flex-wrap:wrap;white-space:normal;row-gap:2px}
+.mh-recent{font-size:var(--fs-14);overflow:hidden}
+.mh-line{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));padding:var(--s-14) var(--s-20);gap:0}
+.mh-line h2{color:var(--ink);font-size:var(--fs-14);font-weight:600}
+.mh-line h2 small{display:block;font-weight:400;margin-top:3px;font-size:var(--fs-12);color:var(--muted)}
+.mh-item,.mh-anchor{background:transparent;border:0;text-align:left;cursor:pointer;min-width:0}
+.mh-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;border-left:1px solid var(--line2);padding:0 clamp(10px,1.35vw,22px)}
+.mh-item:last-child{padding-right:0}
+.mh-item .mh-label{color:var(--ink);font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.mh-item .mh-kind{font-size:var(--fs-12);white-space:nowrap;font-weight:600}
+.mh-item .mh-px{color:var(--muted);font-size:var(--fs-12)}
+.mh-item .mh-weight{font-size:var(--fs-12);white-space:nowrap;text-align:right}
+.mh-item .mh-weight b{font-size:var(--fs-14);color:var(--ink);font-weight:600}
+.mh-anchor{width:100%;padding:var(--s-10) var(--s-20);border-top:1px solid var(--line);font-size:var(--fs-14);gap:var(--s-12)}
+.mh-anchor b{color:var(--ink);font-size:var(--fs-12);white-space:nowrap}
+.mh-anchor .mh-title{flex:1;word-break:keep-all;line-height:1.6}
+.mh-anchor .hint{white-space:nowrap}
+.mh-item:hover .mh-label,.mh-anchor:hover .mh-title,.mh-anchor:hover .hint{color:var(--amber)}
+.mh-line button:focus-visible,.mh-anchor:focus-visible{outline-offset:-2px}
+#mhDialog{width:min(510px,94%);max-height:88vh;max-height:88dvh;background:var(--panel);color:var(--ink);padding:var(--s-20);border:1px solid var(--line2);border-radius:var(--r-2);font:inherit;word-break:keep-all}
+#mhDialog::backdrop{background:#08080bc9;backdrop-filter:blur(3px)}
+#mhDialog h2{font-size:var(--fs-17)}
+#mhChecks h3{color:var(--ink);font-size:var(--fs-14);margin-top:var(--s-20)}
+#mhChecks dl{margin:var(--s-8) 0}
+#mhChecks dl div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:var(--s-8) 0;border-bottom:1px solid var(--line)}
+#mhChecks dt,#mhChecks p{color:var(--ink2);font-size:var(--fs-12)}
+#mhChecks dd{font-size:var(--fs-14);color:var(--ink)}
+#mhChecks p{line-height:1.7}
+.mh-guide{position:fixed;z-index:18;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(690px,94vw);border:1px solid var(--line2);border-radius:var(--r-2);background:var(--panel2);box-shadow:0 8px 40px #0008;padding:12px 15px;justify-content:space-between}
+.mh-guide strong{color:var(--ink);font-size:var(--fs-14)}
+.mh-guide .mh-step{color:var(--amber);font-size:var(--fs-12);margin-right:var(--s-8)}
+.mh-guide p{font-size:var(--fs-12);color:var(--ink2);margin-top:3px;word-break:keep-all}
+.mh-guide .mh-flow{flex:none}
+body.mh-live{padding-bottom:165px}
+.mh-marked{outline:1px solid var(--amber);outline-offset:2px}
+#v4TlBtns .mh-cycle{margin-left:3px;font-size:var(--fs-12);white-space:nowrap}
+#v4TlBtns button[data-stock]{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#mhRecent, #v4TradeLines, #mon,#pos,#strat{scroll-margin-top:22px}
+@media(max-width:1199px){
+ .mh-line{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 0}
+ .mh-line h2{grid-column:1/-1;display:flex;align-items:center;gap:var(--s-8)}
+ .mh-line h2 small{display:inline;margin-top:0}
+ .mh-line .mh-item:first-of-type{padding-left:0;border:0}
+ .mh-item{gap:4px 8px}
+}
+@media(max-width:899px){
+ .mh-item{grid-template-columns:1fr}
+ .mh-item .mh-weight{text-align:left}
+ .mh-anchor{flex-wrap:wrap}
+ .mh-anchor .mh-title{flex-basis:100%;order:3}
+ .mh-anchor .hint{margin-left:auto}
+ .mh-anchor{gap:4px 8px}
+}
+@media(max-width:680px){
+ .mh-controls{gap:5px}
+ .mh-controls .pill.sm,.mh-flow .pill.sm{min-height:36px}
+ .mh-line{display:block;padding:0 var(--s-14)}
+ .mh-line h2{padding:var(--s-12) 0 var(--s-6)}
+ .mh-line .mh-item,.mh-line .mh-item:first-of-type{padding:10px 0;grid-template-columns:minmax(0,1fr) auto;width:100%;gap:2px 8px;border-left:0}
+ .mh-line .mh-item+.mh-item{border-top:1px solid var(--line)}
+ .mh-item .mh-weight,.mh-item .mh-kind{text-align:right}
+ .mh-anchor{padding:var(--s-12) var(--s-14)}
+ .mh-anchor .mh-title{font-size:var(--fs-12)}
+ .mh-guide{flex-wrap:wrap;padding:10px 13px;gap:8px}
+ .mh-guide .mh-flow{margin-left:auto}
+ .mh-guide p{line-height:1.45}
+ #mhDialog{padding:var(--s-16)}
+}
+@media(max-width:359px){.mh-controls .pill.sm{padding-inline:8px}.mh-controls{gap:4px}}
+@media(pointer:coarse){.mh-controls .pill.sm,.mh-flow .pill.sm{min-height:42px}}
+.mh-controls{margin-left:auto}
+.top .sync.mh-pending .s{color:var(--amber)}
+body.mh-base .mh-cycle{display:none}
+.mh-item .mh-kind{justify-self:end}
+.mh-item .mh-px{overflow-wrap:anywhere}
+.mh-anchor .mh-title{overflow-wrap:anywhere}
+.mh-line .mh-item:nth-of-type(3n+4){grid-column:2}
+.mh-line:has(.mh-item:nth-of-type(4)){row-gap:var(--s-16)}
+#mhDialog::backdrop{background:rgba(0,0,0,.67)}
+#mhDialog .mh-notice{color:var(--amber)}
+@media(max-width:1199px){
+ .mh-line .mh-item:nth-of-type(3n+4){grid-column:1}
+ .mh-controls{margin-left:0}
+}
+@media(max-width:899px){
+ .mh-item .mh-kind{justify-self:start}
+}
+@media(max-width:680px){
+ .mh-item .mh-kind{justify-self:end}
+ .mh-item .mh-label{word-break:keep-all}
+}
+@media(max-width:360px){.mh-controls{width:100%;justify-content:space-between}}
+
 /* /v4 */
 
 
@@ -1033,6 +1133,11 @@ body.gated>:not(.gate){visibility:hidden}
 
   // the page's script starts with this: the published record, or null while none is published
   window.JETTI_SITE={
+    lock(){
+      document.body.classList.add('gated');
+      try{ localStorage.removeItem(CODE); }catch(e){}
+      location.reload();
+    },
     async open(){
       fetched=fetchedAt(await text(DATA));
       record=sealed(await text(RECORD),'JETTI_RECORD'); held=sealed(await text(HELD),'JETTI_HELD');
@@ -1071,7 +1176,12 @@ body.gated>:not(.gate){visibility:hidden}
   // The administrator's page writes the key when its refresh has put newer prices on the site. A storage event reaches
   // the other pages of the site, which is what this page is to that one. A page in the background is not reloaded now:
   // it looks the moment it comes to the front
-  addEventListener('storage',e=>{ if(e.key!==TOLD) return; lastCheck=0; check(true); });
+  addEventListener('storage',e=>{
+    if(e.key===CODE&&e.newValue===null&&keyFor){
+      document.body.classList.add('gated'); location.reload(); return;
+    }
+    if(e.key!==TOLD) return; lastCheck=0; check(true);
+  });
 })();
 </script>
 <script>
@@ -1635,16 +1745,21 @@ function wireMonths(){
    pinch zooms, the keyboard works on the canvas (arrows, Home, End, +, −, 0), and [←][→][−][+][전체] stand at its top
    right. The price range follows what is shown, and a fill whose bar has left the window is not drawn — not its mark,
    not its dashed line. The page's own figures are read, none is reckoned here */
-let CHARTS=new Map(), chartsSrc=null;
+let CHARTS=new Map(), chartsSrc=null, chartView=null;
 let selStock='', tlRawW=0;
 // what is drawn — the bars, the fills and the slot each stands in — and the window, in slots of one bar: the year is 0..slots
 let tlModel=null, tlView=null, tlStock='', tlGeo=null, tlRaf=0;
 const TL_MIN=6;   // the narrowest the window goes, in bars
 function syncCharts(){
   const F=facts(), list=F&&Array.isArray(F.fillCharts)?F.fillCharts:null;
-  if(list===chartsSrc) return;
-  chartsSrc=list;
-  CHARTS=new Map((list||[]).map(c=>[c.key,c]));
+  const view=P?.state.view;
+  if(list===chartsSrc&&view===chartView) return;
+  chartsSrc=list;chartView=view;
+  const entries=(list||[]).map(c=>[c.key,c]);
+  if(SITE?.lock&&view){
+    const rows=new Map(view.trades.map(t=>[tradeKey(t),t]));
+    CHARTS=new Map(entries.filter(([k,c])=>tradeMatch(c,rows.get(k))));
+  }else CHARTS=new Map(entries);
   chartCache.clear();
 }
 function currentTradeLines(){
@@ -1652,7 +1767,18 @@ function currentTradeLines(){
   const closedNames=new Set((v.closed||[]).map(c=>c.name));
   const F=facts();
   if(P.state.preset==='live'&&F&&Array.isArray(F.tradeLines)){
-    return F.tradeLines.map(tl=>({...tl,closed:closedNames.has(tl.name)}));
+    if(!SITE?.lock)return F.tradeLines.map(tl=>({...tl,closed:closedNames.has(tl.name)}));
+    // A record can arrive before its charts. Withhold stale markers for new,
+    // corrected or deleted trades until the generated files agree.
+    return [...v.positions,...v.closed].map(p=>{
+      const tl=F.tradeLines.find(t=>t.name===p.name&&String(t.code)===String(p.code));
+      const rows=v.trades.filter(t=>t.name===p.name);
+      const ok=hasSnap(tl)&&Array.isArray(tl.buys)&&Array.isArray(tl.sells)&&rows.length===tl.buys.length+tl.sells.length&&rows.every(t=>{
+        const events=t.side==='sell'?tl.sells:tl.buys;
+        return events.some(e=>e.step===t.step&&tradeMatch(e,t));
+      });
+      return {name:p.name,...(ok?tl:{bars:[],pending:!!rows.length}),closed:closedNames.has(p.name)};
+    });
   }
   return [...(v.positions||[]),...(v.closed||[])].map(p=>({
     name:p.name, code:String(p.code||''), ccy:p.ccy||'KRW', chartKey:null, buys:[], sells:[], closed:closedNames.has(p.name)
@@ -1668,6 +1794,7 @@ function renderTradeLines(){
   if(!list.length){ sec.hidden=true; btns.innerHTML=''; stage.innerHTML=''; tlModel=null; tlView=null; return; }
   sec.hidden=false;
   const valid=list.filter(hasSnap);
+  if(SITE?.lock)$('#v4TlHint').textContent=list.some(t=>t.pending)?'변경된 체결의 차트는 시세 갱신 뒤 표시됩니다.':'보유·청산 종목의 1년 일봉 위 매수·매도 시점';
   if(!valid.some(x=>x.name===selStock)) selStock=valid.length?valid[0].name:'';
   btns.innerHTML=list.map(tl=>{
     const ok=hasSnap(tl);
@@ -2011,7 +2138,14 @@ function decorateRows(root){
   if(!root) return;
   $$('.fl-g li',root).forEach((li)=>{
     if(li.classList.contains('v4-has-chart')) return;
-    const c=chartOf(li); if(!c) return;
+    const c=chartOf(li);
+    if(!c){
+      if(SITE?.lock&&!li.querySelector('.mh-wait')){
+        const label=document.createElement('span');label.className='hint mh-wait';label.textContent='차트 갱신 대기';
+        li.querySelector('.t')?.append(label);
+      }
+      return;
+    }
     li.classList.add('v4-has-chart'); li.tabIndex=0;
     li.setAttribute('role','button'); li.setAttribute('aria-expanded','false'); li.setAttribute('aria-controls',POP_ID);
     // the candle inside the step's own element, which is kept whole: on a narrow screen a long name wraps, and the candle
@@ -2296,7 +2430,7 @@ function readHandoff(){
 // a sell brought is the same figure on both: its return on what it sold (수익률) and its share of the account (계좌).
 // Nothing of this page outside the marks is used in here; the block looks for FMP, TODAY, dot, sellOf and moneyOf.
 
-const UNDATED_DAY='2026-11-19'; // Anthropic's first fill has no date on record: read as its first quoted day
+const UNDATED_DAY='2026-11-19'; // Fallback for legacy entries without a recorded day.
 
 // A position's prices are looked up by its code, under whichever form the data file carries: a ticker as it is, or with
 // the exchange's suffix — Korea .KS / .KQ, Hong Kong .HK, Tokyo .T, Shenzhen .SZ, Shanghai .SH. The page holds no list
@@ -2954,6 +3088,177 @@ new ResizeObserver(()=>{ const w=$('#eqBox').clientWidth; if(w&&w!==eqRaw&&state
 new ResizeObserver(()=>fitTimeline()).observe($('.tl-wrap'));
 new ResizeObserver(()=>{ const t=$('.mkt-body'),w=t.clientWidth,h=t.clientHeight; if(w&&h&&(w!==mktW||h!==mktH)){ mktW=w; mktH=h; MKT.forEach(m=>drawTile(m.id)); } }).observe($('.mkt-body'));
 
+/* Member shortcuts. Always rebuild from the record that is actually on screen.
+   No account data, previous file, admin access or tour state is embedded in the public page. */
+const tradeKey=t=>[t.name,t.side,t.step].join('|');
+const tradePrice=s=>Number(String(s).replace(/[^0-9.]/g,''));
+const tradeMatch=(item,r)=>!!(r&&item&&item.date?.slice(5).replace('-','.')===r.d&&+item.price===tradePrice(r.px));
+const memberTools=(()=>{
+  const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
+  const button=(label,fn,cls='pill sm')=>{
+    const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;
+  };
+  const panel=el('section','panel mh-recent locked'),bar=el('div','mh-guide'),controls=el('div','mh-controls');
+  const sheet=el('dialog'),checks=el('div'),copy=el('div'),nav=el('div','mh-flow');
+  const step=el('span','mh-step v'),heading=el('strong'),hint=el('p');
+  let simple=false,index=-1,marked=null,stages=[],wired=false;
+  const start=button('둘러보기',()=>index<0?show(0):stop(),'pill sm mh-go');
+  const toggle=button('원본 보기',()=>{stop();setMode(!simple);});
+  const info=button('기록 확인',()=>{stop();sheet.showModal();});
+  const back=button('이전',()=>show(index-1)),next=button('다음',()=>show(index+1),'pill sm mh-go');
+  const dash=()=>$('#v4TabDash').click();
+  function scroll(n){requestAnimationFrame(()=>{if(n&&n.isConnected&&!n.closest('[hidden]'))n.scrollIntoView({block:'start',behavior:'instant'});});}
+  function mark(n){if(n){marked=n;n.classList.add('mh-marked');scroll(n);}}
+  function clear(){if(marked)marked.classList.remove('mh-marked');marked=null;}
+  function stop(){clear();index=-1;bar.hidden=true;document.body.classList.remove('mh-live');start.textContent='둘러보기';}
+  function setMode(v){
+    simple=v;document.body.classList.toggle('mh-base',v);panel.hidden=v||!panel.childElementCount;
+    toggle.textContent=v?'변동 보기':'원본 보기';
+  }
+  function show(i){
+    if(i>=stages.length){stop();dash();scrollTo({top:0,behavior:'instant'});sheet.showModal();return;}
+    if(i<0)return;
+    if(simple)setMode(false);
+    clear();index=i;bar.hidden=false;document.body.classList.add('mh-live');start.textContent='안내 종료';
+    step.textContent=(i+1)+' / '+stages.length;heading.textContent=stages[i][0];hint.textContent=stages[i][1];
+    back.disabled=!i;next.textContent=i===stages.length-1?'기록 확인':'다음';stages[i][2]();
+  }
+  function wire(){
+    if(wired)return;
+    wired=true;
+    panel.id='mhRecent';panel.setAttribute('aria-label','최근 체결과 전략');panel.hidden=true;$('.acct').after(panel);
+    controls.append(start,toggle,info,button('잠금',()=>SITE.lock()));
+    $('.top-r').append(controls);
+    bar.hidden=true;bar.setAttribute('aria-label','대시보드 안내');copy.setAttribute('aria-live','polite');
+    copy.append(step,heading,hint);nav.append(button('종료',stop),back,next);bar.append(copy,nav);
+    sheet.id='mhDialog';sheet.setAttribute('aria-labelledby','mhTitle');
+    const row=el('div','mh-between'),title=el('h2','','기록 확인');title.id='mhTitle';checks.id='mhChecks';
+    row.append(title,button('닫기',()=>sheet.close()));sheet.append(row,checks);document.body.append(bar,sheet);
+    sheet.addEventListener('click',e=>{
+      const r=sheet.getBoundingClientRect();
+      if(e.target===sheet&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))sheet.close();
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&index>=0)stop();});
+    document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('.rail,.v4-tab,.tl-dot'))stop();},true);
+  }
+  function group(title,pairs,help='',warn=false){
+    const dl=el('dl');
+    for(const [label,value] of pairs){const r=el('div');r.append(el('dt','',label),el('dd','v',value));dl.append(r);}
+    checks.append(el('h3','',title),dl);
+    if(help)checks.append(el('p',warn?'mh-notice':'',help));
+  }
+  const weight=x=>Number(x.toFixed(2))+'%';
+  const stamp=v=>v?new Date(+new Date(v)+32400000).toISOString().slice(0,16).replace('T',' ').replaceAll('-','.'): '—';
+  const stepNo=t=>parseInt(t.step,10);
+  // A buy has a previous weight only when its recorded tranche money reconciles with the
+  // current weight and the known sells. A sell releases the recorded weight. Never infer
+  // a change from a quote, an average, a stale previous tab or a log-only entry.
+  function delta(p,rows,allRows){
+    if(!p||!rows.length)return null;
+    const sells=(p.sells||[]).map(sellOf);
+    const sold=t=>sells.find((s,i)=>(s.step||i+1)===stepNo(t));
+    const buys=rows.filter(t=>t.side==='buy'),spent=moneyOf(p);
+    if(rows.some(t=>t.side==='sell'&&!(sold(t)?.w>0)))return null;
+    if(buys.length){
+      if(!spent||sells.some(s=>!(s.w>0))||Math.abs(spent.reduce((a,x)=>a+x,0)-sells.reduce((a,s)=>a+s.w,0)-p.w)>.051)return null;
+      if(buys.some(t=>!(spent[stepNo(t)-1]>0)||Math.abs(p.fills[stepNo(t)-1]-tradePrice(t.px))>.005))return null;
+    }
+    if(rows.some(t=>allRows.filter(o=>tradeKey(o)===tradeKey(t)).length!==1))return null;
+    const before=rows.reduce((a,t)=>a+(t.side==='sell'?sold(t).w:-spent[stepNo(t)-1]),+p.w);
+    return before<-.051||before>100.051?null:Math.max(0,before);
+  }
+  function render(on){
+    if(!SITE?.lock||!published)return;
+    wire();stop();if(sheet.open)sheet.close();
+    panel.replaceChildren();checks.replaceChildren();stages=[];
+    const v=state.view,rec=linked,dis=rec?.disclosure;
+    const show=!!(rec&&!dis?.emergency),trades=show&&on('trades'),memo=show&&on('memo')&&rec.memo?.title;
+    start.hidden=info.hidden=toggle.hidden=!show;
+    $$('.mh-cycle').forEach(b=>b.remove());
+    const local=!!(rec&&rec.ts>published.ts);
+    $('#sync').classList.toggle('mh-pending',local);
+    if(local)$('#sync .s').textContent='이 브라우저 저장본 · 배포 확인 전';
+    if(!show){panel.hidden=true;return;}
+    const list=[...v.positions,...v.closed],groups=trades?fillGroups(v.trades):[],recent=groups.find(g=>g.key);
+    const rows=groups.flatMap(g=>g.list);
+    const pos=name=>list.find(p=>p.name===name);
+    const first=p=>rows.filter(t=>t.name===p.name&&t.d).map(t=>t.d).sort()[0]||'';
+    const cycles=p=>p?.code?list.filter(q=>q.code===p.code).sort((a,b)=>first(a).localeCompare(first(b))||a.id-b.id):[];
+    const cycle=p=>cycles(p).findIndex(q=>q.id===p.id)+1;
+    const charts=window.JETTI_V4?.fillCharts||[],lines=window.JETTI_V4?.tradeLines||[];
+    const ready=t=>{
+      const c=charts.find(x=>x.key===tradeKey(t)),l=lines.find(x=>x.name===t.name&&String(x.code)===String(pos(t.name)?.code));
+      const e=(l?.[t.side==='buy'?'buys':'sells']||[]).find(x=>x.step===t.step);
+      return c?.bars?.length&&l?.bars?.length&&tradeMatch(c,t)&&tradeMatch(e,t);
+    };
+    const stock=t=>$$('#v4TlBtns [data-stock]').find(n=>!n.disabled&&n.dataset.stock===t.name);
+    const pick=t=>{
+      const b=stock(t);
+      if(!b||!ready(t)){
+        const dot=$$('#timeline [data-g]').find(n=>n.dataset.g===t.d);
+        if(dot)dot.click();else $('#v4TabFills').click();
+        return;
+      }
+      $('#v4TabFills').click();
+      $$('#v4MonthBar [data-month]').find(n=>n.dataset.month.endsWith('-'+t.d.slice(0,2)))?.click();
+      b.click();scroll($('#v4TradeLines'));
+    };
+    if(trades)for(const b of $$('#v4TlBtns [data-stock]')){
+      const p=pos(b.dataset.stock);
+      if(cycles(p).length>1)b.append(el('span','mh-cycle','· '+cycle(p)+'회차'));
+    }
+    if(recent){
+      const line=el('div','mh-line'),title=el('h2','','최근 체결');
+      title.append(el('small','v',recent.key+' · '+recent.list.length+'건'));line.append(title);
+      const names=[...new Set(recent.list.map(t=>t.name))];
+      for(const name of names){
+        const daily=recent.list.filter(t=>t.name===name),t=daily[0],p=pos(name),before=delta(p,daily,rows);
+        const buy=t.side==='buy',multi=daily.length>1,px=t.px+(!p?.ccy&&/^[\d,]+$/.test(t.px)?'원':'');
+        let kind=multi?'체결 '+daily.length+'건':buy?'매수':'매도';
+        if(!multi&&before!==null){
+          if(!buy)kind=p.w>0?'비중 축소':'전량 청산';
+          else kind=before>0?'비중 확대':cycle(p)>1?'재진입':'신규 편입';
+        }
+        const b=button('',()=>{stop();pick(t);},'mh-item');
+        const w=el('span','v mh-weight',before===null?(p?'현재 ':''):weight(before)+' → ');
+        w.append(el('b','',p?weight(p.w):'기록 보기'));
+        const desc=multi?daily.map(t=>t.side==='buy'?'매수':'매도').join(' · '):t.step+' '+(buy?'매수 ':'매도 ')+px;
+        b.append(el('span','mh-label',name),el('span','mh-kind '+(multi?'':buy?'up':'down'),kind+' ›'),el('span','v mh-px',desc),w);
+        line.append(b);
+      }
+      panel.append(line);
+      stages.push(['최근 체결','항목을 누르면 종목별 매매 또는 해당 날짜의 체결 기록으로 이동합니다.',()=>{dash();mark(panel);}]);
+    }
+    if(memo){
+      const b=button('',()=>{stop();dash();scroll($('#strat'));},'mh-anchor');
+      b.append(el('b','','현재 전략'),el('span','mh-title',rec.memo.title),el('span','hint',(rec.memo.stamp?rec.memo.stamp+' 수정 · ':'')+'전문 보기 ›'));panel.append(b);
+    }
+    toggle.hidden=!panel.childElementCount;setMode(simple);
+    stages.push(['보유 포지션','현재 보유 '+v.positions.length+'종목과 청산 '+v.closed.length+'종목의 단가와 손익을 확인하세요.',()=>{dash();mark($('#pos'));}]);
+    if(trades){
+      const entry=rows.find(t=>t.side==='buy'&&cycle(pos(t.name))>1&&ready(t)&&stock(t));
+      const firstChart=entry||rows.find(t=>ready(t)&&stock(t));
+      if(firstChart)stages.push([entry?'재진입 기록':'종목별 매매',entry?'차트 위에서 보유 회차를 선택해 이전 청산과 재진입을 비교하세요.':'종목별 일봉에서 매수·매도 시점을 확인하세요.',()=>{pick(firstChart);mark($('#v4TradeLines'));}]);
+      if(rows.length)stages.push(['전체 체결 '+rows.length+'건','월을 선택하고 차트 아이콘이 있는 행을 누르면 체결 당시의 일봉이 열립니다.',()=>{$('#v4TabFills').click();mark($('#v4MonthBar'));}]);
+    }
+    if(memo)stages.push(['현재 전략','시장 뷰와 배분 원칙, 리스크 규칙을 확인하세요.',()=>{dash();mark($('#strat'));}]);
+    if(on('eq')&&v.months.length)stages.push(['월별 수익률','기록 확인에서 시세와 회원 기록의 기준 시각을 비교할 수 있습니다.',()=>{dash();mark($('#mon'));}]);
+    const stamps=[['회원 기록',stamp(rec.ts)],['시세 수집',stamp(FMP.fetchedAt)]];
+    if(trades&&window.JETTI_V4?.ts)stamps.push(['체결 차트 생성',stamp(window.JETTI_V4.ts)]);
+    group('기준 시각 · KST',stamps,local?'같은 브라우저에서 저장한 변경입니다. 다른 기기에는 배포가 끝난 뒤 표시됩니다.':'이 페이지를 열 때 불러온 기록입니다.',local);
+    const summary=[['보유 · 청산',v.positions.length+'종목 · '+v.closed.length+'종목']];
+    let pending=0;
+    if(trades){
+      const buys=rows.filter(t=>t.side==='buy').length;
+      pending=rows.filter(t=>!ready(t)).length;
+      summary.push(['체결 '+rows.length+'건','매수 '+buys+'건 · 매도 '+(rows.length-buys)+'건'],['체결일·가격과 차트 대조',(rows.length-pending)+' / '+rows.length+' 일치']);
+    }
+    group('계좌 기록',summary,pending?'아직 일치하지 않는 차트가 '+pending+'건 있습니다. 새 체결 차트는 시세 갱신 후 반영됩니다.':'',!!pending);
+    if(on('eq')&&v.months.length)group('월별 수익률',v.months.map(m=>[m.y+'년 '+m.m+'월'+(TODAY.startsWith(m.y+'-'+pad2(m.m))?' · 진행 중':''),pct(m.r,2)]),$('#retSub').textContent);
+  }
+  return {render};
+})();
+
 /* link to the admin mockup: follow its saved record and re-read it whenever that tab saves */
 function setMode(m){ document.body.dataset.mode=m; $$('.seg [data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===m))); }
 let lastScope=null,storeSeen='';
@@ -2965,6 +3270,7 @@ function applyLinked(){
   const RAIL={mkt:'mkt',strat:'memo',fills:'trades',curve:'eq',review:'review'};
   railLinks.forEach(a=>{ a.hidden=!!(RAIL[a.dataset.go]&&!on(RAIL[a.dataset.go])); });
   document.body.classList.toggle('emergency',!!(d&&d.emergency)); V4.apply(on); $('#offnote').hidden=!(d&&d.emergency);
+  memberTools.render(on);
 }
 // the record shown follows the newest of the three places it can come from (see pickLinked below)
 function refreshLinked(){
@@ -2980,7 +3286,10 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&refreshL
    published record the part before this one opened with the member's code */
 let published=null;
 function pickLinked(){
-  linked=[parseStore(rawStore()),readHandoff(),published].filter(Boolean).sort((a,b)=>+(b.ts||0)-+(a.ts||0))[0]||null;
+  // A hosted tab must unlock the site first. Only an admin save from this origin
+  // can preview a newer edit here. The legacy URL handoff belongs to mockups.
+  const sources=SITE?(published?[published,parseStore(rawStore())]:[]):[parseStore(rawStore()),readHandoff()];
+  linked=sources.filter(Boolean).sort((a,b)=>+(b.ts||0)-+(a.ts||0))[0]||null;
   storeSeen=rawStore();
 }
 async function start(){
