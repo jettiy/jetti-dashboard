@@ -1859,6 +1859,17 @@ function statusOf(){
   return {ok:true,title:pending?'저장됨 · 회원 사이트 반영 대기':'기록 일치 · 편집 가능',detail:pending?'폴더에 쓴 최신 기록이 배포되면 자동으로 대조합니다.':'저장 직전에 폴더와 사이트의 버전을 다시 확인합니다.',pending};
 }
 function canEdit(){return !HOSTED||statusOf().ok;}
+// admin-seal.js can catch up an older administrator copy while this page is open.
+// Accept only that exact replacement. An unrelated edit still requires reopening.
+function isAdminCatchUp(files,admin,network){
+  const prev=ops.admin;
+  if(!prev||!ops.files||ops.unwritten||ops.initial!==pairKey(ops.files))return false;
+  if(!(prev.ts<network.ts)||admin.ts!==network.ts||files.admin.ts!==network.ts)return false;
+  if(files.admin.salt!==adminSalt||stable(files.member)!==stable(ops.files.member))return false;
+  if(ops.current?.ts!==network.ts||common(ops.current)!==common(network))return false;
+  if(stable(bundle?.keep)!==stable(prev.keep))return false;
+  return stable(admin)===stable({...prev,ts:network.ts,record:network});
+}
 async function verifyOps(){
   if(PRACTICE||!HOSTED||!ops.started||ops.checking||ops.busy)return;
   ops.checking=true;$('#opsRefresh').disabled=true;
@@ -1870,6 +1881,11 @@ async function verifyOps(){
     if(!network||network.ts!==files.member.ts||!admin.record)throw Error('기록 확인 필요');
     if(ops.busy||dir!==folder)return;
     const was=ops.receipt,oldKey=pairKey(ops.files);
+    if(isAdminCatchUp(files,admin,network)){
+      ops.initial=pairKey(files);
+      ops.accepted='';
+      logEvent('관리자 사본 동기화 · 회원 기록 및 비공개 항목 대조 완료');
+    }
     ops.files=files;ops.admin=admin;ops.network=network;ops.disk=disk;ops.permission=permission;ops.checked=Date.now();
     if(!ops.initial)ops.initial=pairKey(files);
     if(!ops.unwritten)ops.problem='';
