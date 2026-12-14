@@ -98,3 +98,8 @@ jobs:
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify deployed dashboard and update notices
+        if: github.ref == 'refs/heads/main'
+        env:
+          JETTI_MEMBER_KEY: ${{ secrets.MEMBER_KEY }}
+        run: node tools/notices.js
