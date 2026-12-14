@@ -93,6 +93,8 @@ jobs:
         with:
           ref: ${{ needs.refresh.outputs.sha }}
       - uses: actions/configure-pages@v5
+      - name: Cache GitHub public signing certificates in Pages artifact
+        run: node tools/notices.js --issuer
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

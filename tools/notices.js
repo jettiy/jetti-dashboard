@@ -58,4 +58,14 @@ async function main(){
   console.log('Verified Pages deployment and synchronized notification settings.');
 }
 module.exports={describe,publicKey};
-if(require.main===module)main().catch(e=>{console.error('Notification sync held.',/^Worker returned \d+$/.test(e.message)?e.message:'Check deployment, identity and key version.');process.exitCode=1});
+// Publish only the issuer's public verification material with this Pages artifact.
+// Cloudflare may not have a working network path to GitHub's OIDC endpoint.
+async function certificates(){
+ const res=await fetch('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(12000)});
+ if(!res.ok)throw Error('GitHub discovery failed');
+ const keys=(await res.json()).keys.filter(k=>k.kty==='RSA'&&k.use==='sig').map(({kty,kid,n,e})=>({kty,kid,n,e}));
+ if(!keys.length)throw Error('No issuer public keys');
+ fs.writeFileSync(path.join(root,'admin/issuer.json'),JSON.stringify({at:Date.now(),keys}));
+}
+if(require.main===module&&process.argv[2]==='--issuer')certificates().catch(()=>{console.warn('GitHub discovery unavailable before deployment.')});
+else if(require.main===module)main().catch(e=>{console.error('Notification sync held.',/^Worker returned \d+$/.test(e.message)?e.message:'Check deployment, identity and key version.');process.exitCode=1});
