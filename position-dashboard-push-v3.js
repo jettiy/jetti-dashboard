@@ -2,7 +2,16 @@
 // Notification-only service worker. It never intercepts requests or caches dashboard data.
 const api='https://jetti-dashboard-notices.wnstjr3570.workers.dev/receipt';
 const admin=new URL(self.registration.scope).pathname.endsWith('/admin/');
-const receipt=(id,kind)=>fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receipt:id,kind}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'}).catch(()=>{});
+async function receipt(id,kind){
+  // Idempotent acknowledgements. Retry brief network interruptions without repeating a push.
+  for(const wait of [0,1200,3500]){
+    if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+    try{
+      const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receipt:id,kind}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(4000)});
+      if(r.ok||r.status===403)return;
+    }catch{}
+  }
+}
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>e.waitUntil((async()=>{

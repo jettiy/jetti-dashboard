@@ -2790,7 +2790,7 @@ async function notificationClient(role,raw){
  }
  async function sync(){
   state.help=explain();state.sub=await existing();
-  if(!state.sub){state.on=false;return}
+  if(!state.sub){state.on=false;state.last=null;return}
   const s=await call('status',{subscription:state.sub});
   state.on=s.state===0;state.last=s.last;
   if(s.state===1)state.help='재인증이 필요합니다. 알림 받기를 다시 켜 주세요.';
@@ -2808,7 +2808,7 @@ async function notificationClient(role,raw){
  }
  async function off(){
    const subscription=state.sub||await existing();
-   if(subscription){try{await call('off',{subscription})}finally{await subscription.unsubscribe();state.on=false;state.sub=null}}
+   if(subscription){try{await call('off',{subscription})}finally{await subscription.unsubscribe();state.on=false;state.sub=null;state.last=null}}
  }
  async function set(k){
   prefs[k]=!prefs[k];
@@ -2820,7 +2820,8 @@ async function notificationClient(role,raw){
   state.last=(await call('test',{subscription:state.sub})).last;
   return result();
  }
- const result=()=>state.last?.clicks?'테스트 알림 클릭 확인':state.last?.replies?'기기 표시 요청 성공 · 응답 확인':state.last?.accepted?'푸시 서비스 접수 · 기기 응답 대기':state.last?.failed?'테스트 접수 실패 · 기기 설정을 확인하세요.':state.last?'처리 결과 확인 중':'';
+ const result=()=>state.last?'테스트 #'+state.last.id+' · '+stamp(state.last.stamp)+' KST · '+resultText():'';
+ const resultText=()=>state.last?.clicks?'테스트 알림 클릭 확인':state.last?.replies?'기기 표시 요청 성공 · 응답 확인':state.last?.accepted?'푸시 서비스 접수 · 기기 응답 대기':state.last?.failed?'테스트 접수 실패 · 기기 설정을 확인하세요.':state.last?'처리 결과 확인 중':'';
  const error=e=>({403:'인증이 변경되었습니다. 다시 로그인하세요.',428:'알림 인증 연결을 확인하세요.',409:'이미 처리했거나 구독이 변경됐습니다. 새로고침하세요.',429:'시도 횟수가 많습니다. 잠시 후 다시 시도하세요.',423:'배포 상태 또는 발송 중단 설정을 확인하세요.',422:'지원하지 않는 푸시 서비스입니다.',permission:explain()||'이 기기에서 알림 권한이 필요합니다.',off:'먼저 이 기기에서 푸시 받기를 켜 주세요.'}[e.message]||'알림 연결을 확인하지 못했습니다. 네트워크와 권한을 확인하세요.');
  const stamp=t=>new Date(+t+32400000).toISOString().slice(5,16).replace('T',' ').replace('-','.');
  const openOnClick=fn=>{
@@ -2997,7 +2998,7 @@ function detail(r){
  (r.expired?pair('구독 만료',r.expired+'대'):'')+(r.held?pair('보류',r.held+'대'):'')+
  (r.uncertain?help('접수 여부를 확인하지 못한 '+r.uncertain+'대는 중복을 막기 위해 다시 보내지 않습니다.'):'')+
  help('서비스 접수와 기기 표시 요청 성공, 알림 클릭은 각각 집계합니다. 클릭은 본문 열람을 보장하지 않습니다.');
- pop('발송 상세','<div class="ao-heading"><h3>'+kinds[r.type]+'</h3>'+status(r)+'</div><p class="ao-sub">'+r.time+' KST</p>'+msg,
+ pop('발송 상세','<div class="ao-heading"><h3>'+kinds[r.type]+'</h3>'+status(r)+'</div><p class="ao-sub">'+r.time+' KST · 발송 #'+r.id+'</p>'+msg,
  button('close','닫기')+(canRetry(r)?button('retry.'+r.id,'일시 오류 '+r.retry+'대 재시도','btn primary'):''));
 }
 function device(d){
