@@ -9,6 +9,10 @@
 #     up to now is the one it is there for, and if the site's data file says its prices were fetched from that moment on —
 #     read as the repository holds it now, not as the run was started — it stands down, fetching nothing and deploying
 #     nothing. So schedules that arrive together refresh once, and one that arrives after a moment was missed makes it good;
+#   · from this PC at each moment as well, when it is on (tools/refresh-moment.js, the Windows scheduled task "Jetti
+#     refresh", three minutes ahead of 01:00, 08:00 and 18:00): GitHub's schedule is not to be counted on to start a run —
+#     from 2026-12-12 to 12-15 it started none. That run comes with the moment input and stands down like a schedule when
+#     the moment was refreshed already, so there is one refresh to a moment, whoever asks;
 #   · whenever the admin page's button asks, and from the PC after a save that changed the record.
 # The keys are the repository's secrets, and the tools are copies the PC keeps in step (tools/repo-tools.js). What is
 # held is read out of the sealed record — and what was sold in full is followed too, for the curve's earlier days — so a
@@ -36,6 +40,11 @@ on:
     - cron: '27 10 * * 1-5'
     - cron: '57 11 * * 1-5'
   workflow_dispatch:
+    inputs:
+      moment:
+        type: boolean
+        default: false
+        description: yes for the PC's stand-in for a schedule — the run stands down when the moment was refreshed already
 permissions:
   contents: write
   pages: write
@@ -57,18 +66,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # a schedule only: whether a moment on the schedule has come that the site was not fetched after (tools/due.js). The
-      # data file is read as the repository holds it now, not as the run was started: a run that waited behind another
-      # finds that one's fetch there and stands down
+      # a schedule, or the PC's stand-in for one (the moment input): whether a moment on the schedule has come that the
+      # site was not fetched after (tools/due.js). The data file is read as the repository holds it now, not as the run
+      # was started: a run that waited behind another finds that one's fetch there and stands down
       - id: due
         name: Is a refresh due?
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.moment == true
         run: |
           git fetch --quiet --depth=1 origin main || echo "the repository could not be fetched; reading the checked-out copy"
           git show FETCH_HEAD:position-dashboard-data-v3.js > "$RUNNER_TEMP/data-v3.js"
           node tools/due.js "$RUNNER_TEMP/data-v3.js" >> "$GITHUB_OUTPUT"
       - name: Fetch the prices and write the two files
-        if: github.event_name != 'schedule' || steps.due.outputs.run == 'yes'
+        if: (github.event_name != 'schedule' && inputs.moment != true) || steps.due.outputs.run == 'yes'
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
@@ -77,7 +86,7 @@ jobs:
         run: node tools/refresh-market.js
       - id: publish
         name: Commit them and push
-        if: github.event_name != 'schedule' || steps.due.outputs.run == 'yes'
+        if: (github.event_name != 'schedule' && inputs.moment != true) || steps.due.outputs.run == 'yes'
         run: |
           git config user.name "jettiy"
           git config user.email "245803399+jettiy@users.noreply.github.com"
