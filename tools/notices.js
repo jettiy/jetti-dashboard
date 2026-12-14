@@ -49,8 +49,12 @@ async function main(){
   const r=await fetch(url,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(10000)});
   if(!r.ok)throw Error('OIDC');
   const jwt=(await r.json()).value;
-  const result=await fetch(API+'/deploy',{method:'POST',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:msg,redirect:'error',signal:AbortSignal.timeout(18000)});
-  if(!result.ok)throw Error('Worker returned '+result.status);
+  for(let i=0;i<=400;i++){
+    const result=await fetch(API+'/deploy',{method:'POST',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:msg,redirect:'error',signal:AbortSignal.timeout(18000)});
+    if(!result.ok)throw Error('Worker returned '+result.status);
+    if(!(await result.json()).more)break;
+    if(i===400)throw Error('Dispatch not finished');
+  }
   console.log('Verified Pages deployment and synchronized notification settings.');
 }
 module.exports={describe,publicKey};
