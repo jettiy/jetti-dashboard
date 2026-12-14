@@ -1,9 +1,14 @@
 # Fetches the dashboard's market data, so that no PC needs to be on:
-#   · twice a day — after New York's close (Tue-Sat 06:30 Korean time) and after the Asian closes (Mon-Fri 18:30).
-#     GitHub reads the clock in UTC, and does not always start a scheduled run: on 2026-11-30 the 18:30 one was never
-#     started. So each of the two moments has a schedule of its own and three more in the hour after it; a later one
-#     finds the moment already refreshed — the site's data file says when its prices were fetched (tools/due.js) — and
-#     stands down, fetching nothing and deploying nothing;
+#   · three times a day on weekdays, in Korea's time — 01:00, 08:00 and 18:00 — and at 01:00 and 08:00 on Saturday too,
+#     for Friday's trading day: its night, and the morning New York closes in. Sunday has none (tools/due.js holds the
+#     moments; a holiday that falls on a weekday is not told apart).
+#     GitHub reads the clock in UTC, and does not always start a scheduled run: on 2026-11-30 one was never started, and
+#     from 2026-12-09 to 12-12 it started them eight to nineteen hours late, four of a moment together. So each moment has
+#     a schedule of its own — three minutes ahead of it, so the prices are on the site at the moment itself — and three
+#     more in the three hours after it; and a run goes by the clock, not by the schedule that fired it: the newest moment
+#     up to now is the one it is there for, and if the site's data file says its prices were fetched from that moment on —
+#     read as the repository holds it now, not as the run was started — it stands down, fetching nothing and deploying
+#     nothing. So schedules that arrive together refresh once, and one that arrives after a moment was missed makes it good;
 #   · whenever the admin page's button asks, and from the PC after a save that changed the record.
 # The keys are the repository's secrets, and the tools are copies the PC keeps in step (tools/repo-tools.js). What is
 # held is read out of the sealed record — and what was sold in full is followed too, for the curve's earlier days — so a
@@ -15,14 +20,21 @@
 name: Refresh market data
 on:
   schedule:
-    - cron: '30 21 * * 1-5'
-    - cron: '50 21 * * 1-5'
-    - cron: '25 22 * * 1-5'
-    - cron: '5 23 * * 1-5'
-    - cron: '30 9 * * 1-5'
-    - cron: '50 9 * * 1-5'
-    - cron: '25 10 * * 1-5'
-    - cron: '5 11 * * 1-5'
+    # 01:00 in Korea, Tuesday to Saturday: the night after each trading day, Friday's included
+    - cron: '57 15 * * 1-5'
+    - cron: '27 16 * * 1-5'
+    - cron: '27 17 * * 1-5'
+    - cron: '57 18 * * 1-5'
+    # 08:00 in Korea, Monday to Saturday: the morning after, with New York's close in it
+    - cron: '57 22 * * 0-5'
+    - cron: '27 23 * * 0-5'
+    - cron: '27 0 * * 1-6'
+    - cron: '57 1 * * 1-6'
+    # 18:00 in Korea, Monday to Friday: after the Korean and the Hong Kong closes
+    - cron: '57 8 * * 1-5'
+    - cron: '27 9 * * 1-5'
+    - cron: '27 10 * * 1-5'
+    - cron: '57 11 * * 1-5'
   workflow_dispatch:
 permissions:
   contents: write
@@ -45,13 +57,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # a schedule only: whether the moment it belongs to has been refreshed already
+      # a schedule only: whether a moment on the schedule has come that the site was not fetched after (tools/due.js). The
+      # data file is read as the repository holds it now, not as the run was started: a run that waited behind another
+      # finds that one's fetch there and stands down
       - id: due
         name: Is a refresh due?
         if: github.event_name == 'schedule'
-        env:
-          CRON: ${{ github.event.schedule }}
-        run: node tools/due.js "$CRON" position-dashboard-data-v3.js >> "$GITHUB_OUTPUT"
+        run: |
+          git fetch --quiet --depth=1 origin main || echo "the repository could not be fetched; reading the checked-out copy"
+          git show FETCH_HEAD:position-dashboard-data-v3.js > "$RUNNER_TEMP/data-v3.js"
+          node tools/due.js "$RUNNER_TEMP/data-v3.js" >> "$GITHUB_OUTPUT"
       - name: Fetch the prices and write the two files
         if: github.event_name != 'schedule' || steps.due.outputs.run == 'yes'
         env:
