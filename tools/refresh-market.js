@@ -1,6 +1,6 @@
 // Refresh the market data the dashboards load.
-// It runs on GitHub, in the repository's refresh workflow, twice a day and whenever the admin page asks — so that no PC
-// needs to be on — and can still be run by hand on this PC. Three files come out of a run on this PC:
+// It runs on GitHub, in the repository's refresh workflow, three times a day on weekdays and whenever the admin page asks
+// — so that no PC needs to be on — and can still be run by hand on this PC. Three files come out of a run on this PC:
 //   · beside the mockups: everything in the clear, for the operator's own browser, as it always was;
 //   · in the site folder: the market tiles and 코스피's closes, for anyone with the hosted page's address;
 //   · in the site folder too: the quotes and closes of the held instruments, sealed with the member's code, because

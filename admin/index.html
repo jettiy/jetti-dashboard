@@ -750,7 +750,7 @@ body[data-scene="notices"] .bar:before{content:"알림 운영";font-size:12px;co
                   <ol class="checks" id="feeds" aria-label="시세 연결 상태"></ol>
                   <ul class="rules mt">
                     <li>키는 이 PC의 키 파일과 GitHub 비밀에만 있고, 이 페이지와 회원 사이트에는 들어 있지 않습니다.</li>
-                    <li>하루 두 번 자동 갱신 (KST): 미국 장 마감 뒤 06:30 (화~토), 아시아 장 마감 뒤 18:30 (월~금).</li>
+                    <li>평일마다 세 번 자동 갱신 (KST): 01:00 · 08:00 · 18:00 (월~금). 토요일은 금요일 장의 밤과 뉴욕 마감까지 01:00 · 08:00에도 하고, 일요일은 쉽니다.</li>
                     <li>갱신은 GitHub에서 돌므로 이 PC가 꺼져 있어도 됩니다. PC가 하는 일은 이 화면에서 저장한 기록을 사이트에 올리는 것뿐입니다.</li>
                     <li>잔고는 조회하지 않습니다. 포지션은 이 화면에서 입력한 대로 회원 사이트에 반영됩니다.</li>
                   </ul>
@@ -783,7 +783,7 @@ body[data-scene="notices"] .bar:before{content:"알림 운영";font-size:12px;co
               <section class="panel" aria-labelledby="pxH">
                 <div class="panel-h"><h2 id="pxH">시세 갱신</h2><span class="hint" id="pxStamp"></span></div>
                 <div class="panel-b">
-                  <div class="field"><p class="hint wide">시세는 GitHub에서 받습니다. 하루 두 번 저절로, 그리고 이 단추나 화면 위쪽의「시세 갱신」을 누르면 그때마다 — 이 PC가 꺼져 있어도. 누른 뒤 1~3분 걸리고, 끝나면 이 화면과 멤버 대시보드가 저절로 새로 읽힙니다.</p></div>
+                  <div class="field"><p class="hint wide">시세는 GitHub에서 받습니다. 평일마다 세 번(01:00 · 08:00 · 18:00), 토요일은 두 번(01:00 · 08:00) 저절로, 그리고 이 단추나 화면 위쪽의「시세 갱신」을 누르면 그때마다 — 이 PC가 꺼져 있어도. 누른 뒤 1~3분 걸리고, 끝나면 이 화면과 멤버 대시보드가 저절로 새로 읽힙니다.</p></div>
                   <div class="actions"><button type="button" class="btn primary" id="priceNow">지금 갱신</button><span class="msg" id="pxMsg" role="status"></span></div>
                   <div class="field mt" data-f="token"><label for="ghToken">GitHub 토큰 · 선택</label><input id="ghToken" type="password" class="v" autocomplete="off" spellcheck="false" placeholder="이 PC에서는 필요 없습니다"><p class="err">토큰의 모양이 아닙니다</p>
                     <p class="hint wide">이 PC에서 폴더를 연결했다면 토큰 없이도 됩니다. 폰처럼 다른 기기에서 단추를 누르려면 GitHub 접근 토큰을 만들어 저장하세요: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub에서 만들기</a> · 저장소는 jetti-dashboard 하나만, 권한은 Actions 읽기·쓰기만 고르면 됩니다. 토큰은 이 기기에만 저장됩니다.</p></div>
@@ -1194,7 +1194,7 @@ function renderRiskBar(){
 const FEEDS=[
   ['한국투자증권 Open API','코스피 · 나스닥 · 보유 종목 · 원/달러 환율을 정확한 숫자로','2026.11.25 확인'],
   ['FMP','항셍 · 비트코인 · WTI · 금, 그리고 한투가 답하지 않은 것','2026.11.24 확인'],
-  ['자동 갱신','GitHub · 하루 두 번 · 06:30 · 18:30 KST','PC가 꺼져 있어도 됩니다']
+  ['자동 갱신','GitHub · 평일 01:00 · 08:00 · 18:00 · 토요일 01:00 · 08:00 KST','PC가 꺼져 있어도 됩니다']
 ];
 // a moment as 'MM.DD HH:mm' in Korean time
 const kstOf=ms=>{ const p=new Date(ms+9*3600e3); return `${pad(p.getUTCMonth()+1)}.${pad(p.getUTCDate())} ${pad(p.getUTCHours())}:${pad(p.getUTCMinutes())}`; };
