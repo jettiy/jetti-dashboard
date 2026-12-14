@@ -862,7 +862,139 @@ body.gated>:not(.gate){visibility:hidden}
    a box centred in the screen would have its field under it */
 @media (max-width:759px){.gate{place-items:start center;padding-top:12vh}}
 
+
+.nt-window,.nt-window *,.nt-bell,.nt-toast,.nt-toast *{box-sizing:border-box;font-family:var(--font-sans)}
+.nt-window,.nt-toast{font-size:14px;line-height:1.5;text-align:left;letter-spacing:-.015em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;font-weight:500}
+.nt-window button,.nt-toast button,.nt-bell{appearance:none;background:none;border:none;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;line-height:1.4;font-size:inherit;font-weight:inherit;color:inherit;outline-offset:-2px}
+.nt-window button:focus-visible,.nt-toast button:focus-visible,.nt-bell:focus-visible{outline:2px solid var(--amber)}
+.nt-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border:1px solid var(--line2);border-radius:50%;color:var(--ink2);background:var(--panel)}
+.nt-bell:hover,.nt-bell[aria-expanded=true]{border-color:#a57b3c;background:#302619;color:#ffc461}
+.nt-bell b{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;line-height:15px;font:700 11px/15px var(--font-display);text-align:center;padding:0 4px;border:2px solid var(--bg);border-radius:20px;background:var(--amber);color:var(--bg)}
+.top-r{margin-left:auto}
+.nt-send{border-color:#775626!important;background:#2a2217!important;color:#ffc360!important}
+.nt-send:hover{background:#49351c!important}
+body:has(.nt-window[open]){overflow:hidden}
+.nt-window{position:fixed;inset:var(--nt-top,68px) var(--nt-right,20px) auto auto;margin:0;width:min(412px,calc(100vw - 32px));padding:0;max-width:none;max-height:calc(100dvh - var(--nt-top,68px) - 16px);background:#19191c;border:1px solid #414145;border-radius:16px;box-shadow:0 20px 60px #0009,0 3px 8px #0003;overflow:hidden}
+.nt-window[open]{display:flex;flex-direction:column;animation:nt-in .18s ease-out}
+.nt-window::backdrop{background:rgba(4,4,6,.22)}
+.nt-shade:not([hidden]){position:fixed;inset:0;background:rgba(4,4,6,.22);z-index:9997}
+.nt-window[open]{z-index:9998;outline:0}
+.nt-window h2,.nt-window h3,.nt-window p{margin:0;padding:0}
+.nt-heading,.nt-tabs,.nt-bottom,.nt-sub,.nt-push-brand,.nt-line,.nt-meta,.nt-over{display:flex;align-items:center;gap:8px;flex:none}
+.nt-window .nt-heading{padding:16px 16px 12px 21px;gap:4px}
+.nt-heading h2{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:680;line-height:1.45;flex:1;color:var(--ink);letter-spacing:-.03em}
+.nt-heading em{font:650 13px/1.5 var(--font-display);color:var(--amber);background:#f5a52419;border-radius:12px;min-width:21px;text-align:center;padding:1px 6px}
+.nt-heading .nt-icon:first-child{margin-left:-11px}
+.nt-window .nt-icon,.nt-toast .nt-icon{width:34px;height:34px;border-radius:50%;color:var(--ink2)}
+.nt-window .nt-icon:hover,.nt-toast .nt-icon:hover,.nt-secondary:hover,.nt-link:hover{background:#343438;color:var(--ink)}
+.nt-tabs{padding:0 20px;gap:22px;border-bottom:1px solid var(--line2)}
+.nt-tabs button{font-size:13px;color:#aaa9a4;padding:8px 0 12px;position:relative;font-weight:550}
+.nt-tabs button.active,.nt-tabs button:hover{color:var(--ink)}
+.nt-tabs button.active::after{content:"";height:2px;background:var(--amber);position:absolute;bottom:-1px;left:0;right:0}
+.nt-window .nt-link{font-size:13px;color:var(--ink2);font-weight:550;border-radius:7px}
+.nt-tabs .nt-link{font-size:12px;margin-left:auto;gap:4px;background:transparent}
+.nt-link:hover,.nt-tabs .nt-link:hover{color:var(--amber)}
+.nt-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#48484d transparent}
+.nt-pad{padding:0 22px 18px}
+.nt-date,.nt-over{font-size:12px;font-weight:600;color:#aca9a3}
+.nt-date{padding:14px 21px 3px}
+.nt-over{margin:20px 0 8px}
+.nt-over:first-child{margin-top:5px}
+.nt-window .nt-row{width:100%;padding:13px 19px 15px 21px;display:grid;grid-template-columns:36px minmax(0,1fr) 13px;align-items:center;gap:13px;text-align:left;position:relative;transition:background-color .15s}
+.nt-row+.nt-row::before{content:"";position:absolute;left:70px;right:20px;top:0;height:1px;background:#2b2b2e}
+.nt-row.unread::after{content:"";position:absolute;left:9px;top:26px;height:5px;width:5px;background:#ffb333;border-radius:50%}
+.nt-window .nt-row:hover{background:#232327}.nt-row>svg{color:#74747c}
+.nt-tile{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;align-self:start;background:#323237;color:var(--ink2);margin-top:2px}
+.nt-tile.trade,.nt-tile.update{color:#ffbc53;background:#3c3020}
+.nt-tile.memo{color:#a6bcf9;background:#232c41;grid-column:auto;margin:2px 0 0;padding:0}
+.nt-tile.asset{color:#b6a1ee;background:#31283e}
+.nt-tile.success,.nt-state.success>svg{color:#80d5b7;background:#1d3632}
+.nt-tile.problem,.nt-state.problem>svg{color:#fc8883;background:#462628}
+.nt-row.seen .nt-blurb{opacity:.68}.nt-sub{color:var(--ink2);margin-bottom:4px;font-size:12px}
+.nt-sub time,.nt-push-brand time{font-size:11.5px;font-weight:500;margin-left:auto;color:#a4a29e}
+.nt-row strong{font-size:15px;font-weight:630;line-height:1.45;color:var(--ink);letter-spacing:-.018em}
+.nt-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:#aeaca7;margin-top:4px;line-height:1.5}
+.nt-bottom{padding:14px 20px;border-top:1px solid #333337;background:#1e1e21;gap:10px;justify-content:space-between}
+.nt-window .nt-bottom .nt-link{min-height:31px;padding:0 4px}
+.nt-window .nt-primary,.nt-window .nt-secondary{font-size:14px;font-weight:650;padding:0 16px;min-height:42px;border-radius:9px}
+.nt-window .nt-primary{flex:1;color:#131315;background:#efeeeb}
+.nt-window .nt-primary:hover{background:white}
+.nt-window .nt-secondary{color:var(--ink2);border:1px solid var(--line2)}
+.nt-window .nt-pref{width:100%;display:flex;gap:14px;padding:15px 0;text-align:left;font-weight:600;justify-content:space-between;border-top:1px solid #303034}
+.nt-pref small{color:#aaa8a2;font-size:12px;line-height:1.6;display:block;margin-top:4px;font-weight:450}
+.nt-pref i{width:40px;flex:none;height:23px;position:relative;background:#47474c;border-radius:20px;transition:background .15s}
+.nt-pref i:before{position:absolute;content:"";width:17px;height:17px;background:#efeeeb;border-radius:50%;top:3px;left:3px;transition:transform .18s}
+.nt-pref[aria-checked=true] i{background:var(--amber)}
+.nt-pref[aria-checked=true] i::before{transform:translateX(17px);background:#20170a}
+.nt-window .nt-help{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.6;color:#a9a7a1;margin:15px 0 0}
+.nt-help svg{flex:none;margin-top:2px}
+.nt-meta{color:#efb960;font-size:13px;margin:10px 0 13px}
+.nt-window h3{font-size:18px;line-height:1.4;font-weight:630;color:var(--ink)}
+.nt-window .nt-copy,.nt-state p{font-size:14px;color:var(--ink2);margin-top:7px;line-height:1.65}
+.nt-line{font-size:13px;min-height:44px;padding:11px 0;justify-content:space-between;border-top:1px solid #303034}
+.nt-line b{color:var(--ink2);font-weight:500}.nt-line span{text-align:right;line-height:1.6}
+.nt-line strong{font-weight:600}
+.nt-window .nt-quote{background:var(--panel3);border-radius:10px;padding:13px;font-size:14px;line-height:1.7}
+.nt-pick{display:flex;margin:11px 0 16px;gap:6px}
+.nt-pick button{border:1px solid #404044;color:var(--ink2);flex:1;border-radius:8px;min-height:37px;font-size:13px}
+.nt-pick button.active{color:#ffc366;background:#3b2f20;border-color:#9b7137}
+.nt-pick button:hover{border-color:#b8b6b1}
+.nt-line:has(+.nt-pref) b{flex:none}
+.nt-pref+.nt-over{margin-top:6px}
+.nt-push{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;background:linear-gradient(135deg,#333338,#26262a);border:1px solid #47474d;box-shadow:0 3px 12px #0002;border-radius:15px;padding:15px 16px;text-align:left;width:100%}
+.nt-logo{width:36px;height:36px;display:flex;align-items:flex-end;justify-content:center;padding:9px 6px;gap:3px;background:var(--ink);border-radius:10px}
+.nt-logo i{width:4px;height:9px;background:#151517;border-radius:1px}
+.nt-logo i:nth-child(2){height:14px}.nt-logo i:nth-child(3){height:19px}
+.nt-push-brand{color:#cbc9c3;font-weight:550;font-size:12px;margin-bottom:4px}
+.nt-push strong{display:block;font-size:14px;font-weight:650;color:#fff}
+.nt-push span{display:block;color:#cac8c4;font-size:12.5px;line-height:1.5;margin-top:3px}
+.nt-state,.nt-empty{display:flex;flex-direction:column;text-align:center;align-items:center;justify-content:center;padding:20px 0 24px}
+.nt-empty{gap:15px;min-height:208px}
+.nt-empty>svg{color:var(--amber)}.nt-state>svg{width:52px;height:52px;padding:12px;border-radius:50%;margin-bottom:14px}
+.nt-state.pending>svg{color:var(--amber);animation:pulse .6s alternate infinite}
+.nt-toast:not([hidden]){position:fixed;z-index:9999;display:flex;bottom:24px;right:24px;width:min(382px,94vw);box-shadow:0 8px 50px #0008;border-radius:15px;animation:nt-toast .25s ease-out}
+.nt-toast .nt-toast-body{width:100%}.nt-toast .nt-icon{position:absolute;right:5px;top:5px}
+.nt-toast .nt-push{padding:17px;box-shadow:0 0 0 1px #ffffff0f}
+.nt-toast time{margin-right:20px}.nt-toast .nt-push:hover{border-color:#aaa8a2}
+.nt-ping{outline:1px solid var(--amber);outline-offset:4px;border-radius:10px}
+@keyframes nt-in{from{opacity:0;transform:translateY(-6px)}}
+@keyframes nt-toast{from{opacity:0;transform:translateX(40px)}}
+@keyframes pulse{from{opacity:.5}to{opacity:1}}
+
+@media(max-width:760px){
+ .nt-window{inset:auto 0 0;margin:0;width:100%;max-height:81dvh;border:1px solid #424247;border-bottom:none;border-radius:22px 22px 0 0;box-shadow:0 -15px 55px #0007}
+ .nt-shade:not([hidden]){background:#04040566}
+ .nt-window[open]{animation:nt-up .25s ease-out}
+ @keyframes nt-up{from{transform:translateY(80px);opacity:.4}}
+ .nt-window::backdrop{background:#0404057c}
+ .nt-heading:before{content:"";position:absolute;top:9px;left:calc(50% - 18px);width:36px;height:4px;border-radius:4px;background:#505055}
+ .nt-window .nt-heading{padding:20px 13px 8px 19px}
+ .nt-window .nt-icon{width:38px;height:38px}
+ .nt-window .nt-row{padding:11px 16px 11px 20px;gap:12px}
+ .nt-window .nt-date{padding-top:10px}
+ .nt-window .nt-sub{margin-bottom:2px}
+ .nt-window .nt-description{margin-top:3px}
+ .nt-window .nt-pref{padding:12px 0}
+ .nt-window .nt-help{margin-top:12px}
+ .nt-window .nt-heading{touch-action:none}
+ .nt-row.unread::after{left:8px}
+ .nt-pad{padding:0 18px 15px}
+ .nt-bottom{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+ .nt-window .nt-bottom button{min-height:42px}
+ .nt-toast:not([hidden]){inset:12px 10px auto;width:auto;animation:nt-in .2s ease-out}
+ .nt-push{padding:13px;gap:10px}
+ .bar #barChips{order:3;flex-basis:100%}.bar #linkNote{display:none}
+ .bar #barRisk{order:4}.bar .nt-bell{order:2}
+ .bar #barTitle{display:none}
+ .ops-title .actions{gap:6px}.ops-title .actions button{font-size:12px;padding:0 10px}
+ .ops-title{flex-wrap:wrap}
+}
+@media(max-width:360px){.nt-pick button{font-size:12px}.nt-window .nt-secondary{padding:0 10px}.nt-window .nt-primary{font-size:13px;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.nt-window[open],.nt-toast,.nt-state>svg{animation:none!important}}
+
+.mh-controls .nt-bell{margin:0} .nt-window .nt-body{overflow:auto}
 </style>
+<link rel="manifest" href="admin/member.webmanifest">
 </head>
 <body data-mode="pct">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -3101,9 +3233,8 @@ const memberTools=(()=>{
   const panel=el('section','panel mh-recent locked'),bar=el('div','mh-guide'),controls=el('div','mh-controls');
   const sheet=el('dialog'),checks=el('div'),copy=el('div'),nav=el('div','mh-flow');
   const step=el('span','mh-step v'),heading=el('strong'),hint=el('p');
-  let simple=false,index=-1,marked=null,stages=[],wired=false;
+  let index=-1,marked=null,stages=[],wired=false;
   const start=button('둘러보기',()=>index<0?show(0):stop(),'pill sm mh-go');
-  const toggle=button('원본 보기',()=>{stop();setMode(!simple);});
   const info=button('기록 확인',()=>{stop();sheet.showModal();});
   const back=button('이전',()=>show(index-1)),next=button('다음',()=>show(index+1),'pill sm mh-go');
   const dash=()=>$('#v4TabDash').click();
@@ -3111,14 +3242,9 @@ const memberTools=(()=>{
   function mark(n){if(n){marked=n;n.classList.add('mh-marked');scroll(n);}}
   function clear(){if(marked)marked.classList.remove('mh-marked');marked=null;}
   function stop(){clear();index=-1;bar.hidden=true;document.body.classList.remove('mh-live');start.textContent='둘러보기';}
-  function setMode(v){
-    simple=v;document.body.classList.toggle('mh-base',v);panel.hidden=v||!panel.childElementCount;
-    toggle.textContent=v?'변동 보기':'원본 보기';
-  }
   function show(i){
     if(i>=stages.length){stop();dash();scrollTo({top:0,behavior:'instant'});sheet.showModal();return;}
     if(i<0)return;
-    if(simple)setMode(false);
     clear();index=i;bar.hidden=false;document.body.classList.add('mh-live');start.textContent='안내 종료';
     step.textContent=(i+1)+' / '+stages.length;heading.textContent=stages[i][0];hint.textContent=stages[i][1];
     back.disabled=!i;next.textContent=i===stages.length-1?'기록 확인':'다음';stages[i][2]();
@@ -3127,7 +3253,7 @@ const memberTools=(()=>{
     if(wired)return;
     wired=true;
     panel.id='mhRecent';panel.setAttribute('aria-label','최근 체결과 전략');panel.hidden=true;$('.acct').after(panel);
-    controls.append(start,toggle,info,button('잠금',()=>SITE.lock()));
+    controls.append(start,info,button('잠금',()=>SITE.lock()));
     $('.top-r').append(controls);
     bar.hidden=true;bar.setAttribute('aria-label','대시보드 안내');copy.setAttribute('aria-live','polite');
     copy.append(step,heading,hint);nav.append(button('종료',stop),back,next);bar.append(copy,nav);
@@ -3173,7 +3299,7 @@ const memberTools=(()=>{
     panel.replaceChildren();checks.replaceChildren();stages=[];
     const v=state.view,rec=linked,dis=rec?.disclosure;
     const show=!!(rec&&!dis?.emergency),trades=show&&on('trades'),memo=show&&on('memo')&&rec.memo?.title;
-    start.hidden=info.hidden=toggle.hidden=!show;
+    start.hidden=info.hidden=!show;
     $$('.mh-cycle').forEach(b=>b.remove());
     const local=!!(rec&&rec.ts>published.ts);
     $('#sync').classList.toggle('mh-pending',local);
@@ -3231,9 +3357,9 @@ const memberTools=(()=>{
     }
     if(memo){
       const b=button('',()=>{stop();dash();scroll($('#strat'));},'mh-anchor');
-      b.append(el('b','','현재 전략'),el('span','mh-title',rec.memo.title),el('span','hint',(rec.memo.stamp?rec.memo.stamp+' 수정 · ':'')+'전문 보기 ›'));panel.append(b);
+      b.append(el('b','','현재 전략'),el('span','mh-title',rec.memo.title),el('span','hint',rec.memo.stamp?rec.memo.stamp+' 수정':''));panel.append(b);
     }
-    toggle.hidden=!panel.childElementCount;setMode(simple);
+    panel.hidden=!panel.childElementCount;
     stages.push(['보유 포지션','현재 보유 '+v.positions.length+'종목과 청산 '+v.closed.length+'종목의 단가와 손익을 확인하세요.',()=>{dash();mark($('#pos'));}]);
     if(trades){
       const entry=rows.find(t=>t.side==='buy'&&cycle(pos(t.name))>1&&ready(t)&&stock(t));
@@ -3294,6 +3420,19 @@ function pickLinked(){
 }
 async function start(){
   if(SITE){ try{ published=await SITE.open(); }catch(e){ published=null; } }
+  if(published&&typeof memberNotices==='function'&&location.origin==='https://jettiy.github.io'){
+    setTimeout(async()=>{
+      try{
+        const code=localStorage.getItem('jetti-member-code');
+        if(!code)throw Error();
+        const text=await (await fetch('position-dashboard-record-v3.js?t='+Date.now(),{cache:'no-store'})).text();
+        const {salt}=JSON.parse(text.split('window.JETTI_RECORD=').at(-1).trim().replace(/;$/,''));
+        const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
+        const raw=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)),iterations:210000,hash:'SHA-256'},key,256);
+        await memberNotices(await notificationClient('member',raw));
+      }catch{const el=document.createElement('span');el.className='hint';el.textContent='알림 연결 확인 필요';document.querySelector('.mh-controls')?.append(el)}
+    },0);
+  }
   pickLinked(); state.view=build('live'); renderAll(); renderSync(); applyLinked(); spy();
 }
 // the hosted page's part calls this when it has opened a newer published record: the record shown is picked again
@@ -3311,6 +3450,192 @@ $('#mktPick').addEventListener('click',e=>{
   $('#mktMsg').textContent=''; renderPick(); renderTiles();
 });
 })();
+
+// Shared by the two authenticated pages. Separate push subscriptions and signing identities.
+async function notificationClient(role,raw){
+ const admin=role==='admin',api='https://jetti-dashboard-notices.wnstjr3570.workers.dev',pub='BJoCn9zL10g2UTnnOqMb-2pQBJPg14fZgYJ4CxgTi8BDdP_YDHatd6QXGvrnswtMf1TR5EENcnsQQWft2LUUzAw';
+ const enc=s=>new TextEncoder().encode(s),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+ const digest=async bytes=>new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ const ec={name:'ECDSA',namedCurve:'P-256'};
+ // Domain-separated signing scalar. No AES key, password or member code goes over the network.
+ const pk=new Uint8Array(67);
+ pk.set([48,65,2,1,0,48,19,6,7,42,134,72,206,61,2,1,6,8,42,134,72,206,61,3,1,7,4,39,48,37,2,1,1,4,32]);
+ pk.set(await digest(new Uint8Array([...enc('jetti-notice-sign/'+role+'/v1:'),...new Uint8Array(raw)])),35);
+ new Uint8Array(raw).fill(0);
+ const signer=await crypto.subtle.importKey('pkcs8',pk,ec,false,['sign']);pk.fill(0);
+ async function call(op,data={}){
+   const body=JSON.stringify({role,op,t:Date.now(),nonce:crypto.randomUUID(),data});
+   const signature=b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signer,enc('jetti-notice/v1\n'+body)));
+   const r=await fetch(api+'/v1',{method:'POST',body,headers:{'Content-Type':'application/json','X-Signature':signature},credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+   if(!r.ok)throw Error(String(r.status));return r.json();
+ }
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const system=ios?1:/Android/.test(navigator.userAgent)?0:2;
+ const supported='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+ const scope=new URL('./',location.href).href;
+ const explain=()=>ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches?'Safari 공유 메뉴에서 홈 화면에 추가한 뒤 앱으로 열어 주세요.':!supported?'이 환경은 웹 푸시를 지원하지 않습니다. Chrome 또는 Safari에서 확인하세요.':Notification.permission==='denied'?'브라우저의 사이트 설정에서 알림을 허용해 주세요.':'';
+ const state={on:false,sub:null,system,last:null,help:explain()};
+ const load=(k,v)=>{try{return JSON.parse(localStorage.getItem('jetti-notices-'+role+k))??v}catch{return v}};
+ const save=(k,v)=>{try{localStorage.setItem('jetti-notices-'+role+k,JSON.stringify(v))}catch{}};
+ const prefs=load('-prefs',{trade:true,memo:true,price:false,quiet:false});
+ async function existing(){
+  if(!supported)return null;
+  const reg=await navigator.serviceWorker.getRegistration(scope);
+  return reg?.scope===scope?reg.pushManager.getSubscription():null;
+ }
+ async function sync(){
+  state.help=explain();state.sub=await existing();
+  if(!state.sub){state.on=false;return}
+  const s=await call('status',{subscription:state.sub});
+  state.on=s.state===0;state.last=s.last;
+  if(s.state===1)state.help='재인증이 필요합니다. 알림 받기를 다시 켜 주세요.';
+  if(s.state===2)state.help='만료된 구독입니다. 알림을 다시 연결하세요.';
+ }
+ async function enable(){
+  if(explain())throw Error('permission');
+  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('permission');
+  const reg=await navigator.serviceWorker.register(new URL('position-dashboard-push-v3.js',admin?new URL('../',scope):scope),{scope,updateViaCache:'none'});
+  if(!reg.active)await Promise.race([new Promise(resolve=>{const w=reg.installing||reg.waiting;if(!w)return resolve();w.addEventListener('statechange',()=>{if(w.state==='activated')resolve()})}),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),12000))]);
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&b64(sub.options.applicationServerKey)!==pub){await sub.unsubscribe();sub=null}
+  state.sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(pub.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))});
+  await call('on',{subscription:state.sub,system,prefs});state.on=true;state.help='';
+ }
+ async function off(){
+   const subscription=state.sub||await existing();
+   if(subscription){try{await call('off',{subscription})}finally{await subscription.unsubscribe();state.on=false;state.sub=null}}
+ }
+ async function set(k){
+  prefs[k]=!prefs[k];
+  try{if(state.on)await call('on',{subscription:state.sub,system,prefs});save('-prefs',prefs)}
+  catch(e){prefs[k]=!prefs[k];throw e}
+ }
+ async function test(){
+  if(!state.on)throw Error('off');
+  state.last=(await call('test',{subscription:state.sub})).last;
+  return result();
+ }
+ const result=()=>state.last?.clicks?'테스트 알림 클릭 확인':state.last?.replies?'기기 표시 요청 성공 · 응답 확인':state.last?.accepted?'푸시 서비스 접수 · 기기 응답 대기':state.last?.failed?'테스트 접수 실패 · 기기 설정을 확인하세요.':state.last?'처리 결과 확인 중':'';
+ const error=e=>({403:'인증이 변경되었습니다. 다시 로그인하세요.',428:'알림 인증 연결을 확인하세요.',409:'이미 처리했거나 구독이 변경됐습니다. 새로고침하세요.',429:'시도 횟수가 많습니다. 잠시 후 다시 시도하세요.',423:'배포 상태 또는 발송 중단 설정을 확인하세요.',422:'지원하지 않는 푸시 서비스입니다.',permission:explain()||'이 기기에서 알림 권한이 필요합니다.',off:'먼저 이 기기에서 푸시 받기를 켜 주세요.'}[e.message]||'알림 연결을 확인하지 못했습니다. 네트워크와 권한을 확인하세요.');
+ const stamp=t=>new Date(+t+32400000).toISOString().slice(5,16).replace('T',' ').replace('-','.');
+ const openOnClick=fn=>{
+  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.openNotices&&e.data.admin===admin)fn()});
+  const url=new URL(location.href);if(url.searchParams.has('notifications')){url.searchParams.delete('notifications');history.replaceState(null,'',url);fn()}
+ };
+ return {call,enable,off,test,sync,state,load,save,set,prefs,error,result,stamp,openOnClick,hash:async str=>b64(await digest(enc(str)))};
+}
+
+async function memberNotices(client){
+const {state,prefs,call,stamp}=client;
+const admin=false,one=s=>document.querySelector(s);
+const icons={
+ bell:'M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2.3 2.3 0 0 0 4 0',
+ gear:'M4 6h8m4 0h4M4 12h3m4 0h9M4 18h9m4 0h3 M16 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M11 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ close:'m6 6 12 12M18 6 6 18',go:'m9 6 6 6-6 6',back:'m14 5-7 7 7 7',check:'m4 12 5 5L20 6',
+ trade:'M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4',
+ memo:'M5 4a2 2 0 0 1 2-2h8l4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v5h5M9 12h6M9 16h4',
+ price:'M3 18l6-7 4 3 8-9m-6 0h6v6',asset:'M10 3A9 9 0 1 0 21 14H10ZM14 3v7h7a8 8 0 0 0-7-7Z',
+ send:'M21 3 3 10l7 3 3 8 8-18ZM10 13 20 4',quiet:'M20.5 15.5a9 9 0 0 1-12-12 9 9 0 1 0 12 12Z',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+ problem:'M12 4 2 20h20L12 4Zm0 6v4m0 3v.1',success:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM8 12l3 3 5-6',
+ tab:'M3 4h18v13H3zM12 17v3m-4 0h8',dots:'M4 7h16M4 12h16M4 17h16',
+ sparkle:'M10 3l2.6 6.4L19 12l-6.4 2.6L10 21l-2.6-6.4L1 12l6.4-2.6ZM20 2v5m-2.5-2.5h5'
+};
+const ico=(key,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const btn=(action,txt,cl='',label='')=>`<button type="button" data-do="${action}" class="${cl}" ${label?'aria-label="'+label+'" title="'+label+'"':''}>${txt}</button>`;
+
+const topicText={trade:['포지션 변동','포트폴리오가 변경됐습니다.'],memo:['전략 메모','전략 메모가 갱신됐습니다.'],price:['시세 갱신','시장 지표가 업데이트됐습니다.']};
+const label={trade:'포지션·체결 변동',memo:'전략 메모',price:'시세 갱신',quiet:'야간 알림 끄기'};
+let entries=[],filter='all',mode='inbox',working=false,message='',error='',reads=new Set(client.load('-read',[]));
+const dlg=document.createElement('dialog'),bell=document.createElement('button');
+dlg.className='nt-window';dlg.setAttribute('aria-labelledby','nt-title');
+bell.type='button';bell.className='nt-bell';bell.id='nt-bell';bell.setAttribute('aria-haspopup','dialog');
+one('.mh-controls').prepend(bell);document.body.append(dlg);
+const count=()=>entries.filter(e=>!e.read).length;
+function badge(){
+ const n=count();
+ bell.innerHTML=ico('bell',20)+(n?' <b>'+n+'</b>':'');
+ bell.setAttribute('aria-label',(admin?'운영 알림':'알림센터')+' · 읽지 않음 '+n+'건');
+ bell.setAttribute('aria-expanded',String(dlg.open));bell.title=admin?'운영 알림':'알림센터';
+}
+function title(t,leading='',end=''){
+ return `<div class="nt-heading">${leading} <h2 id="nt-title">${t}</h2>${end}${btn('close',ico('close',20),'nt-icon','닫기')}</div>`;
+}
+const back=dest=>btn(dest,ico('back'), 'nt-icon','뒤로 가기');
+const toggle=(key,on,t,desc='')=>`<button type="button" data-do="toggle.${key}" class="nt-pref" role="switch" aria-checked="${on}"><span>${t}${desc?'<small>'+desc+'</small>':''}</span><i></i></button>`;
+
+function inbox(){
+ const n=count(),rows=entries.filter(e=>filter==='all'||!e.read);
+ const item=e=>btn('item.'+e.id,'<span class="nt-tile '+e.k+'">'+ico(e.k,19)+'</span><span class="nt-blurb"><span class="nt-sub">'+topicText[e.k][0]+'<time>'+stamp(e.stamp)+'</time></span><strong>'+topicText[e.k][1]+'</strong><span class="nt-description">대시보드에서 확인</span></span>'+ico('go',14),'nt-row '+(e.read?'seen':'unread'));
+ return title('알림센터 <em>'+n+'</em>','',btn('settings',ico('gear',20),'nt-icon','알림 설정'))+
+ '<div class="nt-tabs">'+btn('all','전체',filter==='all'?'active':'')+btn('unread','안 읽음 '+n,filter==='unread'?'active':'')+(n?btn('read',ico('check',14)+'모두 읽음','nt-link'):'')+'</div>'+
+ '<div class="nt-body">'+(error?'<p class="nt-help">'+esc(error)+'</p>':'')+(rows.length?rows.map(item).join(''):'<div class="nt-empty">'+ico('bell',30)+'<b>'+(entries.length?'모두 확인했습니다':'새 알림이 없습니다')+'</b>배포가 확인된 변경을 이곳에 표시합니다.</div>')+'</div>'+
+ '<div class="nt-bottom">'+btn('settings',ico('gear',16)+'알림 설정','nt-link')+btn('test',ico('bell',16)+'테스트 알림','nt-link')+'</div>';
+}
+function settings(){
+ const text=state.help||'이 기기만 등록합니다. 수신 응답과 클릭 여부를 집계하며 언제든 해제할 수 있습니다.';
+ return title('알림 설정',back('inbox'))+'<div class="nt-body nt-pad"><div class="nt-over">'+['안드로이드','아이폰 · 아이패드','PC'][state.system]+' · '+(state.on?'연결됨':'미연결')+'</div>'+
+ toggle('device',state.on,'이 기기에서 푸시 받기',esc(text))+'<div class="nt-over">푸시 알림 종류</div>'+
+ Object.keys(label).map(k=>toggle(k,prefs[k],label[k],k==='quiet'?'23시부터 다음 날 07시까지 · 한국 시간':'')).join('')+
+ '<p class="nt-help">'+ico('lock',15)+'잠금화면에는 종목명, 가격, 수량과 메모가 표시되지 않습니다. 공용 기기에서는 알림을 해제하세요.</p>'+
+ '<p role="status" style="color:var(--amber);padding:10px 0">'+esc(working?'연결 확인 중…':message||client.result())+'</p></div>'+
+ '<div class="nt-bottom">'+btn('test','테스트 알림','nt-secondary')+btn('inbox','확인','nt-primary')+'</div>';
+}
+function render(){
+ badge();if(!dlg.open)return;
+ dlg.innerHTML=mode==='inbox'?inbox():settings();
+ if(working)dlg.querySelectorAll('button:not([data-do="close"])').forEach(x=>x.disabled=true);
+}
+async function refresh(){
+ try{
+ const data=await call('inbox');
+ entries=data.events.filter(e=>Object.hasOwn(topicText,e.topic)&&Number.isSafeInteger(e.id)).map(e=>({...e,k:e.topic,read:reads.has(e.id)}));error='';
+ }catch(e){error=client.error(e)}
+ render();
+}
+function open(){
+ if(!dlg.open){mode='inbox';dlg.showModal()}
+ render();refresh();client.sync().then(render).catch(e=>{message=client.error(e);render()});
+}
+bell.onclick=open;
+dlg.onclose=badge;
+dlg.onclick=async e=>{
+ const btn=e.target.closest('[data-do]');
+ if(!btn){if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)dlg.close()}return}
+ const [act,k]=btn.dataset.do.split('.');
+ if(act==='close'){dlg.close();return}
+ if(working)return;
+ if(act==='read'||act==='item'){
+   for(const x of entries)if(act==='read'||x.id===Number(k)){x.read=true;reads.add(x.id)}
+   client.save('-read',[...reads].slice(-100));
+   if(act==='item'){
+     const x=entries.find(x=>x.id===+k);dlg.close();
+     one(x.k==='price'&&!one('#v4TabMkt')?.hidden?'#v4TabMkt':'#v4TabDash').click();
+     const target=one(x.k==='trade'?'#pos':x.k==='memo'?'#strat':'#mkt');
+     if(!document.body.classList.contains('emergency')&&!target?.closest('[hidden]'))target?.scrollIntoView({block:'start'});
+   }
+ }else if(['inbox','settings'].includes(act)){mode=act;message=''}
+ else if(['unread','all'].includes(act))filter=act;
+ else{
+   working=true;mode='settings';message='';render();
+   try{
+    if(act==='test'){
+      message=await client.test();
+      for(let i=0;i<5&&!state.last?.replies&&state.last?.accepted;i++){
+        working=false;render();await new Promise(r=>setTimeout(r,1600));await client.sync();message=client.result();
+      }
+    }else if(k==='device'){if(state.on)await client.off();else await client.enable();message=state.on?'연결됐습니다. 테스트 알림으로 수신을 확인하세요.':'이 기기의 푸시를 해제했습니다.'}
+    else if(Object.hasOwn(label,k)){await client.set(k);message='알림 설정을 저장했습니다.'}
+   }catch(err){message=client.error(err)}
+   finally{working=false}
+ }
+ render();
+};
+client.openOnClick(open);badge();refresh();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(()=>{if(!document.hidden)refresh()},120000);
+}
 </script>
 </body>
 </html>
