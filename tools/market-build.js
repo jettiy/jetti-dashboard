@@ -82,7 +82,9 @@ async function collect({ held } = {}) {
     if (!f.symbol) continue;
     const q = quotes[f.symbol];
     closes[f.symbol] = closesOf((await daily(key, f.symbol, CURVE_FROM, true)).filter((r) => r.date >= CURVE_FROM));
-    live[f.symbol] = { day: q.ts ? stampDay(q.ts, offsetOf(f.kind)) : null, price: q.price };
+    // A known exchange supplies a key even if batch-quote omitted this instrument.
+    // Keep its history and let applyKIS supply the missing quote and live price.
+    if (q && q.price > 0) live[f.symbol] = { day: q.ts ? stampDay(q.ts, offsetOf(f.kind)) : null, price: q.price };
   }
   return { source: 'Financial Modeling Prep', fetchedAt: new Date().toISOString(), quotes, candles, closes, live, feeds };
 }
@@ -107,7 +109,14 @@ function compact(m, bars = 30) {
 // closes. The second holds what would tell which instruments the operator holds — their quotes, closes and running prices —
 // and goes out only sealed with the member's code (see refresh-market.js).
 function publicOf(c) {
-  return { fetchedAt: c.fetchedAt, fx: c.fx, market: c.market, closes: { KOSPI: c.closes.KOSPI }, live: { KOSPI: c.live.KOSPI }, by: c.by };
+  // The raw source lists also identify held and closed instruments.
+  const by = c.by && {
+    KIS: (c.by.KIS || []).filter(k => k === 'KOSPI' || k === 'NASDAQ'),
+    FMP: (c.by.FMP || []).filter(k => Object.hasOwn(MARKET, k)),
+    missed: (c.by.missed || []).filter(k => ['KOSPI', 'NASDAQ', 'FX', 'all'].includes(k)),
+    fx: c.by.fx === 'KIS' ? 'KIS' : 'FMP',
+  };
+  return { fetchedAt: c.fetchedAt, fx: c.fx, market: c.market, closes: { KOSPI: c.closes.KOSPI }, live: { KOSPI: c.live.KOSPI }, by };
 }
 const NOT_HELD = ['KOSPI', 'USDKRW', 'NASDAQ'];
 function heldOf(c, now = Date.now()) {

@@ -109,7 +109,7 @@ function write(file, text) { fs.mkdirSync(path.dirname(file), { recursive: true 
       v4Status = 'ok';
     } catch (e) {
       const reason = ctrl.signal.aborted ? 'timed out after 240s' : ((e && e.message) || String(e)).split(/\r?\n/)[0];
-      console.error('v4-hosted failed (core market files kept): ' + reason);
+      console.error('v4-hosted failed (core market files kept)' + (ON_GITHUB ? '' : ': ' + reason));
       v4Status = 'failed: ' + reason;
     } finally {
       clearTimeout(timer);
@@ -132,5 +132,8 @@ function write(file, text) { fs.mkdirSync(path.dirname(file), { recursive: true 
   };
   // one line per run on this PC, for the once-a-day check to read; on GitHub the line is the run's own
   if (!ON_GITHUB) { fs.mkdirSync(path.dirname(LOG), { recursive: true }); fs.appendFileSync(LOG, JSON.stringify(out) + '\n'); }
-  console.log(JSON.stringify({ where: ON_GITHUB ? 'GitHub' : 'this PC', ...out }));
-})().catch((e) => { console.error(e.message); process.exit(1); });
+  // A public Actions log must never reveal the instruments or broker response.
+  console.log(JSON.stringify(ON_GITHUB
+    ? { where: 'GitHub', fetchedAt: m.fetchedAt, core: 'ok', facts: v4Status === 'ok' ? 'ok' : 'incomplete' }
+    : { where: 'this PC', ...out }));
+})().catch((e) => { console.error(ON_GITHUB ? 'Market refresh failed (' + e.name + ')' : e.message); process.exit(1); });

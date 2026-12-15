@@ -14,6 +14,7 @@ const { readSecrets, call: kisCall, token: kisToken } = require('./kis.js');
 const { sealWith, keyIn, envelopeOf, openWith } = require('./seal.js');
 const { reckon, inStep } = require('./v4-reckoning.js');
 const v4 = require('./v4-data.js');
+const { feedOf } = require('./feeds.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const KIS_KEY_FILE = process.env.KIS_KEY_FILE || FMP_KEY_FILE;
@@ -180,10 +181,11 @@ function fmpRowsToData(rows) {
   return { closes, bars };
 }
 
-// KIS daily index closes (e.g. KOSDAQ '1001') from `from` to `today`
-async function fetchKisIndex(code, from, today, signal) {
+// KIS index closes, or daily OHLC for a domestic instrument missing from FMP.
+async function fetchKisDaily(code, from, today, signal, item = false) {
   checkAborted(signal);
-  if (!/^\d{4}$/.test(code)) throw new Error('invalid KIS index code');
+  if (!(item ? /^\d{6}$/ : /^\d{4}$/).test(code)) throw new Error('invalid KIS code');
+  const route = item ? '/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice' : v4.KIS_INDEX_REL;
   const secrets = readSecrets(KIS_KEY_FILE);
   const bearer = await kisToken(secrets);
   if (!bearer) throw new Error('KIS access token was not issued');
@@ -192,10 +194,10 @@ async function fetchKisIndex(code, from, today, signal) {
     appkey: secrets.key,
     appsecret: secrets.secret,
     custtype: 'P',
-    tr_id: v4.KIS_INDEX_TR,
+    tr_id: item ? 'FHKST03010100' : v4.KIS_INDEX_TR,
   };
   const byDay = new Map();
-  let until = v4.shift(today, 1);
+  let until = item ? today : v4.shift(today, 1);
   for (let page = 0; page < 10; page++) {
     checkAborted(signal);
     if (page) await waitMs(450, signal);
@@ -203,13 +205,14 @@ async function fetchKisIndex(code, from, today, signal) {
     for (let tryNo = 0; tryNo < 4; tryNo++) {
       checkAborted(signal);
       const q = new URLSearchParams({
-        fid_cond_mrkt_div_code: 'U',
+        fid_cond_mrkt_div_code: item ? 'J' : 'U',
+        ...(item ? { fid_org_adj_prc: '0' } : {}),
         fid_input_iscd: code,
         fid_input_date_1: v4.ymd(from),
         fid_input_date_2: v4.ymd(until),
         fid_period_div_code: 'D',
       }).toString();
-      res = await kisCall(secrets, v4.KIS_INDEX_REL + '?' + q, { headers });
+      res = await kisCall(secrets, route + '?' + q, { headers });
       const d = res.data, msg = d && (d.msg1 || d.message);
       if (d && !(d.rt_cd === '0' || d.rt_code === '0') && /초과/.test(msg || '') && tryNo < 3) {
         await waitMs(1200 * (tryNo + 1), signal);
@@ -224,6 +227,14 @@ async function fetchKisIndex(code, from, today, signal) {
     let earliest = null;
     for (const row of list) {
       const day = v4.isoDay(row && row.stck_bsop_date);
+      if (item) {
+        if (!day || day > until) continue;
+        if (!earliest || day < earliest) earliest = day;
+        const bar = [row.stck_oprc, row.stck_hgpr, row.stck_lwpr, row.stck_clpr].map(v => Number(String(v).replace(/,/g, '')));
+        const [o, h, l, c] = bar;
+        if (day >= from && bar.every(v => Number.isFinite(v) && v > 0) && h >= Math.max(o,c) && l <= Math.min(o,c)) byDay.set(day, bar);
+        continue;
+      }
       const raw = row && row.bstp_nmix_prpr;
       const c = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw.replace(/,/g, '')) : NaN;
       if (!day || !Number.isFinite(c)) continue;
@@ -234,8 +245,8 @@ async function fetchKisIndex(code, from, today, signal) {
     until = v4.shift(earliest, -1);
   }
   const rows = [...byDay.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  if (!rows.length) throw new Error('empty KIS index response');
-  return rows;
+  if (!rows.length) throw new Error('empty KIS daily response');
+  return item ? rows.map(([day, bar]) => [day, ...bar]) : rows;
 }
 
 // Public macro strip: each source is isolated so one failure leaves only that item empty + stale
@@ -521,7 +532,7 @@ async function runHosted({ siteKey, outKey, siteDir, outDir, signal } = {}) {
     if (src.kis) {
       res = await fetchWithFallback(
         'kis-index-' + src.kis,
-        () => fetchKisIndex(src.kis, INDEX_FROM, today, signal),
+        () => fetchKisDaily(src.kis, INDEX_FROM, today, signal),
         { signal },
       );
       const closes = Array.isArray(res.value) ? Object.fromEntries(res.value) : {};
@@ -607,6 +618,14 @@ async function runHosted({ siteKey, outKey, siteDir, outDir, signal } = {}) {
       }
     }
 
+    if (!found && /^\d{6}$/.test(p.code) && feedOf(p)?.kind === 'KR') {
+      try {
+        const bars = await fetchKisDaily(String(p.code), needFrom, today, signal, true);
+        found = { bars, stale: false };
+      } catch (e) {
+        if (isAbortErr(e)) throw e;
+      }
+    }
     if (!found) {
       for (const sym of cands) {
         const cached = readLocalCache('fmp-' + sym.replace(/[^a-z0-9]/gi, '_'));
@@ -733,7 +752,7 @@ function parseCliKeys() {
   return { outKey, siteKey };
 }
 
-module.exports = { runHosted, assertPublicClean, PUBLIC_INDICES, PUBLIC_KEYS, FORBIDDEN_KEYS };
+module.exports = { runHosted, assertPublicClean, fetchKisDaily, PUBLIC_INDICES, PUBLIC_KEYS, FORBIDDEN_KEYS };
 
 if (require.main === module) {
   const cli = parseCliKeys();
