@@ -101,7 +101,11 @@ function compact(m, bars = 30) {
   const closes = {};
   for (const [id, series] of Object.entries(m.closes)) closes[id] = Object.fromEntries(Object.entries(series).map(([d, c]) => [d, R(c, 4)]));
   const live = Object.fromEntries(Object.entries(m.live).map(([id, l]) => [id, { d: l.day, p: R(l.price, 4) }]));
-  const quote = Object.fromEntries(Object.entries(m.quotes).map(([s, q]) => [ID[s] || s, { p: R(q.price, 4), prev: R(q.prevClose, 4) }]));
+  const quote = Object.fromEntries(Object.entries(m.quotes).map(([s, q]) => {
+    // Only the encrypted holdings file carries the instrument's source and time.
+    const meta = s.endsWith('.HK') && q.ts > 0 ? { ts: q.ts, via: q.source === 'KIS' ? 'KIS' : 'FMP' } : {};
+    return [ID[s] || s, { p: R(q.price, 4), prev: R(q.prevClose, 4), ...meta }];
+  }));
   return { fetchedAt: m.fetchedAt, fx: R(m.quotes.USDKRW.price, 2), market, closes, live, quote };
 }
 

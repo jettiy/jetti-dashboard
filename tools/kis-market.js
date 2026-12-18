@@ -18,6 +18,7 @@ const CALLS = {
   osPrice: { rel: '/uapi/overseas-price/v1/quotations/price', tr: 'HHDFS00000300' },
   osPriceDetail: { rel: '/uapi/overseas-price/v1/quotations/price-detail', tr: 'HHDFS76200200' },
   osDaily: { rel: '/uapi/overseas-price/v1/quotations/dailyprice', tr: 'HHDFS76240000' },
+  osMinutes: { rel: '/uapi/overseas-price/v1/quotations/inquire-time-itemchartprice', tr: 'HHDFS76950200' },
   osChartDaily: { rel: '/uapi/overseas-price/v1/quotations/inquire-daily-chartprice', tr: 'FHKST03030100' },
 };
 // the two indices, by the short name the pages key them with
@@ -187,9 +188,28 @@ async function overseasStock(ctx, f) {
 // the calendar day a moment falls on, in an offset from UTC
 const stampDay = (ts, offsetHours) => new Date(ts * 1000 + offsetHours * 3600e3).toISOString().slice(0, 10);
 
+// HKS uses five digits. Only the minute series pairs a price with its exchange
+// time. The REST last price alone can be delayed and has no timestamp.
+async function hongKongStock(ctx, f) {
+  if (!/^\d{1,5}$/.test(f.code)) return { failed: 'invalid HKS code' };
+  const args = { AUTH: '', EXCD: 'HKS', SYMB: f.code.padStart(5, '0') };
+  const minutes = await get(ctx, 'osMinutes', { ...args, NMIN: '1', PINC: '1', NEXT: '', NREC: '3', FILL: '', KEYB: '' });
+  const row = minutes.data?.output2?.[0], date = DAY(row?.xymd), price = NUM(row?.last);
+  const time = row?.xhms;
+  if (!minutes.ok || !date || !/^\d{6}$/.test(time) || !(price > 0)) return { failed: 'no timed HKS quote' };
+  const ts = Date.parse(date + 'T' + time.slice(0,2) + ':' + time.slice(2,4) + ':' + time.slice(4) + '+08:00') / 1000;
+  if (!(ts > 0 && ts <= Date.now() / 1000)) return { failed: 'invalid HKS time' };
+  await pause(BEAT);
+  const daily = await get(ctx, 'osDaily', { ...args, GUBN: '0', BYMD: '', MODP: '0' });
+  const [today, prior] = daily.data?.output2 || [];
+  const prev = NUM(prior?.clos);
+  if (!daily.ok || DAY(today?.xymd) !== date || !(DAY(prior?.xymd) < date) || !(prev > 0)) return { failed: 'unmatched HKS session' };
+  return { item: { market: 'HK', symbol: f.key, date, price, prev, ts, closes: { [date]: price } } };
+}
+
 // Everything in one run.
 //   feeds:  the held instruments as market-build.js found them (each with the symbol its prices are keyed by); those
-//           the broker is not known to list — in Hong Kong or on the Chinese mainland — are passed over here.
+//           the broker is not known to list on the Chinese mainland are passed over here.
 //   from:   the first day closes are wanted from (the return curve's start)
 //   quotes, closes: what the provider already gave (market-build.js's `m.quotes` and `m.closes`), which a New York
 //           name's regular-session close is taken from once its session has closed
@@ -206,8 +226,9 @@ async function collectKIS({ feeds = [], from = '2026-10-20', now = new Date(), q
   const barsFrom = new Date(now.getTime() - 80 * 86400e3).toISOString().slice(0, 10);
   for (const [key, [name, params]] of Object.entries(INDICES)) await put(key, async () => name === 'krIndexDaily' ? koreaIndex(ctx, params.fid_input_iscd, barsFrom) : overseasIndex(ctx, params.FID_INPUT_ISCD, barsFrom));
   for (const f of feeds) {
-    // what the broker is not known to list — in Hong Kong or on the Chinese mainland — is left to FMP
+    // Hong Kong uses a separate, time-stamped feed instead of the undated overseas price.
     if (f.kind === 'KR') await put(f.key || f.code, () => koreaPrice(ctx, f, from), true);
+    else if (f.kind === 'HK' && f.key) await put(f.key, () => hongKongStock(ctx, f));
     else if (f.exchanges && f.key) await put(f.key, () => overseasStock(ctx, f));
   }
   // the won per dollar the broker applies to overseas holdings today
@@ -226,9 +247,10 @@ function applyKIS(m, kis) {
     const s = item.symbol;
     // an instrument the provider did not know gets a quote of its own here, under the key the broker settled
     const q = m.quotes[s] || (m.quotes[s] = { name: '', price: 0, change: 0, changePct: 0, open: 0, prevClose: 0, dayLow: 0, dayHigh: 0, ts: null });
+    if (item.market === 'HK' && q.price > 0 && q.ts >= item.ts) continue;
     const chg = item.price - item.prev;
     // when the close came from the provider, its own opening price and range stay with it: the broker's day may hold after-hours prints
-    Object.assign(q, { price: R(item.price, 4), prevClose: R(item.prev, 4), change: R(chg, 4), changePct: R(chg / item.prev * 100, 3), ...(item.regular ? {} : { open: R(item.open, 4), dayHigh: R(item.high, 4), dayLow: R(item.low, 4) }), ts: stamp(item.market, item.date, now), source: 'KIS' });
+    Object.assign(q, { price: R(item.price, 4), prevClose: R(item.prev, 4), change: R(chg, 4), changePct: R(chg / item.prev * 100, 3), ...(item.regular || item.market === 'HK' ? {} : { open: R(item.open, 4), dayHigh: R(item.high, 4), dayLow: R(item.low, 4) }), ts: item.ts ?? stamp(item.market, item.date, now), source: 'KIS' });
     m.closes[key] = { ...(m.closes[key] || {}), ...item.closes };
     m.live[key] = { day: item.date, price: item.price };
     if (TILE[key] && item.bars.length >= BARS) { m.candles[TILE[key]].rows = item.bars; m.candles[TILE[key]].liveDay = item.date; }

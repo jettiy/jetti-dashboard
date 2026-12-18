@@ -2765,9 +2765,9 @@ function statusHTML(p){
 // Profit and loss as a cell shows it — the rule wherever a sell or a holding is read: the return (수익률) as the
 // figure, red for a profit and blue for a loss; and under it, small, what that comes to for the account (계좌), in percent
 // of the first day's value. Under a column's head the return needs no name of its own. Nothing to show is a dash
-function plHTML(ret,acct){
+function plHTML(ret,acct,digits=1){
   if(ret==null) return dash;
-  return `<span class="v ${sign(ret)}">${pct(ret)}</span><span class="cellsub">계좌 ${pct(acct)}</span>`;
+  return `<span class="v ${sign(ret)}">${pct(ret,digits)}</span><span class="cellsub">계좌 ${pct(acct)}</span>`;
 }
 const dash='<span class="v">—</span>';
 function realCell(p,v){
@@ -2775,12 +2775,16 @@ function realCell(p,v){
 }
 function rowHTML(p,v){
   const cls=p.pl>0?'up':p.pl<0?'down':'',bar=Math.min(100,p.w/20*100).toFixed(1);
+  const hk=p.ccy==='HKD', q=hk&&FMP.quote[p.key], missing=hk&&!(q?.p>0);
+  const at=q?.ts>0?kstParts(q.ts):null;
+  const stamp=at?`<span class="cellsub">${q.via==='KIS'?'KIS 분봉':'FMP'}<br>${dot(at)} ${at.hm} KST</span>`:'';
+  const unit=hk&&!missing&&p.avg>0?`<span class="cellsub">주당 ${sgn(q.p-p.avg,2)} HKD</span>`:'';
   return `<tr class="p" data-status="${p.st}">
 <td class="nm"><span class="name">${esc(p.name)}</span><span class="meta"><span class="v">${p.code}</span>${(p.g==='ov'||p.g==='fut')&&p.mkt?' · '+esc(p.mkt):''} · ${p.sector?esc(p.sector):'—'}</span></td>
 <td class="wt" data-l="보유 비중"><span class="bar" aria-hidden="true"><i style="width:${bar}%"></i></span><span class="v">${p.w.toFixed(1)}%</span></td>
 <td class="r avg" data-l="평균 단가"><span class="v">${fx(p.avg,p.ccy)}</span></td>
-<td class="r cur" data-l="현재가"><span class="v">${p.cur!=null?fx(p.cur,p.ccy):'—'}</span></td>
-<td class="r pl" data-l="평가손익">${plHTML(p.pl,p.acct*v.scale)}</td>
+<td class="r cur" data-l="현재가"><span class="v">${missing?'시세 대기':p.cur!=null?fx(p.cur,p.ccy):'—'}</span>${missing?'':stamp}</td>
+<td class="r pl" data-l="평가손익">${missing?dash:plHTML(p.pl,p.acct*v.scale,hk?2:1)}${unit}</td>
 ${realCell(p,v)}
 ${statusHTML(p)}
 <td class="r amt krw" data-l="평가금액"><span class="v">${amtText(p.amt)}</span></td></tr>`;
