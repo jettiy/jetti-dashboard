@@ -1168,7 +1168,7 @@ function renderBar(){
 function curveMDD(){
   try{
     const f=window.FMP; if(!f||!f.closes||(!POS.length&&!CLOSED.length)) return null;
-    const legs=[...POS,...CLOSED].map(x=>{ const cur=curOf(x), key=x.key||quoteKey(x.code), flows=flowsOf({...x,cur},TRADES); return {p:{...x,cur},us:!!x.ccy,series:f.closes[key]||{},live:(f.live&&f.live[key])||null,tranches:flows.tranches,sells:flows.sells}; });
+    const legs=[...POS,...CLOSED].map(x=>{ const cur=curOf(x), key=x.key||quoteKey(x.code), flows=flowsOf({...x,cur},TRADES); return {p:{...x,cur},us:x.ccy==='USD',series:f.closes[key]||{},live:(f.live&&f.live[key])||null,tranches:flows.tranches,sells:flows.sells}; });
     const pts=(curve(legs,100-sumW(),HISTORY).pts)||[];
     if(pts.length<2) return null;
     let peak=-Infinity, mdd=0;
@@ -1237,7 +1237,7 @@ function soldOf(p,trades){
 function accountScale(pos,closed,trades){
   pos=pos||POS; closed=closed||CLOSED; trades=trades||TRADES;
   const f=window.FMP; if(!f||!f.closes) return 0;
-  const legs=[...pos,...closed].map(x=>{ const cur=curOf(x), key=x.key||quoteKey(x.code), flows=flowsOf({...x,cur},trades); return {p:{...x,cur},us:!!x.ccy,series:f.closes[key]||{},live:f.live[key],tranches:flows.tranches,sells:flows.sells}; });
+  const legs=[...pos,...closed].map(x=>{ const cur=curOf(x), key=x.key||quoteKey(x.code), flows=flowsOf({...x,cur},trades); return {p:{...x,cur},us:x.ccy==='USD',series:f.closes[key]||{},live:f.live[key],tranches:flows.tranches,sells:flows.sells}; });
   const c=curve(legs,100-pos.reduce((a,p)=>a+(+p.w||0),0),null);
   return c.open>0?100/c.open:0;
 }

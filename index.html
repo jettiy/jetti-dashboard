@@ -2709,7 +2709,7 @@ function build(name){
     const list=positions.filter(x=>x.g===key), w=key==='cash'?cashW:list.reduce((a,x)=>a+x.w,0);
     return {key,label,list,w,amt:known?w/100*total:null};
   });
-  const legs=[...positions,...closed].map(x=>({p:x,us:!!x.ccy,series:FMP.closes[x.key]||{},live:FMP.live[x.key],tranches:x.flows.tranches,sells:x.flows.sells}));
+  const legs=[...positions,...closed].map(x=>({p:x,us:x.ccy==='USD',series:FMP.closes[x.key]||{},live:FMP.live[x.key],tranches:x.flows.tranches,sells:x.flows.sells}));
   const c=p.pf?{pts:sampleHistory(p),open:100}:curve(legs,cashW,live&&linked.history);
   // one unit of the flows is this much of the account's value on the curve's first day
   const scale=c.open>0?100/c.open:0, evalv=positions.reduce((a,x)=>a+x.acct,0), real=[...positions,...closed].reduce((a,x)=>a+x.real,0);
