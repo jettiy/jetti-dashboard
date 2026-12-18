@@ -1013,6 +1013,26 @@ body[data-scene="notices"] .bar:before{content:"알림 운영";font-size:12px;co
 const UNDATED_DAY='2026-11-19'; // Fallback for legacy entries without a recorded day.
 
 
+// Each HKD buy keeps its own historical conversion. Never substitute the current FX quote.
+function hkdEntry(t){
+  const f=t?.hkdFx, px=parseFloat(String(t?.px||'').replaceAll(',',''));
+  if(t?.side!=='buy'||!String(t.px).endsWith(' HKD')||!Number.isFinite(f?.rate)||f.rate<=0||!(px>0))return null;
+  const time=String(f.asOf).match(/T(\d\d:\d\d):\d\d\+09:00$/)?.[1];
+  const krw=px*f.rate;
+  return {krw,px,rate:f.rate,label:'약 '+Math.round(krw).toLocaleString('ko-KR')+'원/주 · 환율 '+f.rate.toFixed(2)+'원'+(time?' ('+time+' KST)':'')};
+}
+function hkdAverage(p,trades){
+  if(p.ccy!=='HKD'||!p.fills?.length)return '';
+  const buys=trades.filter(t=>t.name===p.name&&t.side==='buy'&&!t.only);
+  if(buys.length!==p.fills.length)return '';
+  const fills=p.fills.map((v,i)=>{
+    const x=hkdEntry(buys.find(t=>t.step===(i+1)+'차'));
+    return x&&x.px===+v?x.krw:null;
+  });
+  if(!fills.every(v=>v>0))return '';
+  const cost=avgOf({...p,fills}), rate=buys.length===1?'<br>환율 '+buys[0].hkdFx.rate.toFixed(2)+'원':'';
+  return '<span class="cellsub">약 '+Math.round(cost).toLocaleString('ko-KR')+'원'+rate+'</span>';
+}
 // the dates of a position's fills and of its sells, read off the log's rows of that name: a row's step number dates the
 // fill or the sell of that step. A fill without a date is its first quoted day, a sell without one is today
 function logDays(p,trades,sell){
@@ -1284,7 +1304,7 @@ function renderPos(){
     const hk=p.ccy==='HKD', q=hk&&window.FMP?.quote?.[quoteKey(p.code)], missing=hk&&!(q?.p>0);
     const stamp=q?.ts>0?`<span class="cellsub">${q.via==='KIS'?'KIS 분봉':'FMP'}<br>${kstOf(q.ts*1000)} KST</span>`:'';
     const unit=hk&&!missing&&avgOf(p)>0?`<span class="cellsub">주당 ${sgn(cur-avgOf(p),2)} HKD</span>`:'';
-    return `<tr><td class="nm"><b>${esc(p.name)}</b><span class="v">${p.code}</span></td><td>${CLS[p.cls]} · ${esc(p.mkt)}</td><td class="r v">${(+p.w).toFixed(1)}%</td><td class="r v">${p.q>0?int(p.q):'—'}</td><td class="r v">${price(p.ccy,avgOf(p))}</td><td class="r v">${missing?'시세 대기':price(p.ccy,cur)+stamp}</td><td class="r v">${amtText(amtOf(p))}</td><td class="r v ${missing?'':pl>0?'up':pl<0?'down':''}">${missing?'—':pct(pl,hk?2:1)+unit}</td><td class="r v ${soldClass(sold)}">${soldHTML(sold,scale)}</td><td class="v">${done}/${steps}</td><td><span class="badge ${p.st}">${ST[p.st]}</span></td><td>${srcOf(p)==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td><td><div class="ops"><button type="button" class="btn sm" data-edit="${p.id}">수정</button><button type="button" class="btn sm" data-del="${p.id}">삭제</button></div></td></tr>`; }).join('');
+    return `<tr><td class="nm"><b>${esc(p.name)}</b><span class="v">${p.code}</span></td><td>${CLS[p.cls]} · ${esc(p.mkt)}</td><td class="r v">${(+p.w).toFixed(1)}%</td><td class="r v">${p.q>0?int(p.q):'—'}</td><td class="r v">${price(p.ccy,avgOf(p))}${hkdAverage(p,TRADES)}</td><td class="r v">${missing?'시세 대기':price(p.ccy,cur)+stamp}</td><td class="r v">${amtText(amtOf(p))}</td><td class="r v ${missing?'':pl>0?'up':pl<0?'down':''}">${missing?'—':pct(pl,hk?2:1)+unit}</td><td class="r v ${soldClass(sold)}">${soldHTML(sold,scale)}</td><td class="v">${done}/${steps}</td><td><span class="badge ${p.st}">${ST[p.st]}</span></td><td>${srcOf(p)==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td><td><div class="ops"><button type="button" class="btn sm" data-edit="${p.id}">수정</button><button type="button" class="btn sm" data-del="${p.id}">삭제</button></div></td></tr>`; }).join('');
   $('#posTbl').innerHTML=`<caption class="sr-only">보유 포지션 목록</caption><thead><tr>${['종목','자산군 · 시장','비중','수량','평균 단가','현재가','평가금액','평가손익','매도손익','매수 단계','상태','등록 경로','작업'].map((h,i)=>`<th scope="col"${i>1&&i<9?' class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows||'<tr><td class="empty-td" colspan="13">해당하는 포지션이 없습니다.</td></tr>'}</tbody>`;
   renderClosed(scale);
   renderRiskBar();
@@ -1404,7 +1424,8 @@ function renderTrades(){
   $('#trTbl').innerHTML='<caption class="sr-only">매매 로그</caption><thead><tr>'+heads.map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+TRADES.map((t,i)=>{ const r=sold(t);
     const ck=`${String(t.name||'').trim()}|${t.side==='sell'?'sell':'buy'}|${String(t.step||'').trim()}`;
     const chartCell=hasCharts?`<td>${(HOSTED?chartState([t])?.count:fillChartKeys.has(ck))?'<span class="tag ok">일봉 준비됨</span>':'<span class="tag">갱신 뒤 생성</span>'}</td>`:'';
-    return `<tr><td class="v">${esc(tradeDay(t)?.replaceAll("-",".")||t.d)}</td><td class="nm"><b>${esc(t.name)}</b></td><td><span class="tag ${t.side==='buy'?'buy':'sell'}">${t.side==='buy'?'매수':'매도'}</span></td><td class="v">${esc(t.step)}</td><td class="r v">${esc(t.px)}</td><td class="r v">${esc(t.q||'')}</td><td class="r v">${t.side==='buy'?(t.w>0?t.w+'%':''):(t.share>0?t.share+'%':'')}</td><td class="r v ${soldClass(r)}">${r?soldHTML(r,scale):'—'}</td><td>${t.src==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td>${chartCell}<td><div class="ops"><button type="button" class="btn sm" data-tedit="${i}">수정</button><button type="button" class="btn sm" data-tdel="${i}">취소</button></div></td></tr>`; }).join('')+'</tbody>';
+    const basis=hkdEntry(t);
+    return `<tr><td class="v">${esc(tradeDay(t)?.replaceAll("-",".")||t.d)}</td><td class="nm"><b>${esc(t.name)}</b></td><td><span class="tag ${t.side==='buy'?'buy':'sell'}">${t.side==='buy'?'매수':'매도'}</span></td><td class="v">${esc(t.step)}</td><td class="r v">${esc(t.px)}${basis?`<span class="cellsub">${esc(basis.label)}</span>`:''}</td><td class="r v">${esc(t.q||'')}</td><td class="r v">${t.side==='buy'?(t.w>0?t.w+'%':''):(t.share>0?t.share+'%':'')}</td><td class="r v ${soldClass(r)}">${r?soldHTML(r,scale):'—'}</td><td>${t.src==='api'?'<span class="tag api">API 동기화</span>':'<span class="tag">수기 등록</span>'}</td>${chartCell}<td><div class="ops"><button type="button" class="btn sm" data-tedit="${i}">수정</button><button type="button" class="btn sm" data-tdel="${i}">취소</button></div></td></tr>`; }).join('')+'</tbody>';
 }
 // The private journal lives only in the administrator's keep block. Each position
 // starts from its own pre-edit basis; replay never depends on row order in the UI.
@@ -1412,7 +1433,7 @@ const clone=v=>JSON.parse(JSON.stringify(v));
 const cashOf=l=>tenths(100-l.pos.reduce((a,p)=>a+(+p.w||0),0));
 const cashW=()=>cashOf({pos:POS});
 const tradeDay=t=>t.day||(/^\d\d\.\d\d$/.test(t.d)?'2026-'+t.d.replace('.','-'):'');
-const publicTrade=({d,side,name,step,px,day,uid,positionId})=>({d,side,name,step,px,day,uid,positionId});
+const publicTrade=({d,side,name,step,px,day,uid,positionId,hkdFx})=>({d,side,name,step,px,day,uid,positionId,hkdFx});
 const coreKey=t=>JSON.stringify([t.name,t.side,t.step,t.d,t.px]);
 const allPositions=()=>[...POS,...CLOSED];
 const basis=p=>clone({fills:p.fills,mw:p.mw,w:p.w,sells:p.sells||[],st:p.st,steps:p.steps});
@@ -1608,6 +1629,7 @@ function tradeInput(){
   }
   if(!only&&(!(value>0&&Number.isFinite(value))||value>100||side==='buy'&&tenths(value)!==value))throw Error('매수 비중은 0.1%p 단위, 매도 비율은 100% 이하로 입력하세요. 비중을 바꾸지 않으려면 로그만 기록을 선택하세요.');
   const row={day,d:day.slice(5).replace('-','.'),positionId:p.id,uid:old?.uid||crypto.randomUUID(),name:p.name,side,step:step+'차',px:price(p.ccy,px),q,src:old?.src||'manual',only};
+  if(old?.hkdFx&&side==='buy'&&old.side===side&&p.name===old.name&&p.ccy==='HKD')row.hkdFx=old.hkdFx;
   if(!(rowPx(row)>0)||rowPx(row)!==px)throw Error('원화는 정수, 외화는 소수 둘째 자리까지 입력하세요.');
   if(!only)row[side==='sell'?'share':'w']=value;
   return planTrade(row,old);
@@ -2033,7 +2055,7 @@ const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v
 function common(r){
   if(!r)return '';
   const {check,...memo}=r.memo||{};
-  return stable([r.total||0,recordOf(r.positions),recordOf(r.closed||[]),r.trades.map(coreKey),memo,r.history?.actual||[],r.disclosure]);
+  return stable([r.total||0,recordOf(r.positions),recordOf(r.closed||[]),r.trades.map(t=>[coreKey(t),t.hkdFx]),memo,r.history?.actual||[],r.disclosure]);
 }
 const chartStamp=t=>[t.name,t.side,t.step].join('|');
 function chartState(trades){

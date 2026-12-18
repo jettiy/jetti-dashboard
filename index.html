@@ -2586,6 +2586,26 @@ function avgOf(p){
   return m?m.reduce((a,b)=>a+b,0)/m.reduce((a,x,k)=>a+x/p.fills[k],0):p.fills.reduce((a,b)=>a+b,0)/p.fills.length;
 }
 
+// Each HKD buy keeps its own historical conversion. Never substitute the current FX quote.
+function hkdEntry(t){
+  const f=t?.hkdFx, px=parseFloat(String(t?.px||'').replaceAll(',',''));
+  if(t?.side!=='buy'||!String(t.px).endsWith(' HKD')||!Number.isFinite(f?.rate)||f.rate<=0||!(px>0))return null;
+  const time=String(f.asOf).match(/T(\d\d:\d\d):\d\d\+09:00$/)?.[1];
+  const krw=px*f.rate;
+  return {krw,px,rate:f.rate,label:'약 '+Math.round(krw).toLocaleString('ko-KR')+'원/주 · 환율 '+f.rate.toFixed(2)+'원'+(time?' ('+time+' KST)':'')};
+}
+function hkdAverage(p,trades){
+  if(p.ccy!=='HKD'||!p.fills?.length)return '';
+  const buys=trades.filter(t=>t.name===p.name&&t.side==='buy'&&!t.only);
+  if(buys.length!==p.fills.length)return '';
+  const fills=p.fills.map((v,i)=>{
+    const x=hkdEntry(buys.find(t=>t.step===(i+1)+'차'));
+    return x&&x.px===+v?x.krw:null;
+  });
+  if(!fills.every(v=>v>0))return '';
+  const cost=avgOf({...p,fills}), rate=buys.length===1?'<br>환율 '+buys[0].hkdFx.rate.toFixed(2)+'원':'';
+  return '<span class="cellsub">약 '+Math.round(cost).toLocaleString('ko-KR')+'원'+rate+'</span>';
+}
 // the dates of a position's fills and of its sells, read off the log's rows of that name: a row's step number dates the
 // fill or the sell of that step. A fill without a date is its first quoted day, a sell without one is today
 function logDays(p,trades,sell){
@@ -2782,7 +2802,7 @@ function rowHTML(p,v){
   return `<tr class="p" data-status="${p.st}">
 <td class="nm"><span class="name">${esc(p.name)}</span><span class="meta"><span class="v">${p.code}</span>${(p.g==='ov'||p.g==='fut')&&p.mkt?' · '+esc(p.mkt):''} · ${p.sector?esc(p.sector):'—'}</span></td>
 <td class="wt" data-l="보유 비중"><span class="bar" aria-hidden="true"><i style="width:${bar}%"></i></span><span class="v">${p.w.toFixed(1)}%</span></td>
-<td class="r avg" data-l="평균 단가"><span class="v">${fx(p.avg,p.ccy)}</span></td>
+<td class="r avg" data-l="평균 단가"><span class="v">${fx(p.avg,p.ccy)}</span>${hkdAverage(p,v.trades)}</td>
 <td class="r cur" data-l="현재가"><span class="v">${missing?'시세 대기':p.cur!=null?fx(p.cur,p.ccy):'—'}</span>${missing?'':stamp}</td>
 <td class="r pl" data-l="평가손익">${missing?dash:plHTML(p.pl,p.acct*v.scale,hk?2:1)}${unit}</td>
 ${realCell(p,v)}
@@ -2954,7 +2974,8 @@ function renderFills(groups){
   $('#flGrid').innerHTML=n?groups.map(g=>{ const id='fl-'+(g.key||'na'), day=g.key?`${g.key} ${WEEK[new Date(2026,+g.key.slice(0,2)-1,+g.key.slice(3)).getDay()]}`:'날짜 미입력';
     return `<section class="fl-g${g.key?'':' undated'}" id="${id}" aria-labelledby="${id}-h"><h3 id="${id}-h"><span class="v">${day}</span><span class="n">${g.list.length}건</span></h3><ol>${g.list.map(t=>{ const r=Array.isArray(t)?{d:t[0],side:t[1],name:t[2],step:t[3],px:t[4],note:t[5]}:t;
       const s=r.side==='sell'?soldOf(r):null, how=s&&s.share!=null?(s.share>=1?'전량':Math.round(s.share*100)+'%'):'';
-      return `<li class="${r.side}"><span class="act ${r.side}">${r.side==='buy'?'매수':'매도'}</span><span class="t"><b>${esc(r.name)}</b> <b class="st">${esc(r.step)}</b>${how?`<span>${how} 매도</span>`:''}${r.note?`<span>${esc(r.note)}</span>`:''}</span><span class="v px">${r.px}</span><span class="pl">${s?soldHTML(s,v):''}</span></li>`; }).join('')}</ol></section>`; }).join('')
+      const basis=hkdEntry(r);
+      return `<li class="${r.side}"><span class="act ${r.side}">${r.side==='buy'?'매수':'매도'}</span><span class="t"><b>${esc(r.name)}</b> <b class="st">${esc(r.step)}</b>${how?`<span>${how} 매도</span>`:''}${basis?`<span>${esc(basis.label)}</span>`:''}${r.note?`<span>${esc(r.note)}</span>`:''}</span><span class="v px">${r.px}</span><span class="pl">${s?soldHTML(s,v):''}</span></li>`; }).join('')}</ol></section>`; }).join('')
     :'<p class="note">아직 공개된 체결 기록이 없습니다. 첫 체결 후 이곳에 쌓입니다.</p>';
 }
 // a timeline dot leads to its day in the list below and marks it for a moment
