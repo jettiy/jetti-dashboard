@@ -976,6 +976,43 @@ body.gated>:not(.gate){visibility:hidden}
    a box centred in the screen would have its field under it */
 @media (max-width:759px){.gate{place-items:start center;padding-top:12vh}}
 
+/* Member push controls share the header across all three views. */
+.mh-controls .nt-bell.pill{
+ width:auto;height:auto;min-height:32px;padding-inline:12px;gap:5px;
+ font-size:var(--fs-12);font-weight:600;border:1px solid var(--line2);border-radius:var(--r-pill)
+}
+.mh-controls .nt-bell.nt-signup,.mh-controls .nt-bell.pill:hover{
+ border-color:#936932;background:#302619;color:#ffc461
+}
+.mh-controls .nt-bell b{top:-7px;right:-4px}
+.nt-invite{
+ display:flex;align-items:center;gap:12px;margin-top:16px;padding:9px 10px 9px 18px;
+ border:1px solid #5e4828;border-radius:12px;background:#241f18;color:var(--amber);
+ font-size:var(--fs-14);line-height:1.55;word-break:keep-all
+}
+.nt-invite strong{flex:1;color:var(--ink);font-weight:550}
+.nt-invite .pill{background:var(--amber);border-color:transparent;color:var(--bg);min-height:34px;padding-inline:16px}
+.nt-invite .pill:hover{background:#ffc461}
+.nt-invite .nt-dismiss{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--ink2);cursor:pointer}
+.nt-invite .nt-dismiss:hover{background:#ffffff12;color:var(--ink)}
+.nt-invite button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.nt-window .nt-bottom [data-do="enable"]{background:var(--amber)}
+.nt-window button:disabled{opacity:.55;cursor:wait}
+@media(max-width:680px){
+ .mh-controls:has(.nt-bell){width:100%;gap:6px}
+ .mh-controls .nt-bell.pill,.mh-controls:has(.nt-bell) .pill.sm{min-height:44px;flex:auto;padding-inline:6px}
+ .nt-invite{display:grid;grid-template-columns:20px 1fr 40px;gap:6px 9px;margin-top:10px;padding:8px 6px 12px 14px}
+ .nt-invite>svg{align-self:start;margin-top:10px}
+ .nt-invite .nt-dismiss{grid-column:3;grid-row:1;align-self:start;width:40px;height:40px}
+ .nt-invite .pill{grid-column:2;justify-self:start;min-height:40px}
+ .nt-window .nt-bottom{padding-inline:12px;gap:7px}
+ .nt-window .nt-bottom button{padding-inline:9px}
+}
+@media(max-width:359px){
+ .mh-controls:has(.nt-bell){gap:4px}
+ .mh-controls:has(.nt-bell) .pill.sm{padding-inline:4px;letter-spacing:0}
+}
+
 
 .nt-window,.nt-window *,.nt-bell,.nt-toast,.nt-toast *{box-sizing:border-box;font-family:var(--font-sans)}
 .nt-window,.nt-toast{font-size:14px;line-height:1.5;text-align:left;letter-spacing:-.015em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;font-weight:500}
@@ -3951,8 +3988,10 @@ async function notificationClient(role,raw){
  const system=ios?1:/Android/.test(navigator.userAgent)?0:2;
  const supported='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
  const scope=new URL('./',location.href).href;
- const explain=()=>ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches?'Safari 공유 메뉴에서 홈 화면에 추가한 뒤 앱으로 열어 주세요.':!supported?'이 환경은 웹 푸시를 지원하지 않습니다. Chrome 또는 Safari에서 확인하세요.':Notification.permission==='denied'?'브라우저의 사이트 설정에서 알림을 허용해 주세요.':'';
- const state={on:false,sub:null,system,last:null,help:explain()};
+ const install=ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+ const blocked=()=>supported&&Notification.permission==='denied';
+ const explain=()=>install?'Safari 공유 메뉴에서 홈 화면에 추가한 뒤 앱으로 열어 주세요.':!supported?'이 환경은 웹 푸시를 지원하지 않습니다. Chrome 또는 Safari에서 확인하세요.':blocked()?'브라우저의 사이트 설정에서 알림을 허용해 주세요.':'';
+ const state={on:false,sub:null,system,last:null,help:explain(),install,supported,blocked:blocked()};
  const load=(k,v)=>{try{return JSON.parse(localStorage.getItem('jetti-notices-'+role+k))??v}catch{return v}};
  const save=(k,v)=>{try{localStorage.setItem('jetti-notices-'+role+k,JSON.stringify(v))}catch{}};
  const prefs=load('-prefs',{trade:true,memo:true,price:false,quiet:false});
@@ -3962,7 +4001,8 @@ async function notificationClient(role,raw){
   return reg?.scope===scope?reg.pushManager.getSubscription():null;
  }
  async function sync(){
-  state.help=explain();state.sub=await existing();
+  state.help=explain();state.blocked=blocked();
+  state.sub=!admin&&(state.blocked||install)?null:await existing();
   if(!state.sub){state.on=false;state.last=null;return}
   const s=await call('status',{subscription:state.sub});
   state.on=s.state===0;state.last=s.last;
@@ -3971,13 +4011,16 @@ async function notificationClient(role,raw){
  }
  async function enable(){
   if(explain())throw Error('permission');
-  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('permission');
+  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
+   state.blocked=blocked();state.help=explain();throw Error('permission');
+  }
   const reg=await navigator.serviceWorker.register(new URL('position-dashboard-push-v3.js',admin?new URL('../',scope):scope),{scope,updateViaCache:'none'});
   if(!reg.active)await Promise.race([new Promise(resolve=>{const w=reg.installing||reg.waiting;if(!w)return resolve();w.addEventListener('statechange',()=>{if(w.state==='activated')resolve()})}),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),12000))]);
   let sub=await reg.pushManager.getSubscription();
   if(sub&&b64(sub.options.applicationServerKey)!==pub){await sub.unsubscribe();sub=null}
   state.sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(pub.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))});
   await call('on',{subscription:state.sub,system,prefs});state.on=true;state.help='';
+  if(!admin)save('-prefs',prefs);
  }
  async function off(){
    const subscription=state.sub||await existing();
@@ -4006,7 +4049,7 @@ async function notificationClient(role,raw){
 
 async function memberNotices(client){
 const {state,prefs,call,stamp}=client;
-const admin=false,one=s=>document.querySelector(s);
+const one=s=>document.querySelector(s);
 const icons={
  bell:'M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2.3 2.3 0 0 0 4 0',
  gear:'M4 6h8m4 0h4M4 12h3m4 0h9M4 18h9m4 0h3 M16 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M11 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
@@ -4029,14 +4072,40 @@ const label={trade:'포지션·체결 변동',memo:'전략 메모',price:'시세
 let entries=[],filter='all',mode='inbox',working=false,message='',error='',reads=new Set(client.load('-read',[]));
 const dlg=document.createElement('dialog'),bell=document.createElement('button');
 dlg.className='nt-window';dlg.setAttribute('aria-labelledby','nt-title');
-bell.type='button';bell.className='nt-bell';bell.id='nt-bell';bell.setAttribute('aria-haspopup','dialog');
+bell.type='button';bell.className='nt-bell pill sm';bell.id='nt-bell';bell.setAttribute('aria-haspopup','dialog');
 one('.mh-controls').prepend(bell);document.body.append(dlg);
+let checked=false,checking=false,checkError='',invite=null,offered=false;
+const unavailable=()=>state.blocked||state.install||!state.supported;
+function dismiss(){
+ if(!invite)return;
+ if(invite.contains(document.activeElement))bell.focus({preventScroll:true});
+ invite.remove();invite=null;
+}
+function offer(){
+ if(state.on){client.save('-invited',true);dismiss();return}
+ if(state.blocked||(!state.supported&&!state.install)||state.sub){dismiss();return}
+ if(document.hidden||dlg.open||offered||client.load('-invited',false))return;
+ invite=document.createElement('aside');
+ invite.className='nt-invite';invite.setAttribute('aria-label','푸시 알림 안내');
+ invite.innerHTML=ico('bell',20)+'<strong>매수·매도 체결과 전략 변경 소식을 받아보세요.</strong>'+
+   btn('signup','알림 신청하기','pill sm')+btn('dismiss',ico('close',18),'nt-dismiss','안내 닫기');
+ invite.onclick=e=>{
+  const action=e.target.closest('button')?.dataset.do;
+  if(action==='signup')open('settings');
+  else if(action==='dismiss')dismiss();
+ };
+ one('.main').before(invite);
+ offered=true;
+ client.save('-invited',true);
+}
 const count=()=>entries.filter(e=>!e.read).length;
 function badge(){
  const n=count();
- bell.innerHTML=ico('bell',20)+(n?' <b>'+n+'</b>':'');
- bell.setAttribute('aria-label',(admin?'운영 알림':'알림센터')+' · 읽지 않음 '+n+'건');
- bell.setAttribute('aria-expanded',String(dlg.open));bell.title=admin?'운영 알림':'알림센터';
+ const text=!checked?'알림센터':state.blocked?'알림 차단':state.on?(n?'알림':'알림 ON'):!state.supported&&!state.install?'알림 안내':'알림 신청';
+ bell.classList.toggle('nt-signup',checked&&!state.on&&!state.blocked&&(state.supported||state.install));
+ bell.innerHTML=ico('bell',16)+text+(n?' <b>'+n+'</b>':'');
+ bell.setAttribute('aria-label',text+' · 읽지 않음 '+n+'건');
+ bell.setAttribute('aria-expanded',String(dlg.open));bell.title=text;
 }
 function title(t,leading='',end=''){
  return `<div class="nt-heading">${leading} <h2 id="nt-title">${t}</h2>${end}${btn('close',ico('close',20),'nt-icon','닫기')}</div>`;
@@ -4050,21 +4119,32 @@ function inbox(){
  return title('알림센터 <em>'+n+'</em>','',btn('settings',ico('gear',20),'nt-icon','알림 설정'))+
  '<div class="nt-tabs">'+btn('all','전체',filter==='all'?'active':'')+btn('unread','안 읽음 '+n,filter==='unread'?'active':'')+(n?btn('read',ico('check',14)+'모두 읽음','nt-link'):'')+'</div>'+
  '<div class="nt-body">'+(error?'<p class="nt-help">'+esc(error)+'</p>':'')+(rows.length?rows.map(item).join(''):'<div class="nt-empty">'+ico('bell',30)+'<b>'+(entries.length?'모두 확인했습니다':'새 알림이 없습니다')+'</b>배포가 확인된 변경을 이곳에 표시합니다.</div>')+'</div>'+
- '<div class="nt-bottom">'+btn('settings',ico('gear',16)+'알림 설정','nt-link')+btn('test',ico('bell',16)+'테스트 알림','nt-link')+'</div>';
+ '<div class="nt-bottom">'+btn('settings',ico('gear',16)+(state.on?'알림 설정':'알림 신청'),'nt-link')+(state.on?btn('test',ico('bell',16)+'테스트 알림','nt-link'):'')+'</div>';
 }
 function settings(){
- const text=state.help||'이 기기만 등록합니다. 수신 응답과 클릭 여부를 집계하며 언제든 해제할 수 있습니다.';
- return title('알림 설정',back('inbox'))+'<div class="nt-body nt-pad"><div class="nt-over">'+['안드로이드','아이폰 · 아이패드','PC'][state.system]+' · '+(state.on?'연결됨':'미연결')+'</div>'+
- toggle('device',state.on,'이 기기에서 푸시 받기',esc(text))+'<div class="nt-over">푸시 알림 종류</div>'+
+ const text='이 기기에만 적용됩니다. 수신 응답과 클릭 여부를 집계하며 언제든 해제할 수 있습니다.';
+ const heading=state.on?'알림 설정':state.blocked?'알림 차단 해제':unavailable()?'알림 신청 안내':'알림 신청';
+ const action=checkError?'다시 확인':state.on||unavailable()?'확인':'이 기기에서 알림 받기';
+ return title(heading,back('inbox'))+'<div class="nt-body nt-pad"><div class="nt-over">'+['안드로이드','아이폰 · 아이패드','PC'][state.system]+' · '+(state.on?'연결됨':'미연결')+'</div>'+
+ (state.help?'<p class="nt-meta">'+esc(state.help)+'</p>':'')+
+ (state.on?toggle('device',true,'이 기기에서 푸시 받기',text):'<p class="nt-help">'+text+'</p>')+
+ '<div class="nt-over">푸시 알림 종류</div>'+
  Object.keys(label).map(k=>toggle(k,prefs[k],label[k],k==='quiet'?'23시부터 다음 날 07시까지 · 한국 시간':'')).join('')+
  '<p class="nt-help">'+ico('lock',15)+'잠금화면에는 종목명, 가격, 수량과 메모가 표시되지 않습니다. 공용 기기에서는 알림을 해제하세요.</p>'+
- '<p role="status" style="color:var(--amber);padding:10px 0">'+esc(working?'연결 확인 중…':message||client.result())+'</p></div>'+
- '<div class="nt-bottom">'+btn('test','테스트 알림','nt-secondary')+btn('inbox','확인','nt-primary')+'</div>';
+ '<p role="status" style="color:var(--amber);padding:10px 0">'+esc(working||checking?'연결 확인 중…':checkError||message||client.result())+'</p></div>'+
+ '<div class="nt-bottom">'+(state.on?btn('test','테스트 알림','nt-secondary'):btn('inbox','알림센터','nt-secondary'))+
+ btn(checkError?'retry':state.on?'inbox':unavailable()?'close':'enable',action,'nt-primary')+'</div>';
 }
 function render(){
  badge();if(!dlg.open)return;
+ const focused=dlg.querySelector(':focus')?.dataset.do;
+ const scroll=dlg.dataset.mode===mode?dlg.querySelector('.nt-body')?.scrollTop||0:0;
+ dlg.dataset.mode=mode;
  dlg.innerHTML=mode==='inbox'?inbox():settings();
  if(working)dlg.querySelectorAll('button:not([data-do="close"])').forEach(x=>x.disabled=true);
+ if(checking||checkError)dlg.querySelectorAll('.nt-pref,[data-do="test"],[data-do="enable"]').forEach(x=>x.disabled=true);
+ if(focused)dlg.querySelector('[data-do="'+focused+'"]')?.focus({preventScroll:true});
+ dlg.querySelector('.nt-body').scrollTop=scroll;
 }
 async function refresh(){
  try{
@@ -4073,12 +4153,26 @@ async function refresh(){
  }catch(e){error=client.error(e)}
  render();
 }
-function open(fromNotification=false){
- message='';
- if(!dlg.open){mode='inbox';dlg.showModal()}
- render();refresh();client.sync().then(render).catch(e=>{message=client.error(e);render()});
+async function checkDevice(){
+ if(checking||working)return;
+ checking=true;checkError='';render();
+ try{
+  await client.sync();
+  // Existing subscriptions without saved preferences used the earlier quiet-hours default.
+  if(!checked&&!state.on&&!state.sub&&!client.load('-prefs',null))prefs.quiet=true;
+  checked=true;offer();
+ }
+ catch(e){checked=false;checkError=client.error(e);dismiss()}
+ finally{checking=false;render()}
 }
-bell.onclick=()=>open();
+function open(view='inbox'){
+ dismiss();
+ message='';
+ if(!dlg.open){mode=view;dlg.replaceChildren();dlg.showModal()}
+ if(checking||working)render();else checkDevice();
+ refresh();
+}
+bell.onclick=()=>open(checked&&!state.on?'settings':'inbox');
 dlg.onclose=badge;
 dlg.onclick=async e=>{
  const btn=e.target.closest('[data-do]');
@@ -4086,6 +4180,7 @@ dlg.onclick=async e=>{
  const [act,k]=btn.dataset.do.split('.');
  if(act==='close'){dlg.close();return}
  if(working)return;
+ if(act==='retry'){checkDevice();return}
  if(act==='read'||act==='item'){
    for(const x of entries)if(act==='read'||x.id===Number(k)){x.read=true;reads.add(x.id)}
    client.save('-read',[...reads].slice(-100));
@@ -4105,15 +4200,20 @@ dlg.onclick=async e=>{
       for(let i=0;i<5&&!state.last?.replies&&state.last?.accepted;i++){
         working=false;render();await new Promise(r=>setTimeout(r,1600));if(!state.on||!dlg.open)return;await client.sync();
       }
-    }else if(k==='device'){if(state.on)await client.off();else await client.enable();message=state.on?'연결됐습니다. 테스트 알림으로 수신을 확인하세요.':'이 기기의 푸시를 해제했습니다.'}
+    }else if(act==='enable'||k==='device'){
+      if(act==='enable'){await client.enable();client.save('-invited',true)}
+      else await client.off();
+      message=state.on?'연결됐습니다. 테스트 알림으로 수신을 확인하세요.':'이 기기의 푸시를 해제했습니다.';
+    }
     else if(Object.hasOwn(label,k)){await client.set(k);message='알림 설정을 저장했습니다.'}
    }catch(err){message=client.error(err)}
    finally{working=false}
  }
  render();
 };
-client.openOnClick(()=>{open();setTimeout(async()=>{try{await client.sync();if(state.last?.clicks&&Date.now()-state.last.stamp<120000){mode='settings';message='';render()}}catch{}},1100)});badge();refresh();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+client.openOnClick(()=>{open();setTimeout(async()=>{await checkDevice();if(state.last?.clicks&&Date.now()-state.last.stamp<120000){mode='settings';message='';render()}},1100)});
+if(!dlg.open){checkDevice();refresh()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkDevice();refresh()}});
 setInterval(()=>{if(!document.hidden)refresh()},120000);
 }
 </script>
