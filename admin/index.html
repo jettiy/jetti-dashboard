@@ -125,6 +125,8 @@ body.lock{overflow:hidden}
 .bar .who{font-size:var(--fs-12);color:var(--muted)}
 .bar .st{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-8);margin-left:auto}
 .bar .hint{white-space:nowrap}
+#pxTopMsg{flex:1 0 100%;font-size:var(--fs-13);line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+#pxTopMsg.bad,#pxMsg.bad{color:var(--up)}
 .chip{display:inline-flex;align-items:center;gap:var(--s-6);min-height:28px;padding:0 var(--s-12);border:1px solid var(--line2);border-radius:var(--r-pill);font-size:var(--fs-12);font-weight:600;letter-spacing:.02em;color:var(--ink2);white-space:nowrap}
 .chip svg{color:var(--muted)}
 .chip.ok svg{color:var(--ink)}
@@ -711,6 +713,7 @@ body[data-scene="notices"] .bar:before{content:"알림 운영";font-size:12px;co
         <h1 id="barTitle">연결 · 발행</h1>
         <span class="hint" id="linkNote" role="status">회원 기록 확인 중</span>
         <div class="st" id="barChips"></div>
+        <div id="pxTopMsg" role="status" hidden></div>
         <div class="bar-risk" id="barRisk" aria-label="포트폴리오 리스크 요약"></div>
       </header>
 
@@ -783,7 +786,7 @@ body[data-scene="notices"] .bar:before{content:"알림 운영";font-size:12px;co
               <section class="panel" aria-labelledby="pxH">
                 <div class="panel-h"><h2 id="pxH">시세 갱신</h2><span class="hint" id="pxStamp"></span></div>
                 <div class="panel-b">
-                  <div class="field"><p class="hint wide">시세는 GitHub에서 받습니다. 평일마다 세 번(01:00 · 08:00 · 18:00), 토요일은 두 번(01:00 · 08:00) 저절로, 그리고 이 단추나 화면 위쪽의「시세 갱신」을 누르면 그때마다 — 이 PC가 꺼져 있어도. 누른 뒤 1~3분 걸리고, 끝나면 이 화면과 멤버 대시보드가 저절로 새로 읽힙니다.</p></div>
+                  <div class="field"><p class="hint wide">자동 갱신은 한국 시간 평일 01:00 · 08:00 · 18:00, 토요일 01:00 · 08:00입니다. 폴더로 요청할 때는 이 PC와 중계 작업이 켜져 있어야 합니다. 접수까지 최대 1분, 수집과 배포는 보통 1~3분 걸립니다. 운영 사이트에서 새 시세가 확인되면 화면이 다시 열립니다.</p></div>
                   <div class="actions"><button type="button" class="btn primary" id="priceNow">지금 갱신</button><span class="msg" id="pxMsg" role="status"></span></div>
                   <div class="field mt" data-f="token"><label for="ghToken">GitHub 토큰 · 선택</label><input id="ghToken" type="password" class="v" autocomplete="off" spellcheck="false" placeholder="이 PC에서는 필요 없습니다"><p class="err">토큰의 모양이 아닙니다</p>
                     <p class="hint wide">이 PC에서 폴더를 연결했다면 토큰 없이도 됩니다. 폰처럼 다른 기기에서 단추를 누르려면 GitHub 접근 토큰을 만들어 저장하세요: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub에서 만들기</a> · 저장소는 jetti-dashboard 하나만, 권한은 Actions 읽기·쓰기만 고르면 됩니다. 토큰은 이 기기에만 저장됩니다.</p></div>
@@ -2307,18 +2310,8 @@ const WORKFLOW='https://api.github.com/repos/jettiy/jetti-dashboard/actions/work
 // moment of the site's data, for the member page should it be open in this browser — it reads that key and reloads
 const PX_DONE='jetti-px-done', MARKET='jetti-market';
 let adminKey=null, adminSalt='', bundle=null;
-// One of the site's files, each of which is `window.<name>=…;`, read through a script element: that works from the site
-// and from a folder on a disk alike, where a page opened as a file cannot fetch its neighbours. Settles with what the
-// file set, or null when it is not there. Never from a cache: the address carries the moment
+// Read sealed envelopes without evaluating downloaded code.
 async function siteFile(name,global){
-  if(HOSTED&&name==='position-dashboard-data-v3.js'&&global==='FMP'){
-    return new Promise(done=>{
-      const s=document.createElement('script');
-      const finish=value=>{s.remove();done(value);};
-      s.onload=()=>finish(window.FMP);s.onerror=()=>finish(null);
-      s.src=SITE_DIR+name+'?t='+Date.now();document.head.appendChild(s);
-    });
-  }
   if(HOSTED){
     try{return await readEnvelope(name,global);}catch{return null;}
   }
@@ -2531,47 +2524,101 @@ async function openHosted(){
   await placeHeld();
   return newest?newest.record:null;
 }
-// 가격 갱신: the refresh on GitHub, asked for from here — with a token of the operator's own from any device, or through
-// this PC, where the relay picks the request up within a minute. The page reloads by itself once the site's data is newer,
-// and the member page, open in this browser, is told and reloads too. Asked for from the bar's button or the panel's
+// Poll only this request's run. Read the timestamp as text so stale polls cannot
+// replace the in-memory prices or force a second decryption of held positions.
+function pxNotice(message,bad=false){
+  for(const id of ['#pxTopMsg','#pxMsg']){
+    const el=$(id); el.hidden=false; el.textContent=message; el.classList.toggle('bad',bad);
+  }
+}
+async function relayReceipt(dir,pressed){
+  try{
+    const file=await (await dir.getFileHandle('.refresh-status.tmp')).getFile();
+    const row=JSON.parse(await file.text());
+    return row.pressed===pressed?row:null;
+  }catch{ return null; }
+}
+async function refreshStage(runId,token){
+  if(!Number.isSafeInteger(runId)) return null;
+  const url=WORKFLOW.split('/workflows/')[0]+'/runs/'+runId+'/jobs';
+  const r=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(7000),
+    headers:token?{Authorization:'Bearer '+token}:{}});
+  if(!r.ok) return null;
+  const {jobs}=await r.json(), collect=jobs.find(j=>j.name==='refresh'), deploy=jobs.find(j=>j.name==='deploy');
+  if(!collect||collect.status==='queued') return 'queued';
+  if(collect.status!=='completed') return 'collect';
+  if(collect.conclusion!=='success') return 'collectFailed';
+  if(!deploy||deploy.status!=='completed') return 'deploy';
+  return deploy.conclusion==='success'?'verify':'deployFailed';
+}
+async function liveQuote(){
+  const r=await fetch(SITE_DIR+'position-dashboard-data-v3.js?status='+Date.now(),
+    {cache:'no-store',signal:AbortSignal.timeout(7000)});
+  if(!r.ok) throw Error('market');
+  const fetchedAt=(await r.text()).match(/"fetchedAt"\s*:\s*"([^"]+)"/)?.[1];
+  if(!Number.isFinite(Date.parse(fetchedAt))) throw Error('timestamp');
+  return fetchedAt;
+}
 async function refreshNow(){
   if(st.px==='asked') return;
-  const btn=$('#priceNow'), msg=$('#pxMsg'), f=window.FMP, was=f&&f.fetchedAt?Date.parse(f.fetchedAt):0, pressed=Date.now();
-  const idle=()=>{ st.px='idle'; btn.disabled=false; renderBar(); };
-  st.px='asked'; btn.disabled=true; renderBar(); msg.textContent='갱신을 요청하는 중입니다.';
+  const btn=$('#priceNow'), was=Date.parse(window.FMP?.fetchedAt)||0, pressed=Date.now(), dir=folder;
+  const report=(s,bad=false)=>pxNotice(kstOf(pressed)+' 요청 · '+s,bad);
+  const stop=s=>{st.px='idle';btn.disabled=false;renderBar();report(s,true);};
+  st.px='asked'; btn.disabled=true; renderBar(); report('요청 준비 중');
+  let token='',runId=null,accepted=false;
   try{
-    let token=''; try{ token=localStorage.getItem(TOKEN_KEY)||''; }catch(e){}
+    try{token=localStorage.getItem(TOKEN_KEY)||'';}catch{}
     if(token){
-      const r=await fetch(WORKFLOW,{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({ref:'main'})});
-      if(!r.ok) throw new Error(r.status===401||r.status===403?'GitHub 토큰이 받아들여지지 않았습니다.':`GitHub이 ${r.status}으로 답했습니다.`);
-    } else if(folder){
-      // The browser gives its leave to write to the folder again on each opening of the page, and gives it only to a
-      // click. This click is one, so the leave is asked for here: the button works the first time it is pressed, not
-      // only after "쓰기 허용" elsewhere on the page
+      const r=await fetch(WORKFLOW,{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
+        headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
+        body:JSON.stringify({ref:'main',return_run_details:true})});
+      if(!r.ok) return stop(r.status===401||r.status===403?'GitHub 토큰과 실행 권한을 확인하세요.':'GitHub 요청 실패 ('+r.status+')');
+      accepted=true;
+      if(r.status===200) runId=(await r.json()).workflow_run_id;
+    }else if(dir){
       let state=await leave();
-      if(state!=='granted'){ try{ state=await folder.requestPermission({mode:'readwrite'})||'prompt'; }catch(e){} }
-      if(state!=='granted') throw new Error('폴더에 쓰는 것이 허용되지 않았습니다.');
+      if(state!=='granted') state=await dir.requestPermission({mode:'readwrite'});
+      if(state!=='granted') return stop('폴더 쓰기 권한을 허용하세요.');
       await writeInto(REFRESH_NOW,String(pressed));
-      renderApi();
-    } else{
-      msg.textContent='요청하지 못했습니다. 이 PC에서 폴더를 연결하거나, 다른 기기에서는 아래에 GitHub 토큰을 저장하세요.'; idle(); return;
+    }else return stop('연결 · 발행에서 이 PC의 폴더를 연결하거나 GitHub 토큰을 등록하세요.');
+  }catch{ return stop(token?'GitHub 접수 여부를 확인할 수 없습니다. 실행 내역을 확인하세요.':'요청을 기록하지 못했습니다. 폴더와 쓰기 권한을 확인하세요.'); }
+  const labels={queued:'GitHub 접수 · 실행 대기',collect:'시세 수집 중',deploy:'수집 완료 · 운영 사이트 배포 중',verify:'배포 완료 · 운영 시세 확인 중'};
+  let stage='queued', nextCheck=0, unavailable=false;
+  report(accepted?labels.queued:'PC 중계 대기 중 · 보통 1분 이내');
+  while(Date.now()-pressed<900000){
+    await new Promise(r=>setTimeout(r,accepted?10000:4000));
+    if(!accepted){
+      const row=await relayReceipt(dir,pressed);
+      if(row?.stage==='failed') return stop('PC에서 GitHub 전송에 3회 실패했습니다. 네트워크와 GitHub 로그인을 확인하세요.');
+      if(row?.stage==='unknown') return stop('접수 확인이 끊겼습니다. 다시 누르기 전에 GitHub 실행 내역을 확인하세요.');
+      if(row?.stage!=='accepted'){
+        if(!row&&Date.now()-pressed>100000) return stop('PC 중계 응답이 없습니다. 예약 작업 Jetti relay를 확인하세요. 요청은 대기 중입니다.');
+        if(row?.stage==='retry') report('전송 실패 · PC에서 재시도 대기 ('+row.attempt+'/3)',true);
+        if(row?.stage==='sending'){
+          if(Date.now()-row.at>60000) return stop('PC 중계가 멈췄습니다. GitHub 실행 내역과 Jetti relay를 확인하세요.');
+          report('PC 접수 · GitHub 전송 중');
+        }
+        continue;
+      }
+      accepted=true;runId=row.runId;
     }
-  }catch(e){ msg.textContent='요청하지 못했습니다. '+(e&&e.message?e.message:''); idle(); return; }
-  msg.textContent=`${kstOf(pressed)}에 갱신을 요청했습니다 · 1~3분 걸립니다. 끝나면 이 화면과 멤버 대시보드가 저절로 새로 읽힙니다.`;
-  for(let i=0;i<90;i++){
-    await new Promise(r=>setTimeout(r,10000));
-    // the site's data, as it stands now; a script element replaces the page's copy of it, so the held prices go back in
-    await siteFile('position-dashboard-data-v3.js','FMP');
-    const stamp=window.FMP&&window.FMP.fetchedAt?Date.parse(window.FMP.fetchedAt):0;
-    if(stamp>was){
-      // how it went is said on the page after its reload; and the member page, open in this browser, reads the key and
-      // looks at once
-      try{ sessionStorage.setItem(PX_DONE,JSON.stringify({pressed,fetchedAt:window.FMP.fetchedAt})); localStorage.setItem(MARKET,String(stamp)); }catch(e){}
-      location.reload(); return;
+    if(Date.now()>=nextCheck){
+      stage=await refreshStage(runId,token).catch(()=>null);
+      nextCheck=Date.now()+(stage?15000:60000);
     }
-    await placeHeld();
+    if(stage==='collectFailed') return stop('시세 수집에 실패했거나 실행이 취소됐습니다. GitHub 갱신 기록을 확인하세요.');
+    const fetchedAt=await liveQuote().catch(()=>null), stamp=Date.parse(fetchedAt);
+    unavailable=!fetchedAt;
+    if(stamp>was&&stamp>=pressed){
+      try{sessionStorage.setItem(PX_DONE,JSON.stringify({pressed,fetchedAt}));localStorage.setItem(MARKET,String(stamp));}catch{}
+      location.reload();return;
+    }
+    if(stage==='deployFailed'){
+      report('배포 실패 · 자동 복구 여부 확인 중',true);
+      if(Date.now()-pressed>600000) return stop('배포 후 새 시세를 확인하지 못했습니다. GitHub Pages 실행 내역을 확인하세요.');
+    }else report((labels[stage]||'GitHub 접수 · 진행 상태 조회 불가')+(unavailable?' · 운영 사이트 응답 지연':''),unavailable);
   }
-  idle(); msg.textContent='15분이 지나도록 시세가 바뀌지 않았습니다. GitHub의 갱신 작업을 확인하세요.';
+  stop(unavailable?'운영 사이트에 연결할 수 없습니다. 네트워크를 확인하세요.':'15분 동안 새 시세가 반영되지 않았습니다. GitHub 수집과 배포 기록을 확인하세요.');
 }
 function renderToken(){ const has=!!localStorage.getItem(TOKEN_KEY); $('#tokenClear').hidden=!has; $('#ghToken').placeholder=has?'저장됨 · 바꾸려면 새 토큰 입력':'이 PC에서는 필요 없습니다'; }
 if(HOSTED){
@@ -2588,7 +2635,10 @@ if(HOSTED){
   // the bar's button is drawn anew with the chips on every change of scene, so the bar itself carries the click on
   $('#barChips').addEventListener('click',e=>{ if(e.target.closest('#priceTop')) refreshNow(); });
   // a refresh asked for before the page reloaded says how it went: when it was asked for, and the prices it brought
-  try{ const done=JSON.parse(sessionStorage.getItem(PX_DONE)||'null'); sessionStorage.removeItem(PX_DONE); if(done&&done.pressed&&done.fetchedAt) $('#pxMsg').textContent=`${kstOf(done.pressed)}에 누른 갱신 · ${kstOf(Date.parse(done.fetchedAt))} 시세로 바뀌었습니다. 열려 있던 멤버 대시보드도 저절로 새로 읽습니다.`; }catch(e){}
+  try{
+    const done=JSON.parse(sessionStorage.getItem(PX_DONE)||'null'); sessionStorage.removeItem(PX_DONE);
+    if(done?.pressed&&done.fetchedAt) pxNotice(kstOf(done.pressed)+' 요청 · 운영 반영 완료 · 시세 기준 '+kstOf(Date.parse(done.fetchedAt)));
+  }catch{}
   $('#ghToken').addEventListener('input',()=>$('#ghToken').closest('.field').classList.remove('bad'));
   $('#tokenSave').addEventListener('click',()=>{
     const input=$('#ghToken'), t=input.value.trim(), f=input.closest('.field');
@@ -2803,8 +2853,10 @@ async function notificationClient(role,raw){
  const system=ios?1:/Android/.test(navigator.userAgent)?0:2;
  const supported='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
  const scope=new URL('./',location.href).href;
- const explain=()=>ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches?'Safari 공유 메뉴에서 홈 화면에 추가한 뒤 앱으로 열어 주세요.':!supported?'이 환경은 웹 푸시를 지원하지 않습니다. Chrome 또는 Safari에서 확인하세요.':Notification.permission==='denied'?'브라우저의 사이트 설정에서 알림을 허용해 주세요.':'';
- const state={on:false,sub:null,system,last:null,help:explain()};
+ const install=ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+ const blocked=()=>supported&&Notification.permission==='denied';
+ const explain=()=>install?'Safari 공유 메뉴에서 홈 화면에 추가한 뒤 앱으로 열어 주세요.':!supported?'이 환경은 웹 푸시를 지원하지 않습니다. Chrome 또는 Safari에서 확인하세요.':blocked()?'브라우저의 사이트 설정에서 알림을 허용해 주세요.':'';
+ const state={on:false,sub:null,system,last:null,help:explain(),install,supported,blocked:blocked()};
  const load=(k,v)=>{try{return JSON.parse(localStorage.getItem('jetti-notices-'+role+k))??v}catch{return v}};
  const save=(k,v)=>{try{localStorage.setItem('jetti-notices-'+role+k,JSON.stringify(v))}catch{}};
  const prefs=load('-prefs',{trade:true,memo:true,price:false,quiet:false});
@@ -2814,7 +2866,8 @@ async function notificationClient(role,raw){
   return reg?.scope===scope?reg.pushManager.getSubscription():null;
  }
  async function sync(){
-  state.help=explain();state.sub=await existing();
+  state.help=explain();state.blocked=blocked();
+  state.sub=!admin&&(state.blocked||install)?null:await existing();
   if(!state.sub){state.on=false;state.last=null;return}
   const s=await call('status',{subscription:state.sub});
   state.on=s.state===0;state.last=s.last;
@@ -2823,13 +2876,16 @@ async function notificationClient(role,raw){
  }
  async function enable(){
   if(explain())throw Error('permission');
-  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('permission');
+  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
+   state.blocked=blocked();state.help=explain();throw Error('permission');
+  }
   const reg=await navigator.serviceWorker.register(new URL('position-dashboard-push-v3.js',admin?new URL('../',scope):scope),{scope,updateViaCache:'none'});
   if(!reg.active)await Promise.race([new Promise(resolve=>{const w=reg.installing||reg.waiting;if(!w)return resolve();w.addEventListener('statechange',()=>{if(w.state==='activated')resolve()})}),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),12000))]);
   let sub=await reg.pushManager.getSubscription();
   if(sub&&b64(sub.options.applicationServerKey)!==pub){await sub.unsubscribe();sub=null}
   state.sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(pub.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))});
   await call('on',{subscription:state.sub,system,prefs});state.on=true;state.help='';
+  if(!admin)save('-prefs',prefs);
  }
  async function off(){
    const subscription=state.sub||await existing();

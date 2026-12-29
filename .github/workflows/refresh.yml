@@ -7,8 +7,8 @@
 #     a schedule of its own — three minutes ahead of it, so the prices are on the site at the moment itself — and three
 #     more in the three hours after it; and a run goes by the clock, not by the schedule that fired it: the newest moment
 #     up to now is the one it is there for, and if the site's data file says its prices were fetched from that moment on —
-#     read as the repository holds it now, not as the run was started — it stands down, fetching nothing and deploying
-#     nothing. So schedules that arrive together refresh once, and one that arrives after a moment was missed makes it good;
+#     read as the repository holds it now, not as the run was started — it skips the fetch. A skipped fetch still checks
+#     the live timestamp and repairs a missing deployment without calling the market providers again;
 #   · from this PC at each moment as well, when it is on (tools/refresh-moment.js, the Windows scheduled task "Jetti
 #     refresh", three minutes ahead of 01:00, 08:00 and 18:00): GitHub's schedule is not to be counted on to start a run —
 #     from 2026-12-12 to 12-15 it started none. That run comes with the moment input and stands down like a schedule when
@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      sha: ${{ steps.publish.outputs.sha }}
+      sha: ${{ steps.publish.outputs.sha || steps.repair.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -76,6 +76,15 @@ jobs:
           git fetch --quiet --depth=1 origin main || echo "the repository could not be fetched; reading the checked-out copy"
           git show FETCH_HEAD:position-dashboard-data-v3.js > "$RUNNER_TEMP/data-v3.js"
           node tools/due.js "$RUNNER_TEMP/data-v3.js" >> "$GITHUB_OUTPUT"
+      - id: repair
+        name: Check live prices even if collection is not due
+        if: steps.due.outputs.run == 'no'
+        run: |
+          status=$(node tools/market-health.js "$RUNNER_TEMP/data-v3.js")
+          echo "$status"
+          if [ "$status" = "repair=yes" ]; then
+            echo "sha=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+          fi
       - name: Fetch the prices and write the two files
         if: (github.event_name != 'schedule' && inputs.moment != true) || steps.due.outputs.run == 'yes'
         env:
@@ -100,14 +109,13 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   deploy:
-    # the site as the repository stands after the refresh: what the Pages workflow does, in the same turn. Nothing is
-    # deployed by a schedule that stood down: it names no commit
+    # A new fetch or a missing deployment. Use current main after waiting in the Pages queue.
     needs: refresh
     if: needs.refresh.outputs.sha != ''
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     # deploys take their turn with the Pages workflow's
     concurrency:
       group: pages
@@ -115,7 +123,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.refresh.outputs.sha }}
+          ref: main
       - uses: actions/configure-pages@v5
       - name: Cache GitHub public signing certificates in Pages artifact
         run: node tools/notices.js --issuer
@@ -123,6 +131,14 @@ jobs:
         with:
           path: .
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # Retry only deployment; re-uploading would create two artifacts with the same name.
+      - name: Wait for artifact metadata
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
       - name: Verify deployed dashboard and update notices
         if: github.ref == 'refs/heads/main'

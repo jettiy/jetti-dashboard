@@ -21,9 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v5
       - name: Cache GitHub public signing certificates in Pages artifact
         run: node tools/notices.js --issuer
@@ -31,6 +33,14 @@ jobs:
         with:
           path: .
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # Retry only deployment; re-uploading would create two artifacts with the same name.
+      - name: Wait for artifact metadata
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
       - name: Verify deployed dashboard and update notices
         if: github.ref == 'refs/heads/main'
