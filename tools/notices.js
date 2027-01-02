@@ -57,7 +57,14 @@ async function main(){
   }
   console.log('Verified Pages deployment and synchronized notification settings.');
 }
-module.exports={describe,publicKey};
+// Publish just the same public verification point used by the notification service.
+function memberPublic(key){
+ if(!key)throw Error('Member signing identity unavailable');
+ const point=publicKey(Buffer.from(key.key,'base64url'),'member');
+ if(!/^B[\w-]{86}$/.test(point))throw Error('Invalid signing identity');
+ return {publicKey:point};
+}
+module.exports={describe,publicKey,memberPublic};
 // Publish only the issuer's public verification material with this Pages artifact.
 // Cloudflare may not have a working network path to GitHub's OIDC endpoint.
 async function certificates(){
@@ -67,5 +74,9 @@ async function certificates(){
  if(!keys.length)throw Error('No issuer public keys');
  fs.writeFileSync(path.join(root,'admin/issuer.json'),JSON.stringify({at:Date.now(),keys}));
 }
-if(require.main===module&&process.argv[2]==='--issuer')certificates().catch(()=>{console.warn('GitHub discovery unavailable before deployment.')});
+if(require.main===module&&process.argv[2]==='--member-public'){
+ const data=memberPublic(keyIn(process.env.JETTI_MEMBER_KEY));
+ fs.writeFileSync(path.join(root,'member-notice-public.json'),JSON.stringify(data));
+}
+else if(require.main===module&&process.argv[2]==='--issuer')certificates().catch(()=>{console.warn('GitHub discovery unavailable before deployment.')});
 else if(require.main===module)main().catch(e=>{console.error('Notification sync held.',/^Worker returned \d+$/.test(e.message)?e.message:'Check deployment, identity and key version.');process.exitCode=1});

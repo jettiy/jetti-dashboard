@@ -1012,6 +1012,11 @@ body.gated>:not(.gate){visibility:hidden}
  .mh-controls:has(.nt-bell){gap:4px}
  .mh-controls:has(.nt-bell) .pill.sm{padding-inline:4px;letter-spacing:0}
 }
+.nt-install{list-style:none;padding:0;margin:12px 0 4px}
+.nt-install li{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-top:1px solid var(--line);line-height:1.5}
+.nt-install svg{flex:none;color:var(--ink);margin-top:1px}
+.nt-install strong{font-size:15px;color:var(--ink)}
+.nt-install p{margin:4px 0 0;color:var(--ink2);font-size:14px;line-height:1.55;word-break:keep-all}
 
 
 .nt-window,.nt-window *,.nt-bell,.nt-toast,.nt-toast *{box-sizing:border-box;font-family:var(--font-sans)}
@@ -1361,6 +1366,139 @@ body:has(.nt-window[open]){overflow:hidden}
 <script>document.write('<script src="position-dashboard-facts-v3.js'+(location.protocol==='file:'?'':'?v='+Date.now())+'"><\/script>');
 </script>
 <script>
+(()=>{
+// Shared by the two authenticated pages. Separate push subscriptions and signing identities.
+async function notificationClient(role,raw){
+ const admin=role==='admin',api='https://jetti-dashboard-notices.wnstjr3570.workers.dev',pub='BJoCn9zL10g2UTnnOqMb-2pQBJPg14fZgYJ4CxgTi8BDdP_YDHatd6QXGvrnswtMf1TR5EENcnsQQWft2LUUzAw';
+ const enc=s=>new TextEncoder().encode(s),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+ const digest=async bytes=>new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ const ec={name:'ECDSA',namedCurve:'P-256'};
+ // Keep the original identity. Apple requires the public point as well as the private value.
+ // Only the public part comes from Pages. Never transmit the private key or the login code.
+ let pendingKey;
+ async function importSigner(){
+   const source=new Uint8Array(typeof raw==='function'?await raw():raw);
+   const material=new Uint8Array([...enc('jetti-notice-sign/'+role+'/v1:'),...source]);
+   source.fill(0);
+   const scalar=await digest(material);material.fill(0);
+   try{
+     if(!ios||admin){
+       const pk=new Uint8Array(67);
+       pk.set([48,65,2,1,0,48,19,6,7,42,134,72,206,61,2,1,6,8,42,134,72,206,61,3,1,7,4,39,48,37,2,1,1,4,32]);
+       pk.set(scalar,35);
+       try{return await crypto.subtle.importKey('pkcs8',pk,ec,false,['sign'])}
+       catch(e){if(admin)throw e}
+       finally{pk.fill(0)}
+     }
+     const r=await fetch(new URL('member-notice-public.json',scope),{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+     if(!r.ok)throw Error('public');
+     const {publicKey}=await r.json();
+     if(typeof publicKey!=='string'||!/^B[\w-]{86}$/.test(publicKey))throw Error('public');
+     const point=Uint8Array.from(atob(publicKey.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+     if(point.length!==65||point[0]!==4)throw Error('public');
+     return await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:b64(point.slice(1,33)),y:b64(point.slice(33)),d:b64(scalar)},ec,false,['sign']);
+   }finally{scalar.fill(0)}
+ }
+ function signingKey(){
+   return pendingKey??=importSigner().catch(e=>{pendingKey=null;throw e});
+ }
+ async function call(op,data={}){
+   const signer=await signingKey();
+   const body=JSON.stringify({role,op,t:Date.now(),nonce:crypto.randomUUID(),data});
+   const signature=b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signer,enc('jetti-notice/v1\n'+body)));
+   const r=await fetch(api+'/v1',{method:'POST',body,headers:{'Content-Type':'application/json','X-Signature':signature},credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+   if(!r.ok)throw Error(String(r.status));return r.json();
+ }
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const system=ios?1:/Android/.test(navigator.userAgent)?0:2;
+ const supported='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+ const scope=new URL('./',location.href).href;
+ const install=ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+ const blocked=()=>supported&&Notification.permission==='denied';
+ if(admin)await signingKey();
+ const explain=()=>install?'Safari 공유 메뉴에서 홈 화면에 추가한 뒤 앱으로 열어 주세요.':!supported?'이 환경은 웹 푸시를 지원하지 않습니다. Chrome 또는 Safari에서 확인하세요.':blocked()?'브라우저의 사이트 설정에서 알림을 허용해 주세요.':'';
+ const state={on:false,sub:null,system,last:null,help:explain(),install,supported,blocked:blocked()};
+ const load=(k,v)=>{try{return JSON.parse(localStorage.getItem('jetti-notices-'+role+k))??v}catch{return v}};
+ const save=(k,v)=>{try{localStorage.setItem('jetti-notices-'+role+k,JSON.stringify(v))}catch{}};
+ const prefs=load('-prefs',{trade:true,memo:true,price:false,quiet:false});
+ let registration;
+ async function register(){
+   const reg=await navigator.serviceWorker.register(new URL('position-dashboard-push-v3.js',admin?new URL('../',scope):scope),{scope,updateViaCache:'none'});
+   if(!reg.active)await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),12000))]);
+   if(!reg.active||reg.scope!==scope)throw Error('worker');
+   return reg;
+ }
+ async function prepare(){
+   if(admin||!supported||install||state.blocked)return;
+   await signingKey();
+   // Safari may discard user activation if registration starts inside the click handler.
+   if(ios&&!registration)registration=await register();
+ }
+ async function existing(){
+  if(!supported)return null;
+  const reg=await navigator.serviceWorker.getRegistration(scope);
+  return reg?.scope===scope?reg.pushManager.getSubscription():null;
+ }
+ async function sync(){
+  state.help=explain();state.blocked=blocked();
+  state.sub=!admin&&(state.blocked||install)?null:await existing();
+  if(!state.sub){state.on=false;state.last=null;return}
+  const s=await call('status',{subscription:state.sub});
+  state.on=s.state===0;state.last=s.last;
+  if(s.state===1)state.help='재인증이 필요합니다. 알림 받기를 다시 켜 주세요.';
+  if(s.state===2)state.help='만료된 구독입니다. 알림을 다시 연결하세요.';
+ }
+ async function enable(){
+  if(explain())throw Error('permission');
+  const options={userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(pub.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))};
+  if(ios&&!admin){
+   if(!registration)throw Error('worker');
+   try{
+    state.sub=await registration.pushManager.subscribe(options);
+    await call('on',{subscription:state.sub,system,prefs});state.on=true;state.help='';save('-prefs',prefs);
+   }catch(e){
+    state.blocked=blocked();state.help=explain();
+    if(e.name==='NotAllowedError')throw Error('permission');
+    throw e;
+   }
+   return;
+  }
+  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
+   state.blocked=blocked();state.help=explain();throw Error('permission');
+  }
+  const reg=await register();
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&b64(sub.options.applicationServerKey)!==pub){await sub.unsubscribe();sub=null}
+  state.sub=sub||await reg.pushManager.subscribe(options);
+  await call('on',{subscription:state.sub,system,prefs});state.on=true;state.help='';
+  if(!admin)save('-prefs',prefs);
+ }
+ async function off(){
+   const subscription=state.sub||await existing();
+   if(subscription){try{await call('off',{subscription})}finally{await subscription.unsubscribe();state.on=false;state.sub=null;state.last=null}}
+ }
+ async function set(k){
+  prefs[k]=!prefs[k];
+  try{if(state.on)await call('on',{subscription:state.sub,system,prefs});save('-prefs',prefs)}
+  catch(e){prefs[k]=!prefs[k];throw e}
+ }
+ async function test(){
+  if(!state.on)throw Error('off');
+  state.last=(await call('test',{subscription:state.sub})).last;
+  return result();
+ }
+ const result=()=>state.last?'테스트 #'+state.last.id+' · '+stamp(state.last.stamp)+' KST · '+resultText():'';
+ const resultText=()=>state.last?.clicks?'테스트 알림 클릭 확인':state.last?.replies?'기기 표시 요청 성공 · 응답 확인':state.last?.accepted?'푸시 서비스 접수 · 기기 응답 대기':state.last?.failed?'테스트 접수 실패 · 기기 설정을 확인하세요.':state.last?'처리 결과 확인 중':'';
+ const error=e=>({403:'인증이 변경되었습니다. 다시 로그인하세요.',428:'알림 인증 연결을 확인하세요.',409:'이미 처리했거나 구독이 변경됐습니다. 새로고침하세요.',429:'시도 횟수가 많습니다. 잠시 후 다시 시도하세요.',423:'배포 상태 또는 발송 중단 설정을 확인하세요.',422:'지원하지 않는 푸시 서비스입니다.',permission:explain()||'이 기기에서 알림 권한이 필요합니다.',off:'먼저 이 기기에서 푸시 받기를 켜 주세요.'}[e.message]||'알림 연결을 확인하지 못했습니다. 네트워크와 권한을 확인하세요.');
+ const stamp=t=>new Date(+t+32400000).toISOString().slice(5,16).replace('T',' ').replace('-','.');
+ const openOnClick=fn=>{
+  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.openNotices&&e.data.admin===admin)fn()});
+  const url=new URL(location.href);if(url.searchParams.has('notifications')){url.searchParams.delete('notifications');history.replaceState(null,'',url);fn()}
+ };
+ const explainError=e=>({public:'알림 인증 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.',session:'잠금을 누르고 다시 로그인해 주세요.',worker:'알림 서비스를 준비하지 못했습니다. 앱을 다시 열어 주세요.',DataError:'알림 인증 정보를 확인하지 못했습니다. 화면을 새로고침해 주세요.',AbortError:'연결이 중단됐습니다. 다시 시도해 주세요.',TimeoutError:'응답이 늦습니다. 네트워크를 확인하고 다시 시도해 주세요.'}[e.message]||({TypeError:'네트워크 연결을 확인한 뒤 다시 시도해 주세요.',TimeoutError:'서버 응답이 늦습니다. 잠시 뒤 다시 시도해 주세요.',DataError:'알림 인증을 확인하지 못했습니다. 새로고침해 주세요.'}[e.name])||error(e));
+ return {call,enable,off,test,sync,prepare,state,load,save,set,prefs,error:explainError,result,stamp,openOnClick,hash:async str=>b64(await digest(enc(str)))};
+}
+
 // The hosted member page's own part. It runs before the page's script and does what the local mockup has no use for:
 // it asks for the member's code and opens the two sealed files with it — the operator's record, and the prices of the
 // instruments held — puts those prices where the page looks for them, and every few minutes looks for anything newer.
@@ -1443,8 +1581,17 @@ body:has(.nt-window[open]){overflow:hidden}
 
   // the page's script starts with this: the published record, or null while none is published
   window.JETTI_SITE={
+    async noticeClient(){
+      // Use the already unlocked session even when the browser refuses persistent storage.
+      return notificationClient('member',async()=>{
+        if(!keyFor||!record||keyFor.salt!==record.salt)throw Error('session');
+        const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(keyFor.code),'PBKDF2',false,['deriveBits']);
+        return crypto.subtle.deriveBits({name:'PBKDF2',salt:bytes(record.salt),iterations:210000,hash:'SHA-256'},base,256);
+      });
+    },
     lock(){
       document.body.classList.add('gated');
+      keyFor=null;
       try{ localStorage.removeItem(CODE); }catch(e){}
       location.reload();
     },
@@ -1493,7 +1640,8 @@ body:has(.nt-window[open]){overflow:hidden}
     if(e.key!==TOLD) return; lastCheck=0; check(true);
   });
 })();
-</script>
+
+})();</script>
 <script>
 (() => {
 'use strict';
@@ -3936,17 +4084,18 @@ function pickLinked(){
 async function start(){
   if(SITE){ try{ published=await SITE.open(); }catch(e){ published=null; } }
   if(published&&typeof memberNotices==='function'&&location.origin==='https://jettiy.github.io'){
-    setTimeout(async()=>{
+    const launchNotices=async()=>{
       try{
-        const code=localStorage.getItem('jetti-member-code');
-        if(!code)throw Error();
-        const text=await (await fetch('position-dashboard-record-v3.js?t='+Date.now(),{cache:'no-store'})).text();
-        const {salt}=JSON.parse(text.split('window.JETTI_RECORD=').at(-1).trim().replace(/;$/,''));
-        const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
-        const raw=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)),iterations:210000,hash:'SHA-256'},key,256);
-        await memberNotices(await notificationClient('member',raw));
-      }catch{const el=document.createElement('span');el.className='hint';el.textContent='알림 연결 확인 필요';document.querySelector('.mh-controls')?.append(el)}
-    },0);
+        await memberNotices(await SITE.noticeClient());
+      }catch{
+        const el=document.querySelector('#nt-bell')||document.createElement('button');
+        el.type='button';el.id='nt-bell';el.className='nt-bell pill sm nt-signup';
+        el.textContent='알림 신청 · 다시 시도';
+        el.onclick=()=>{el.remove();document.querySelector('.nt-window')?.remove();launchNotices()};
+        document.querySelector('.mh-controls')?.prepend(el);
+      }
+    };
+    setTimeout(launchNotices,0);
   }
   pickLinked(); state.view=build('live'); renderAll(); renderSync(); applyLinked(); spy();
 }
@@ -3966,91 +4115,12 @@ $('#mktPick').addEventListener('click',e=>{
 });
 })();
 
-// Shared by the two authenticated pages. Separate push subscriptions and signing identities.
-async function notificationClient(role,raw){
- const admin=role==='admin',api='https://jetti-dashboard-notices.wnstjr3570.workers.dev',pub='BJoCn9zL10g2UTnnOqMb-2pQBJPg14fZgYJ4CxgTi8BDdP_YDHatd6QXGvrnswtMf1TR5EENcnsQQWft2LUUzAw';
- const enc=s=>new TextEncoder().encode(s),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
- const digest=async bytes=>new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
- const ec={name:'ECDSA',namedCurve:'P-256'};
- // Domain-separated signing scalar. No AES key, password or member code goes over the network.
- const pk=new Uint8Array(67);
- pk.set([48,65,2,1,0,48,19,6,7,42,134,72,206,61,2,1,6,8,42,134,72,206,61,3,1,7,4,39,48,37,2,1,1,4,32]);
- pk.set(await digest(new Uint8Array([...enc('jetti-notice-sign/'+role+'/v1:'),...new Uint8Array(raw)])),35);
- new Uint8Array(raw).fill(0);
- const signer=await crypto.subtle.importKey('pkcs8',pk,ec,false,['sign']);pk.fill(0);
- async function call(op,data={}){
-   const body=JSON.stringify({role,op,t:Date.now(),nonce:crypto.randomUUID(),data});
-   const signature=b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signer,enc('jetti-notice/v1\n'+body)));
-   const r=await fetch(api+'/v1',{method:'POST',body,headers:{'Content-Type':'application/json','X-Signature':signature},credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
-   if(!r.ok)throw Error(String(r.status));return r.json();
- }
- const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
- const system=ios?1:/Android/.test(navigator.userAgent)?0:2;
- const supported='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
- const scope=new URL('./',location.href).href;
- const install=ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
- const blocked=()=>supported&&Notification.permission==='denied';
- const explain=()=>install?'Safari 공유 메뉴에서 홈 화면에 추가한 뒤 앱으로 열어 주세요.':!supported?'이 환경은 웹 푸시를 지원하지 않습니다. Chrome 또는 Safari에서 확인하세요.':blocked()?'브라우저의 사이트 설정에서 알림을 허용해 주세요.':'';
- const state={on:false,sub:null,system,last:null,help:explain(),install,supported,blocked:blocked()};
- const load=(k,v)=>{try{return JSON.parse(localStorage.getItem('jetti-notices-'+role+k))??v}catch{return v}};
- const save=(k,v)=>{try{localStorage.setItem('jetti-notices-'+role+k,JSON.stringify(v))}catch{}};
- const prefs=load('-prefs',{trade:true,memo:true,price:false,quiet:false});
- async function existing(){
-  if(!supported)return null;
-  const reg=await navigator.serviceWorker.getRegistration(scope);
-  return reg?.scope===scope?reg.pushManager.getSubscription():null;
- }
- async function sync(){
-  state.help=explain();state.blocked=blocked();
-  state.sub=!admin&&(state.blocked||install)?null:await existing();
-  if(!state.sub){state.on=false;state.last=null;return}
-  const s=await call('status',{subscription:state.sub});
-  state.on=s.state===0;state.last=s.last;
-  if(s.state===1)state.help='재인증이 필요합니다. 알림 받기를 다시 켜 주세요.';
-  if(s.state===2)state.help='만료된 구독입니다. 알림을 다시 연결하세요.';
- }
- async function enable(){
-  if(explain())throw Error('permission');
-  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
-   state.blocked=blocked();state.help=explain();throw Error('permission');
-  }
-  const reg=await navigator.serviceWorker.register(new URL('position-dashboard-push-v3.js',admin?new URL('../',scope):scope),{scope,updateViaCache:'none'});
-  if(!reg.active)await Promise.race([new Promise(resolve=>{const w=reg.installing||reg.waiting;if(!w)return resolve();w.addEventListener('statechange',()=>{if(w.state==='activated')resolve()})}),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),12000))]);
-  let sub=await reg.pushManager.getSubscription();
-  if(sub&&b64(sub.options.applicationServerKey)!==pub){await sub.unsubscribe();sub=null}
-  state.sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(pub.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))});
-  await call('on',{subscription:state.sub,system,prefs});state.on=true;state.help='';
-  if(!admin)save('-prefs',prefs);
- }
- async function off(){
-   const subscription=state.sub||await existing();
-   if(subscription){try{await call('off',{subscription})}finally{await subscription.unsubscribe();state.on=false;state.sub=null;state.last=null}}
- }
- async function set(k){
-  prefs[k]=!prefs[k];
-  try{if(state.on)await call('on',{subscription:state.sub,system,prefs});save('-prefs',prefs)}
-  catch(e){prefs[k]=!prefs[k];throw e}
- }
- async function test(){
-  if(!state.on)throw Error('off');
-  state.last=(await call('test',{subscription:state.sub})).last;
-  return result();
- }
- const result=()=>state.last?'테스트 #'+state.last.id+' · '+stamp(state.last.stamp)+' KST · '+resultText():'';
- const resultText=()=>state.last?.clicks?'테스트 알림 클릭 확인':state.last?.replies?'기기 표시 요청 성공 · 응답 확인':state.last?.accepted?'푸시 서비스 접수 · 기기 응답 대기':state.last?.failed?'테스트 접수 실패 · 기기 설정을 확인하세요.':state.last?'처리 결과 확인 중':'';
- const error=e=>({403:'인증이 변경되었습니다. 다시 로그인하세요.',428:'알림 인증 연결을 확인하세요.',409:'이미 처리했거나 구독이 변경됐습니다. 새로고침하세요.',429:'시도 횟수가 많습니다. 잠시 후 다시 시도하세요.',423:'배포 상태 또는 발송 중단 설정을 확인하세요.',422:'지원하지 않는 푸시 서비스입니다.',permission:explain()||'이 기기에서 알림 권한이 필요합니다.',off:'먼저 이 기기에서 푸시 받기를 켜 주세요.'}[e.message]||'알림 연결을 확인하지 못했습니다. 네트워크와 권한을 확인하세요.');
- const stamp=t=>new Date(+t+32400000).toISOString().slice(5,16).replace('T',' ').replace('-','.');
- const openOnClick=fn=>{
-  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.openNotices&&e.data.admin===admin)fn()});
-  const url=new URL(location.href);if(url.searchParams.has('notifications')){url.searchParams.delete('notifications');history.replaceState(null,'',url);fn()}
- };
- return {call,enable,off,test,sync,state,load,save,set,prefs,error,result,stamp,openOnClick,hash:async str=>b64(await digest(enc(str)))};
-}
-
 async function memberNotices(client){
 const {state,prefs,call,stamp}=client;
 const one=s=>document.querySelector(s);
 const icons={
+ share:'M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3',
+ add:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 12h10m-5-5v10',
  bell:'M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2.3 2.3 0 0 0 4 0',
  gear:'M4 6h8m4 0h4M4 12h3m4 0h9M4 18h9m4 0h3 M16 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M11 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
  close:'m6 6 12 12M18 6 6 18',go:'m9 6 6 6-6 6',back:'m14 5-7 7 7 7',check:'m4 12 5 5L20 6',
@@ -4101,8 +4171,8 @@ function offer(){
 const count=()=>entries.filter(e=>!e.read).length;
 function badge(){
  const n=count();
- const text=!checked?'알림센터':state.blocked?'알림 차단':state.on?(n?'알림':'알림 ON'):!state.supported&&!state.install?'알림 안내':'알림 신청';
- bell.classList.toggle('nt-signup',checked&&!state.on&&!state.blocked&&(state.supported||state.install));
+ const text=state.blocked?'알림 차단':state.on?(n?'알림':'알림 ON'):'알림 신청';
+ bell.classList.toggle('nt-signup',!state.on&&!state.blocked);
  bell.innerHTML=ico('bell',16)+text+(n?' <b>'+n+'</b>':'');
  bell.setAttribute('aria-label',text+' · 읽지 않음 '+n+'건');
  bell.setAttribute('aria-expanded',String(dlg.open));bell.title=text;
@@ -4122,6 +4192,15 @@ function inbox(){
  '<div class="nt-bottom">'+btn('settings',ico('gear',16)+(state.on?'알림 설정':'알림 신청'),'nt-link')+(state.on?btn('test',ico('bell',16)+'테스트 알림','nt-link'):'')+'</div>';
 }
 function settings(){
+ if(state.install){
+  const step=(icon,head,detail)=>'<li>'+ico(icon,24)+'<div><strong>'+head+'</strong><p>'+detail+'</p></div></li>';
+  return title('아이폰 · 아이패드 알림 신청',back('inbox'))+
+   '<div class="nt-body nt-pad"><p class="nt-meta">홈 화면에 추가한 앱에서 알림을 받을 수 있습니다. iOS·iPadOS 16.4 이상이 필요합니다.</p><ol class="nt-install">'+
+   step('share','1. Safari에서 공유 열기','공유 아이콘을 누르세요. 보이지 않으면 메뉴(…)에서 공유를 선택하세요.')+
+   step('add','2. 홈 화면에 추가','‘홈 화면에 추가’를 선택하세요. ‘웹 앱으로 열기’가 보이면 켠 뒤 ‘추가’를 누르세요.')+
+   step('bell','3. 여의도제티 앱에서 신청','홈 화면의 아이콘으로 열고 로그인한 뒤 ‘알림 신청’ → ‘이 기기에서 알림 받기’ → ‘허용’을 누르세요.')+
+   '</ol></div><div class="nt-bottom">'+btn('inbox','알림센터','nt-secondary')+btn('close','확인','nt-primary')+'</div>';
+ }
  const text='이 기기에만 적용됩니다. 수신 응답과 클릭 여부를 집계하며 언제든 해제할 수 있습니다.';
  const heading=state.on?'알림 설정':state.blocked?'알림 차단 해제':unavailable()?'알림 신청 안내':'알림 신청';
  const action=checkError?'다시 확인':state.on||unavailable()?'확인':'이 기기에서 알림 받기';
@@ -4158,6 +4237,7 @@ async function checkDevice(){
  checking=true;checkError='';render();
  try{
   await client.sync();
+  await client.prepare?.();
   // Existing subscriptions without saved preferences used the earlier quiet-hours default.
   if(!checked&&!state.on&&!state.sub&&!client.load('-prefs',null))prefs.quiet=true;
   checked=true;offer();
@@ -4172,7 +4252,7 @@ function open(view='inbox'){
  if(checking||working)render();else checkDevice();
  refresh();
 }
-bell.onclick=()=>open(checked&&!state.on?'settings':'inbox');
+bell.onclick=()=>open(state.on?'inbox':'settings');
 dlg.onclose=badge;
 dlg.onclick=async e=>{
  const btn=e.target.closest('[data-do]');

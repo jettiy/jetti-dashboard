@@ -29,6 +29,10 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Cache GitHub public signing certificates in Pages artifact
         run: node tools/notices.js --issuer
+      - name: Include the public member notification key for Safari
+        env:
+          JETTI_MEMBER_KEY: ${{ secrets.MEMBER_KEY }}
+        run: node tools/notices.js --member-public
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
